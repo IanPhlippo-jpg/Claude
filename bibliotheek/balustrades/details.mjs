@@ -39,7 +39,9 @@ export function afronden(pts, R) {
     bochten.push({ R: Ri, hoek: r1(deg(th)) });
   }
   pad.push(pts[pts.length - 1]);
-  return { pad, bochten, verstek, L: padLengte(pad) };
+  // dubbele punten weg (een recht stuk van lengte 0 voor of na een bocht)
+  const uniek = pad.filter((p, i) => i === 0 || len(sub(p, pad[i - 1])) > 0.01);
+  return { pad: uniek, bochten, verstek, L: padLengte(uniek) };
 }
 
 /** een gebogen of geknikt deel uit een pad */
@@ -153,10 +155,11 @@ export function eindDetails(o, ctx) {
       info.uitsteek = U + Rv + hrP.h / 2;
     } else if (type === 'krul') {
       // krul in het verticale vlak: eerst de doorloop, dan een spiraal naar beneden en naar binnen
-      const R0 = EINDMAAT.krulR.v, Fi = 1.75 * Math.PI, M = add(add(E0, u, U), Z, -R0), pad = U > 0 ? [E0] : [], n = 48;
+      // de krul begint pas 0,65 R0 voorbij de paal: het binnenste van de spiraal blijft vrij van de paal
+      const R0 = EINDMAAT.krulR.v, Fi = 1.75 * Math.PI, Uk = U + Math.round(0.65 * R0) + 10, M = add(add(E0, u, Uk), Z, -R0), pad = [E0], n = 48;
       for (let j = 0; j <= n; j++) { const f = (Fi * j) / n, rr = R0 * (1 - (0.5 * f) / Fi); pad.push(add(add(M, u, rr * Math.sin(f)), Z, rr * Math.cos(f))); }
       r = { pad, bochten: [{ R: R0 / 2, hoek: r1(deg(Fi)), krul: true }], verstek: [], L: padLengte(pad) };
-      info.uitsteek = U + R0 + hrP.b / 2;
+      info.uitsteek = Uk + R0 + hrP.b / 2;
     }
     if (!r) continue;
     const deel = padDeel('leuningeinde', hrProf, r, s.i, N, { kant, eind: type, vlak: type === 'terug-muur' ? 'plan' : 'verticaal', buigvlak: type === 'terug-muur' ? buigVlak(k, 'plan') : vlakV });
@@ -185,7 +188,7 @@ export function hoekBogen(o, ctx) {
     const sp = o.st.spijl, Ps = PROFIEL[sp], dS = Ps.b, gDoel = Math.min(o.st.gat ?? k.tussenruimte, k.tussenruimte), Lf = Rv * Math.abs(fb - fa);
     const n = Math.max(1, gDoel <= NORM.opening.v ? Math.ceil((Lf - gDoel) / (dS + gDoel) - 1e-9) : Math.floor((Lf - gDoel) / (dS + gDoel) + 1e-9)), gat = (Lf - n * dS) / (n + 1);
     const top = hh.bovenregel ? hh.vulTop : hh.H - hh.hrH;
-    for (let i = 0; i < n; i++) { const f = fa + (sg * (gat * (i + 1) + dS * i + dS / 2)) / Rv; o.delen.push({ rol: 'spijl', prof: sp, a: pt(f, hh.onderregel[1]), b: pt(f, top), zaag: [0, 0], zin: [1, -1], seg: v.i, N: radiaal(f), cat: 'hoek', inBoog: true }); }
+    for (let i = 0; i < n; i++) { const f = fa + (sg * (gat * (i + 1) + dS * i + dS / 2)) / Rv; o.delen.push({ rol: 'spijl', prof: sp, a: pt(f, hh.onderregel[1]), b: pt(f, top), zaag: [0, 0], zin: [1, -1], seg: v.i, N: radiaal(f), cat: 'hoek', inBoog: true, uBoog: v.Lh - T + (2 * T * f) / th }); }
     const gatBuiten = (gat * (Rv + Ps.h / 2)) / Rv;
     o.openingen.push({ wat: 'tussen de spijlen in de gebogen hoek (buitenkant)', mm: r1(gatBuiten), max: NORM.opening.v, seg: v.i });
     o.bogen.push({ seg: s.i, R, Rv: Math.round(Rv), hoek: r1(Math.abs(deg(th))), T: Math.round(T), veld: Math.round(Rv * Math.abs(th)), spijlen: n, gat: r1(gat), zijde: sg > 0 ? 'vide' : 'balkon' });

@@ -9,6 +9,8 @@ import { berekening, conformiteit, keel, keelDun } from './bereken.mjs';
 import { NORM } from './normen.mjs';
 import { ONDERGROND } from './onderdelen.mjs';
 import { A3, A4L, svg, poly, lijn, tk, tabel, maat, titelblok, lasSymbool, eersteHoek, naamVan, maatTekst, g, f, esc, isoSchaal, bladNr, vandaag } from './blad.mjs';
+import { detailBlad, buigTekening } from './opties-blad.mjs';
+import { LEUNINGEN } from './opties-catalogus.mjs';
 
 /** schaal 1:n volgens ISO 5455 (1, 2, 5, 10, 20, 50, 100, 200) */
 const schaalVoor = isoSchaal;
@@ -63,13 +65,20 @@ export function vooraanzicht(o, s, ox, oy, { maten = true, h = 2.4, snede = fals
   for (const p of o.panelen) el.push(poly(p.pts.map((q) => P(naar(q, p.seg))), p.rol === 'glas' ? KL.glas : p.patroon === 'vlak' || p.rol === 'plint' || p.rol === 'trapplint' ? '#9aa0a6' : 'url(#perfo)', 0.15));
   // platen
   for (const p of o.platen) {
-    const [u] = naar(p.p, p.seg), pw = p.rol === 'muurplaat' ? p.t : p.w;
+    const sg = o.segs[p.seg], langs = (v) => Math.abs(v[0] * sg.d[0] + v[1] * sg.d[1]);
+    const [u] = naar(p.p, p.seg), pw = p.as3 ? Math.max(1, langs(p.as3.u) * p.w + langs(p.as3.v) * p.h + langs(p.as3.n) * p.t) : p.rol === 'muurplaat' ? p.t : p.w;
     el.push(`<rect x="${f(X(u - pw / 2))}" y="${f(Y(p.z[1]))}" width="${f(pw * s)}" height="${f((p.z[1] - p.z[0]) * s)}" fill="${KL.staal}" stroke="#111" stroke-width="0.12"/>`);
   }
   // staven
   for (const d of o.delen) {
-    const a = naar(d.a, d.seg), b = naar(d.b, d.seg), w = breedte(d);
+    const a = d.uBoog != null ? [U[d.seg] + d.uBoog, d.a[2]] : naar(d.a, d.seg), b = d.uBoog != null ? [U[d.seg] + d.uBoog, d.b[2]] : naar(d.b, d.seg), w = breedte(d);
     if (d.rol === 'afstandhouder') continue;
+    if (d.pad) {
+      // gebogen of geknikt stuk (uiteinde, gebogen hoek, overgang): de hartlijn als dikke lijn
+      const pts = d.pad.map((q, i) => P(d.padU ? [U[d.seg] + d.padU[i], q[2]] : naar(q, d.seg))).map((q) => q.map(f).join(',')).join(' '), wt = Math.max(0.3, w * s);
+      el.push(`<polyline points="${pts}" fill="none" stroke="#111" stroke-width="${f(wt + 0.24)}" stroke-linejoin="round"/>`, `<polyline points="${pts}" fill="none" stroke="${PROFIEL[d.prof]?.hout ? '#a8743f' : PROFIEL[d.prof]?.koop ? KL.inox : KL.staal}" stroke-width="${f(Math.max(0.1, wt - 0.12))}" stroke-linejoin="round"/>`);
+      continue;
+    }
     const kleur = d.prof === 'koop' ? (d.rol === 'uprofiel' ? KL.alu : KL.inox) : PROFIEL[d.prof].koop ? KL.inox : KL.staal;
     el.push(poly(d.snijA || d.snijB ? bandSnij(o, d, a, b, w, P) : band(P(a), P(b), w * s), kleur, 0.12));
   }
@@ -108,6 +117,8 @@ export function bovenaanzicht(o, s, ox, oy, { maten = true, h = 2.2 } = {}) {
     for (let t = 0; t < sg.Lh; t += 150) { const p = [a[0] + sg.d[0] * t + sg.N[0] * rand, a[1] + sg.d[1] * t + sg.N[1] * rand], q = [p[0] + sg.N[0] * 120 + sg.d[0] * 60, p[1] + sg.N[1] * 120 + sg.d[1] * 60]; el.push(lijn(...X(p), ...X(q), 0.12, '#888')); }
   }
   // de lijn en de staanders
+  for (const d of o.delen.filter((x) => x.pad && x.rol !== 'regelboog')) { const pts = d.pad.map((q) => X(q).map(f).join(',')).join(' '); el.push(`<polyline points="${pts}" fill="none" stroke="#666" stroke-width="${f(Math.max(0.3, (PROFIEL[d.prof]?.h ?? 42) * s))}" stroke-linejoin="round"/>`); }
+  for (const p of o.platen.filter((x) => x.as3)) { const c = X(p.p); el.push(`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(Math.max(0.4, (p.w / 2) * s))}" fill="${KL.staal}" stroke="#111" stroke-width="0.12"/>`); }
   for (const d of o.delen.filter((x) => x.rol === 'handregel' || x.rol === 'uprofiel')) { const w = d.rol === 'uprofiel' ? 100 : PROFIEL[d.prof]?.h ?? 42; el.push(poly(band(X(d.a), X(d.b), w * s), d.rol === 'uprofiel' ? KL.alu : '#666', 0.15)); }
   for (const p of o.panelen.filter((x) => x.rol === 'glas')) el.push(poly(band(X(p.pts[0]), X(p.pts[1]), p.dikte * s * 1.5), KL.glas, 0.12));
   for (const d of o.delen.filter((x) => x.rol === 'staander')) { const P = PROFIEL[d.prof], c = X(d.a); el.push(P.vorm === 'buis' ? `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f((P.b / 2) * s)}" fill="${KL.inox}" stroke="#111" stroke-width="0.15"/>` : `<rect x="${f(c[0] - (P.b / 2) * s)}" y="${f(c[1] - (P.h / 2) * s)}" width="${f(P.b * s)}" height="${f(P.h * s)}" fill="${KL.staal}" transform="rotate(${f((-Math.atan2(o.segs[d.seg].d[1], o.segs[d.seg].d[0]) * 180) / Math.PI)} ${f(c[0])} ${f(c[1])})"/>`); }
@@ -145,10 +156,13 @@ export function doorsnede(o, s, ox, oy, h = 2.1) {
     else { rect(-vp.l / 2, vp.l / 2, zv, zv + vp.t, KL.staal); for (const n of [-(vp.l / 2 - 25), vp.l / 2 - 25]) el.push(lijn(X(n), Y(zv + vp.t + 12), X(n), Y(-opb - ANKER[o.ankerType].diep), 0.35, '#b42318')); }
     rect(n0, n1, zij ? -250 - opb : zv + vp.t, hh.staanderTop, KL.staal);
     const nm = (n0 + n1) / 2;
-    if (k.hr === 'plat' || k.hr === 'koker') { rect(nm - 25, nm + 25, k.H - (k.hr === 'koker' ? 30 : 8), k.H, KL.staal); if (k.hr === 'koker') rect(nm - 22, nm + 22, k.H - 27, k.H - 3, '#fff', 0.15); } else if (k.soort === 'glasstaal') { rect(nm - 8, nm + 8, hh.staanderTop, hh.staanderTop + 50, KL.inox); el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - 21.2))}" r="${f(21.2 * s)}" fill="${KL.inox}" stroke="#111" stroke-width="0.15"/>`); } else el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - 21.2))}" r="${f(21.2 * s)}" fill="${KL.staal}" stroke="#111" stroke-width="0.15"/>`);
+    if (k.hr === 'hout') { rect(nm - 20, nm + 20, hh.zadel[0], hh.zadel[1], KL.staal); el.push(`<rect x="${f(X(nm - 35))}" y="${f(Y(k.H))}" width="${f(70 * s)}" height="${f(27 * s)}" rx="${f(6 * s)}" fill="#a8743f" stroke="#111" stroke-width="0.15"/>`); }
+    else if (k.hr === 'rond48' || (k.hr === 'rond' && k.soort !== 'glasstaal')) el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - hh.hrH / 2))}" r="${f((hh.hrH / 2) * s)}" fill="${KL.staal}" stroke="#111" stroke-width="0.15"/>`);
+    else if (k.hr === 'inox') { rect(nm - 8, nm + 8, hh.staanderTop, hh.staanderTop + 50, KL.inox); el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - 21.2))}" r="${f(21.2 * s)}" fill="${KL.inox}" stroke="#111" stroke-width="0.15"/>`); }
+    else if (k.hr === 'plat' || k.hr === 'koker') { rect(nm - 25, nm + 25, k.H - (k.hr === 'koker' ? 30 : 8), k.H, KL.staal); if (k.hr === 'koker') rect(nm - 22, nm + 22, k.H - 27, k.H - 3, '#fff', 0.15); } else if (k.soort === 'glasstaal') { rect(nm - 8, nm + 8, hh.staanderTop, hh.staanderTop + 50, KL.inox); el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - 21.2))}" r="${f(21.2 * s)}" fill="${KL.inox}" stroke="#111" stroke-width="0.15"/>`); } else el.push(`<circle cx="${f(X(nm))}" cy="${f(Y(k.H - 21.2))}" r="${f(21.2 * s)}" fill="${KL.staal}" stroke="#111" stroke-width="0.15"/>`);
     if (k.soort === 'glasstaal') { const G = GLASOPBOUW[o.glas.opbouw]; rect(nm - G.dikte / 2, nm + G.dikte / 2, hh.glasOnder, hh.glasBoven, KL.glas, 0.1); }
     else if (hh.onderregel) { rect(nm - 20, nm + 20, hh.onderregel[0], hh.onderregel[1], '#fff', 0.2); if (hh.bovenregel) rect(nm - 20, nm + 20, ...hh.bovenregel, '#fff', 0.2); }
-    el.push(tk(X(Math.max(n1, 80) + 25), Y(k.H - 10), k.hr === 'plat' ? 'handregel plat 50x8' : k.hr === 'koker' ? 'handregel koker 50x30x3' : k.soort === 'glasstaal' ? 'handregel inox Ø42,4 op drager' : 'handregel buis Ø42,4x2,6', h));
+    el.push(tk(X(Math.max(n1, 80) + 25), Y(k.H - 10), k.hr === 'plat' ? 'handregel plat 50x8' : k.hr === 'koker' ? 'handregel koker 50x30x3' : k.soort === 'glasstaal' || k.hr === 'inox' ? 'handregel inox Ø42,4 op drager' : k.hr === 'hout' ? 'eiken leuning 70x27 op zadel 40x8' : `handregel ${PROFIEL[o.hrProf]?.naam ?? ''}`, h));
     el.push(tk(X(Math.max(n1, 80) + 25), Y(k.H / 2), `staander ${P.naam}`, h));
     el.push(tk(X(Math.max(n1, 80) + 25), Y(zij ? -120 : 30), zij ? `console ${vp.b} x 230 x ${vp.t} + 2 afstandhouders` : `voetplaat ${vp.b} x ${vp.l} x ${vp.t}`, h));
     el.push(tk(X(Math.max(n1, 80) + 25), Y(zij ? -200 : -60), `${ANKER[o.ankerType].naam}${o.k.plaats === 'buiten' ? ' A4' : ''}`, h));
@@ -210,7 +224,8 @@ export function stukBlad(o, p, meta = {}) {
   const el = [], [W] = A4L;
   el.push(`<circle cx="31" cy="20" r="5" fill="#fff" stroke="#111" stroke-width="0.4"/>`, tk(31, 21.4, String(p.pos), 4, { anker: 'middle', vet: true }));
   el.push(tk(39, 18.5, `${p.naam}`, 4, { vet: true }), tk(39, 23.5, `${p.n} stuks · ${p.mat} · ${p.maat}${p.L ? ` · L ${Math.round(p.L)} mm` : ''}`, 2.6, { kleur: '#333' }));
-  if (p.soort === 'staaf' || p.soort === 'koopstaaf') el.push(staafTekening(o, p));
+  if ((p.soort === 'staaf' || p.soort === 'koopstaaf') && p.voorbeeld?.pad) el.push(buigTekening(o, p));
+  else if (p.soort === 'staaf' || p.soort === 'koopstaaf') el.push(staafTekening(o, p));
   else if (p.soort === 'laser') el.push(plaatTekening(o, p));
   else el.push(glasTekening(o, p));
   // gegevens
@@ -468,10 +483,10 @@ export function berekeningBlad(o, meta = {}) {
 }
 
 /** het aantal bladen van alleBladen (zonder ze te tekenen) */
-export const aantalBladen = (o) => 6 + (o.k.soort === 'glasU' ? 0 : 1) + (o.k.soort === 'glasU' ? 0 : o.secties.length);
+export const aantalBladen = (o) => 7 + (o.k.soort === 'glasU' ? 0 : 1) + (o.k.soort === 'glasU' ? 0 : o.secties.length);
 /** alle bladen van een balustrade, in volgorde, met doorlopende tekeningnummers en blad n / totaal (meta.start, meta.totaal) */
 export function alleBladen(o, meta = {}) {
-  const lijst = [['overzicht', 'Overzicht', overzichtBlad], ['stuklijst', 'Stuklijst', stuklijstBlad], ['bestel', 'Bestellijst en zaagplan', bestelBlad], ['berekening', 'Berekening', berekeningBlad], ['plaatsing', 'Plaatsingsblad', plaatsingsBlad], ['boringen', 'Boringen', boringBlad], ['lassen', 'Lasdetails', lasBlad]];
+  const lijst = [['overzicht', 'Overzicht', overzichtBlad], ['stuklijst', 'Stuklijst', stuklijstBlad], ['bestel', 'Bestellijst en zaagplan', bestelBlad], ['berekening', 'Berekening', berekeningBlad], ['plaatsing', 'Plaatsingsblad', plaatsingsBlad], ['boringen', 'Boringen', boringBlad], ['lassen', 'Lasdetails', lasBlad], ['details', 'Uiteinden, bochten en overgang', detailBlad]];
   if (o.k.soort !== 'glasU') for (const x of o.secties) lijst.push([`sectie-${x.nr}`, `Samenstelling sectie ${x.nr}`, (oo, m) => samenstellingBlad(oo, x, m)]);
   const n = lijst.filter(([id]) => id !== 'lassen' || o.k.soort !== 'glasU').length, start = meta.start ?? 1, totaal = meta.totaal ?? n, uit = [];
   for (const [id, titel, maak] of lijst) {
