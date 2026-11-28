@@ -14,7 +14,7 @@ const nodig = new Set(['verbinding3d.mjs']);
 for (const f of eigen) {
   const t = readFileSync(join(HERE, f), 'utf8');
   for (const i of imports(t)) if (i.startsWith('../taatsdeuren/')) nodig.add(i.slice('../taatsdeuren/'.length));
-  writeFileSync(join(doel, 'js', f), t.replaceAll("'../taatsdeuren/", "'./taatsdeuren/"));
+  writeFileSync(join(doel, 'js', f), t.replaceAll("'../taatsdeuren/", "'./taatsdeuren/").replaceAll("'../werkplaats/", "'./werkplaats/"));
 }
 // de taatsdeuren-modules en hun eigen imports (alleen binnen de map)
 const rij = [...nodig];
@@ -25,7 +25,7 @@ while (rij.length) {
 for (const f of nodig) writeFileSync(join(doel, 'js/taatsdeuren', f), readFileSync(join(TD, f), 'utf8'));
 // de gedeelde werkplaatsmodule: de tabbladen Schema's, Werkvoorbereiding en Prijzen en het prijsdocument (scherm en PDF)
 mkdirSync(join(doel, 'js/werkplaats'), { recursive: true });
-writeFileSync(join(doel, 'js/werkplaats/werkdoc.mjs'), readFileSync(join(HERE, '../werkplaats/werkdoc.mjs'), 'utf8'));
+for (const w of ['werkdoc.mjs', 'huisstijl.mjs', 'meten.mjs', 'keuzetegels.mjs', 'eigenaar.mjs']) writeFileSync(join(doel, 'js/werkplaats', w), readFileSync(join(HERE, '../werkplaats', w), 'utf8'));
 const html = readFileSync(join(HERE, 'web/index.html'), 'utf8');
 writeFileSync(join(doel, 'index.html'), html);
 // klantversie (P2-16, zoals de fitnesscatalogus): dezelfde pagina zonder werkplaats, instellingen en kostprijs

@@ -12,6 +12,7 @@ import { sectie, tekenSectie } from './profielen.mjs';
 /** welke rol (kozijn, kader, roede, glaslat) dit profiel in de deur heeft */
 const rolVan = (o, prof) => (!o ? null : prof === o.sys.kozijn.staaf ? 'kozijn' : prof === o.sys.kader.staaf ? 'kader' : prof === o.sys.roede.staaf ? 'roede' : prof === o.sys.glaslat.staaf ? 'glaslat' : null);
 import { esc, g } from './blad.mjs';
+import { eigenaar } from '../werkplaats/eigenaar.mjs';
 
 export const W4 = 297, H4 = 210;
 const f = (v) => (Math.round(v * 100) / 100).toString();
@@ -358,7 +359,7 @@ export function detailBlad(o, p, ctx, keuzes = {}, meta = {}) {
   el.push(`<rect x="${tx}" y="${ty}" width="135" height="24" fill="#fff" stroke="#111" stroke-width="0.5"/>`, L(tx, ty + 8, tx + 135, ty + 8), L(tx, ty + 16, tx + 135, ty + 16));
   veld(0, 0, 'Titel', `Pos ${p.pos}: ${p.naam}`.slice(0, 62), 2.6, true);
   veld(0, 1, 'Deur', `${o.stijl.naam} · opening ${o.B} x ${o.H}`.slice(0, 48), 2.3); veld(88, 1, 'Tekeningnummer', `${meta.nr ?? `TD-${o.stijl.id}`}-${String(p.pos).padStart(2, '0')}`, 2.4, true);
-  veld(0, 2, 'Maten en toleranties', 'mm · ISO 2768-m · eerste hoek', 2.2); veld(55, 2, 'Opgesteld', 'Ian · laswerken', 2.2); veld(88, 2, 'Uitgifte', meta.datum ?? '', 2.2); veld(112, 2, 'Blad', meta.blad ?? '1 / 1', 2.2);
+  veld(0, 2, 'Maten en toleranties', 'mm · ISO 2768-m · eerste hoek', 2.2); veld(55, 2, 'Opgesteld', eigenaar(), 2.2); veld(88, 2, 'Uitgifte', meta.datum ?? '', 2.2); veld(112, 2, 'Blad', meta.blad ?? '1 / 1', 2.2);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W4} ${H4}" width="${W4}mm" height="${H4}mm" font-family="Arial, Helvetica, sans-serif">${ARCERING}<rect width="${W4}" height="${H4}" fill="#fff"/>${el.join('\n')}</svg>`;
 }
 

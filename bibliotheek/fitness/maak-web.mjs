@@ -16,7 +16,7 @@ const doel = ARG.find((a, i) => !a.startsWith('--') && !['--instellingen', '--id
 const imports = (tekst) => [...tekst.matchAll(/(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => m[1] ?? m[2]).filter((i) => i.startsWith('.'));
 const eigen = readdirSync(HERE).filter((f) => f.endsWith('.mjs') && !f.startsWith('maak-'));
 // rij van te kopiëren bestanden: pad relatief tot bibliotheek/ ('fitness/x.mjs', 'balustrades/y.mjs', 'taatsdeuren/z.mjs')
-const rij = [...eigen.map((f) => `fitness/${f}`), 'taatsdeuren/verbinding3d.mjs', 'werkplaats/werkdoc.mjs'], gezien = new Set(rij);
+const rij = [...eigen.map((f) => `fitness/${f}`), 'taatsdeuren/verbinding3d.mjs', 'werkplaats/werkdoc.mjs', 'werkplaats/meten.mjs', 'werkplaats/keuzetegels.mjs'], gezien = new Set(rij);
 let bytes = 0;
 mkdirSync(join(doel, 'js'), { recursive: true });
 while (rij.length) {
@@ -24,7 +24,7 @@ while (rij.length) {
   for (const i of imports(t)) { const r = posix.normalize(posix.join(posix.dirname(rel), i)); if (!gezien.has(r)) { gezien.add(r); rij.push(r); } }
   const uit = rel.startsWith('fitness/') ? join(doel, 'js', rel.slice(8)) : join(doel, 'js', rel);
   mkdirSync(dirname(uit), { recursive: true });
-  const inhoud = rel.startsWith('fitness/') ? t.replaceAll("'../balustrades/", "'./balustrades/").replaceAll("'../taatsdeuren/", "'./taatsdeuren/") : t;
+  const inhoud = rel.startsWith('fitness/') ? t.replaceAll("'../balustrades/", "'./balustrades/").replaceAll("'../taatsdeuren/", "'./taatsdeuren/").replaceAll("'../werkplaats/", "'./werkplaats/") : t;
   writeFileSync(uit, inhoud); bytes += Buffer.byteLength(inhoud);
 }
 const html = readFileSync(join(HERE, 'web/index.html'), 'utf8');
@@ -63,7 +63,7 @@ async function klantMap() {
     for (const i of imports(t)) { const r = posix.normalize(posix.join(posix.dirname(rel), i)); if (!gez.has(r)) { gez.add(r); rij2.push(r); } }
     const uit = rel.startsWith('fitness/') ? join(K, 'js', rel.slice(8)) : join(K, 'js', rel);
     mkdirSync(dirname(uit), { recursive: true });
-    let inhoud = rel.startsWith('fitness/') ? t.replaceAll("'../balustrades/", "'./balustrades/").replaceAll("'../taatsdeuren/", "'./taatsdeuren/") : t;
+    let inhoud = rel.startsWith('fitness/') ? t.replaceAll("'../balustrades/", "'./balustrades/").replaceAll("'../taatsdeuren/", "'./taatsdeuren/").replaceAll("'../werkplaats/", "'./werkplaats/") : t;
     // inkoopprijzen van de kooponderdelen: 0 in de klantversie (het 4e argument van k(...))
     if (rel === 'fitness/onderdelen.mjs') inhoud = inhoud.replace(/(\bk\('(?:[^'\\]|\\.)*', '(?:[^'\\]|\\.)*', '(?:[^'\\]|\\.)*', )([^']+?)(, ')/g, '$10$3');
     writeFileSync(uit, inhoud);

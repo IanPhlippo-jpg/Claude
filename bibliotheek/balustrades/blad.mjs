@@ -3,6 +3,7 @@
 // Node en browser.
 import { T, L, g, tabel, esc } from '../taatsdeuren/blad.mjs';
 import { SOORTEN, STIJL } from './onderdelen.mjs';
+import { eigenaar } from '../werkplaats/eigenaar.mjs';
 
 export { T, L, g, tabel, esc };
 export const A3 = [420, 297], A4L = [297, 210], A4 = [210, 297];
@@ -52,7 +53,7 @@ export function titelblok(o, [w, h], opts = {}) {
   for (let i = 1; i < 4; i++) el.push(lijn(tx, ty + i * rh, tx + bw, ty + i * rh, 0.25));
   const veld = (xx, rij, kop, waarde, hh = 2.4, vet = false, max = groot ? 80 : 56) => { if (xx > 0) el.push(lijn(tx + xx, ty + rij * rh, tx + xx, ty + rij * rh + rh, 0.25)); el.push(tk(tx + xx + 1, ty + rij * rh + 2.3, kop, 1.5, { kleur: '#555' }), tk(tx + xx + 1, ty + rij * rh + rh - 1.4, String(waarde).slice(0, max), hh, { vet })); };
   const k1 = bw * 0.3, k2 = bw * 0.5, k3 = bw * 0.62, k4 = bw * 0.8;
-  veld(0, 0, 'Eigenaar', 'Ian · laswerken', groot ? 2.5 : 2.0, true); veld(k1, 0, 'Opgesteld door', 'Ian', groot ? 2.2 : 1.8); veld(k2, 0, 'Goedgekeurd door', opts.goedgekeurd ?? '—', groot ? 2.2 : 1.8); veld(k4, 0, 'Projectie', '', 2);
+  veld(0, 0, 'Eigenaar', eigenaar(), groot ? 2.5 : 2.0, true); veld(k1, 0, 'Opgesteld door', eigenaar(), groot ? 2.2 : 1.8); veld(k2, 0, 'Goedgekeurd door', opts.goedgekeurd ?? '—', groot ? 2.2 : 1.8); veld(k4, 0, 'Projectie', '', 2);
   el.push(eersteHoek(tx + k4 + (groot ? 12 : 8), ty + (groot ? 3.2 : 2.8), groot ? 0.4 : 0.3));
   veld(0, 1, 'Titel', opts.titel ?? `Balustrade ${naamVan(o)}`, groot ? 2.8 : 2.3, true, groot ? 84 : 56); veld(k4, 1, 'Documenttype', opts.type ?? 'werktekening', groot ? 2.0 : 1.6);
   veld(0, 2, 'Balustrade', `${naamVan(o)} · ${maatTekst(o)}`, groot ? 2.1 : 1.6, false, groot ? 70 : 52); veld(k3, 2, 'Tekeningnummer', opts.nr ?? 'BA-01', groot ? 2.3 : 2.0, true); veld(k4 + (groot ? 12 : 8), 2, 'Rev.', opts.rev ?? '1', 2.0);

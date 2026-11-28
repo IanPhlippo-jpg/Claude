@@ -2,6 +2,18 @@
 // prijzen in 1 document en de schema's apart van alles"): de werkplaats in drie tabbladen (Schema's, Werkvoorbereiding,
 // Prijzen) en het prijsdocument, op het scherm als een blad A4 en als PDF om te bewaren. Rekent zelf niets: het
 // prijsdocument krijgt de bedragen al opgemaakt van prijsdoc.mjs van het product. Werkt in Node en in de browser.
+// De bedrijfsgegevens (naam, logo, adres, btw, contact, IBAN) komen uit Instellingen > Bedrijf via zetBedrijf().
+import { HUIS_CSS } from './huisstijl.mjs';
+import { zetEigenaar } from './eigenaar.mjs';
+
+const ACC = '#1f4e75', ACC_PDF = '0.122 0.306 0.459';
+let BEDRIJF = null;
+/** de bedrijfsgegevens voor de kop en de voet van elk document: { naam, adres, btw, tel, mail, iban, logo (data-URL), logoJpeg: { bytes, w, h } } */
+export function zetBedrijf(b) { BEDRIJF = b && (b.naam || b.adres || b.btw || b.tel || b.mail || b.iban || b.logo) ? { ...b } : null; zetEigenaar(b?.naam); }
+export const bedrijf = () => BEDRIJF;
+/** één regel met de contactgegevens, zonder lege stukken */
+export const bedrijfRegel = (b = BEDRIJF) => (b ? [b.adres?.replace(/\s*\n\s*/g, ', '), b.tel, b.mail].filter(Boolean).join(' · ') : '');
+export const bedrijfVoet = (b = BEDRIJF) => (b ? [b.naam, b.btw ? `btw ${b.btw}` : '', b.iban ? `IBAN ${b.iban}` : ''].filter(Boolean).join(' · ') : '');
 
 /** stijl van de tabbladen, de inhoudsopgave en het prijsdocument (in de pagina of in de schaduwboom van de app) */
 export const WERK_CSS = `
@@ -16,23 +28,28 @@ export const WERK_CSS = `
 [data-wpaneel] > section.deel { scroll-margin-top: calc(var(--wtop, 64px) + 12px) }
 .pknoppen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 }
 .pdoc { --pd: #15181b; --pz: #59626a; --pl: #d7dbdc; background: #fff; color: var(--pd); max-width: 210mm; margin: 0 auto 30px; padding: 16mm 15mm 14mm; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 8px 28px rgba(0,0,0,.10); border-radius: 3px; font: 12.5px/1.45 var(--tekst); min-width: 0 }
-.pdoc header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; border-bottom: 3px solid var(--pacc, #c2410c); padding-bottom: 10px; margin-bottom: 14px }
-.pdoc header .ey { font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pacc, #c2410c) }
-.pdoc header h2 { font: 800 26px var(--kop); font-stretch: 78%; margin: 2px 0 0; color: var(--pd) }
+.pdoc header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; border-bottom: 3px solid var(--pacc); padding-bottom: 10px; margin-bottom: 14px }
+.pdoc header .ey { font: 500 11px var(--tekst); color: var(--pz); display: inline-flex; align-items: center; gap: 6px }
+.pdoc header .ey::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--pmerk, var(--pz)) }
+.pdoc .firma { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--pl) }
+.pdoc .firma img { max-height: 44px; max-width: 160px; object-fit: contain }
+.pdoc .firma b { display: block; font-size: 14px }
+.pdoc .firma span { font-size: 11px; color: var(--pz) }
+.pdoc header h2 { font: 600 22px/1.2 var(--tekst); margin: 2px 0 0; color: var(--pd) }
 .pdoc header p { margin: 3px 0 0; color: var(--pz); font-size: 12px }
 .pdoc header .dat { text-align: right; font: 500 11px var(--mono); color: var(--pz) }
 .pdoc .kern { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 16px }
 .pdoc .kern div { border: 1px solid var(--pl); border-radius: 6px; padding: 7px 10px }
-.pdoc .kern span { display: block; font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--pz) }
-.pdoc .kern b { display: block; font: 800 19px var(--kop); font-stretch: 80%; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.pdoc .kern span { display: block; font: 500 11px var(--tekst); color: var(--pz) }
+.pdoc .kern b { display: block; font: 500 17px var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 .pdoc .kern div { min-width: 0 }
-.pdoc .kern div.pk-hoofd { border-color: var(--pacc, #c2410c); background: color-mix(in srgb, var(--pacc, #c2410c) 7%, #fff) }
+.pdoc .kern div.pk-hoofd { border-color: var(--pacc); background: color-mix(in srgb, var(--pacc) 7%, #fff) }
 .pdoc section { margin: 0 0 16px; break-inside: avoid-page }
-.pdoc h3 { font: 750 15px var(--kop); font-stretch: 85%; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--pd); color: var(--pd); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.pdoc h3 { font: 600 14px var(--tekst); margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--pd); color: var(--pd); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
 .pdoc h3 small { font: 500 11.5px var(--tekst); color: var(--pz) }
 .pdoc .ptab { overflow-x: auto }
 .pdoc table { border-collapse: collapse; width: 100%; font-size: 11.5px; background: #fff; color: var(--pd) }
-.pdoc th { text-align: left; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--pz); background: #f1f3f3; padding: 4px 6px; border-bottom: 1px solid var(--pl); white-space: nowrap }
+.pdoc th { text-align: left; font: 600 10.5px var(--tekst); color: var(--pz); background: #f1f3f3; padding: 4px 6px; border-bottom: 1px solid var(--pl); white-space: nowrap }
 .pdoc td { padding: 3px 6px; border-bottom: 1px solid #eceeee; vertical-align: top }
 .pdoc td.n, .pdoc th.n { text-align: right; font-family: var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums }
 .pdoc td.k { font-size: 10.5px; color: var(--pz); word-break: break-word; min-width: 120px }
@@ -50,7 +67,9 @@ export function zetWerkStijl(root) {
   const doel = root.head ?? root;
   if (doel.querySelector?.('style[data-werkdoc]')) return;
   const st = (root.ownerDocument ?? root).createElement('style');
-  st.dataset.werkdoc = '1'; st.textContent = WERK_CSS; doel.appendChild(st);
+  // eerst de werkplaats (tabbladen, prijsdocument), daarna de huisstijl die de tabbladen en knoppen gelijktrekt
+  st.dataset.werkdoc = '1'; st.textContent = `${WERK_CSS}
+${HUIS_CSS}`; doel.appendChild(st);
 }
 
 /** de drie tabbladen van de werkplaats; het gekozen tabblad blijft bewaard per product (sleutel) */
@@ -88,9 +107,10 @@ const bronHtml = (b) => String(b ?? '').split(/(https?:\/\/[^\s;,)]+)/).map((x, 
  */
 export function prijsDocHtml(doc) {
   const deel = (d) => `<section data-deel="${esc(d.id)}"><h3>${esc(d.titel)}${d.sub ? ` <small>${esc(d.sub)}</small>` : ''}</h3>${d.kol ? `<div class="ptab"><table><thead><tr>${d.kol.map((c) => `<th${c.n ? ' class="n"' : ''}>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>${d.rijen.map(rij).map((r) => `<tr${r.soort ? ` class="${r.soort}"` : ''}${r.id ? ` data-rij="${esc(r.id)}"` : ''}>${r.c.map((x, i) => `<td${d.kol[i]?.n ? ' class="n"' : d.kol[i]?.k ? ' class="k"' : ''}>${d.kol[i]?.k ? bronHtml(x) : esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${d.noot ? `<p class="noot">${esc(d.noot)}</p>` : ''}</section>`;
-  return `<article class="pdoc" style="--pacc:${esc(doc.kleur ?? '#c2410c')}" aria-label="Prijsdocument"><header><div><span class="ey">${esc(doc.product)}</span><h2>${esc(doc.titel)}</h2><p>${esc(doc.sub ?? '')}</p></div><div class="dat">Prijsdocument<br>${esc(doc.datum ?? '')}</div></header>`
+  const b = BEDRIJF, firma = b ? `<div class="firma">${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.naam ?? 'Logo')}">` : ''}<div>${b.naam ? `<b>${esc(b.naam)}</b>` : ''}<span>${esc(bedrijfRegel(b))}</span></div></div>` : '';
+  return `<article class="pdoc" style="--pacc:${ACC};--pmerk:${esc(doc.kleur ?? '#59626a')}" aria-label="${esc(doc.soort ?? 'Prijsdocument')}"><header>${firma}<div><span class="ey">${esc(doc.product)}</span><h2>${esc(doc.titel)}</h2><p>${esc(doc.sub ?? '')}</p></div><div class="dat">${esc(doc.soort ?? 'Prijsdocument')}<br>${esc(doc.datum ?? '')}</div></header>`
     + `<div class="kern">${doc.kern.map((x) => `<div${x.hoofd ? ' class="pk-hoofd"' : ''} data-kern="${esc(x.id)}"><span>${esc(x.t)}</span><b>${esc(x.v)}</b></div>`).join('')}</div>`
-    + doc.delen.map(deel).join('') + (doc.voet ? `<footer>${esc(doc.voet)}</footer>` : '') + '</article>';
+    + doc.delen.map(deel).join('') + (doc.voet || b ? `<footer>${esc([doc.voet, bedrijfVoet(b)].filter(Boolean).join(' · '))}</footer>` : '') + '</article>';
 }
 
 // ---------------------------------------------------------------- PDF (A4, Helvetica, zonder bibliotheek)
@@ -122,11 +142,10 @@ function knip(s, w, size, vet) {
   }
   return uit.length ? uit : [''];
 }
-const kleurRgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? ''); const v = m ? parseInt(m[1], 16) : 0xc2410c; return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => (x / 255).toFixed(3)).join(' '); };
 
 /** het prijsdocument als PDF (Uint8Array), dezelfde inhoud als prijsDocHtml */
 export function prijsDocPdf(doc) {
-  const PW = 595.28, PH = 841.89, ML = 40, MR = 40, MT = 46, MB = 50, BR = PW - ML - MR, acc = kleurRgb(doc.kleur);
+  const PW = 595.28, PH = 841.89, ML = 40, MR = 40, MT = 46, MB = 50, BR = PW - ML - MR, acc = ACC_PDF, B = BEDRIJF, soort = doc.soort ?? 'Prijsdocument';
   const paginas = []; let ops = [], y = MT;
   const nieuw = () => { ops = []; paginas.push(ops); y = MT; };
   const T = (x, yy, s, size, { vet = false, kleur = '0.08 0.09 0.11', rechts = false } = {}) => { const xx = rechts ? x - breedte(s, size, vet) : x; ops.push(`BT /${vet ? 'F2' : 'F1'} ${size} Tf ${kleur} rg ${xx.toFixed(2)} ${(PH - yy).toFixed(2)} Td (${pdfTekst(s)}) Tj ET`); };
@@ -134,16 +153,27 @@ export function prijsDocPdf(doc) {
   const vlak = (x, yy, w, h, kleur) => ops.push(`${kleur} rg ${x.toFixed(2)} ${(PH - yy - h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
   const ruimte = (h) => { if (y + h > PH - MB) { nieuw(); return true; } return false; };
   nieuw();
-  // kop
-  T(ML, y + 8, doc.product?.toUpperCase() ?? '', 8, { vet: true, kleur: acc });
-  T(PW - MR, y + 8, `Prijsdocument · ${doc.datum ?? ''}`, 8, { rechts: true, kleur: '0.35 0.38 0.42' });
+  // kop: het bedrijf (logo, naam, contact), dan het product en de titel
+  const logo = B?.logoJpeg && B.logoJpeg.bytes?.length ? B.logoJpeg : null;
+  if (B) {
+    let x = ML;
+    if (logo) { const h = 30, w = Math.min(120, (logo.w / logo.h) * h); ops.push(`q ${w.toFixed(2)} 0 0 ${(w * logo.h / logo.w).toFixed(2)} ${ML} ${(PH - y - 2 - w * logo.h / logo.w).toFixed(2)} cm /Im1 Do Q`); x += w + 10; }
+    if (B.naam) T(x, y + 10, B.naam, 11, { vet: true });
+    T(x, y + (B.naam ? 22 : 12), bedrijfRegel(B), 7.5, { kleur: '0.35 0.38 0.42' });
+    T(PW - MR, y + 10, `${soort} · ${doc.datum ?? ''}`, 8, { rechts: true, kleur: '0.35 0.38 0.42' });
+    y += logo ? 40 : 30; lijn(ML, y, PW - MR, y, 0.4, '0.8 0.82 0.82'); y += 16;
+    T(ML, y, doc.product ?? '', 8, { kleur: '0.35 0.38 0.42' });
+  } else {
+    T(ML, y + 8, doc.product ?? '', 8, { kleur: '0.35 0.38 0.42' });
+    T(PW - MR, y + 8, `${soort} · ${doc.datum ?? ''}`, 8, { rechts: true, kleur: '0.35 0.38 0.42' });
+  }
   y += 28; T(ML, y, doc.titel ?? '', 19, { vet: true });
   y += 6;
   for (const r of knip(doc.sub ?? '', BR, 9)) { y += 11; T(ML, y, r, 9, { kleur: '0.35 0.38 0.42' }); }
   y += 8; lijn(ML, y, PW - MR, y, 2.2, acc); y += 12;
   // kerncijfers
   const n = doc.kern.length, kb = (BR - (n - 1) * 6) / n;
-  doc.kern.forEach((x, i) => { const xx = ML + i * (kb + 6); if (x.hoofd) vlak(xx, y, kb, 34, '0.98 0.95 0.93'); ops.push(`${x.hoofd ? acc : '0.84 0.86 0.86'} RG 0.8 w ${xx.toFixed(2)} ${(PH - y - 34).toFixed(2)} ${kb.toFixed(2)} 34 re S`); T(xx + 6, y + 11, x.t.toUpperCase(), 6.3, { vet: true, kleur: '0.35 0.38 0.42' }); T(xx + 6, y + 27, x.v, 12.5, { vet: true }); });
+  doc.kern.forEach((x, i) => { const xx = ML + i * (kb + 6); if (x.hoofd) vlak(xx, y, kb, 34, '0.93 0.95 0.97'); ops.push(`${x.hoofd ? acc : '0.84 0.86 0.86'} RG 0.8 w ${xx.toFixed(2)} ${(PH - y - 34).toFixed(2)} ${kb.toFixed(2)} 34 re S`); T(xx + 6, y + 11, x.t, 7, { kleur: '0.35 0.38 0.42' }); T(xx + 6, y + 27, x.v, 12.5, { vet: true }); });
   y += 48;
   // delen
   for (const d of doc.delen) {
@@ -153,7 +183,7 @@ export function prijsDocPdf(doc) {
     y += 14; lijn(ML, y, PW - MR, y, 0.8); y += 2;
     if (d.kol) {
       const som = d.kol.reduce((t, c) => t + (c.w ?? 1), 0), bw = d.kol.map((c) => (BR * (c.w ?? 1)) / som), FS = 7.6, LD = 9.4;
-      const kop = () => { vlak(ML, y, BR, 12, '0.945 0.953 0.953'); let x = ML; d.kol.forEach((c, i) => { T(c.n ? x + bw[i] - 3 : x + 3, y + 8.6, c.t.toUpperCase(), 6.2, { vet: true, kleur: '0.35 0.38 0.42', rechts: !!c.n }); x += bw[i]; }); y += 12; };
+      const kop = () => { vlak(ML, y, BR, 12, '0.945 0.953 0.953'); let x = ML; d.kol.forEach((c, i) => { T(c.n ? x + bw[i] - 3 : x + 3, y + 8.6, c.t, 6.8, { vet: true, kleur: '0.35 0.38 0.42', rechts: !!c.n }); x += bw[i]; }); y += 12; };
       kop();
       for (const r0 of d.rijen) {
         const r = rij(r0), vet = r.soort === 'tot', grijs = r.soort === 'apart' ? '0.45 0.48 0.52' : '0.08 0.09 0.11';
@@ -171,20 +201,23 @@ export function prijsDocPdf(doc) {
   }
   if (doc.voet) for (const t of knip(doc.voet, BR, 7.4)) { ruimte(10); y += 9.5; T(ML, y, t, 7.4, { kleur: '0.35 0.38 0.42' }); }
   // voet met bladnummer, daarna de objecten
-  paginas.forEach((p, i) => { ops = p; lijn(ML, PH - 32, PW - MR, PH - 32, 0.4, '0.8 0.82 0.82'); T(ML, PH - 22, `${doc.product ?? ''} · ${doc.titel ?? ''}`, 7, { kleur: '0.45 0.48 0.52' }); T(PW - MR, PH - 22, `blad ${i + 1} / ${paginas.length}`, 7, { rechts: true, kleur: '0.45 0.48 0.52' }); });
+  paginas.forEach((p, i) => { ops = p; lijn(ML, PH - 32, PW - MR, PH - 32, 0.4, '0.8 0.82 0.82'); T(ML, PH - 22, bedrijfVoet(B) || `${doc.product ?? ''} · ${doc.titel ?? ''}`, 7, { kleur: '0.45 0.48 0.52' }); T(PW - MR, PH - 22, `blad ${i + 1} / ${paginas.length}`, 7, { rechts: true, kleur: '0.45 0.48 0.52' }); });
   const obj = [], kids = [];
   obj[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   obj[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   obj[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  const img = 5 + paginas.length * 2;
   paginas.forEach((p, i) => {
     const pg = 5 + i * 2, inh = p.join('\n');
     kids.push(`${pg} 0 R`);
-    obj[pg] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pg + 1} 0 R >>`;
+    obj[pg] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo ? ` /XObject << /Im1 ${img} 0 R >>` : ''} >> /Contents ${pg + 1} 0 R >>`;
     obj[pg + 1] = `<< /Length ${inh.length} >>\nstream\n${inh}\nendstream`;
   });
+  // het logo als JPEG (DCTDecode): de bytes gaan ongewijzigd in de stroom
+  if (logo) { let bin = ''; for (const x of logo.bytes) bin += String.fromCharCode(x); obj[img] = `<< /Type /XObject /Subtype /Image /Width ${logo.w} /Height ${logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bytes.length} >>\nstream\n${bin}\nendstream`; }
   obj[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
-  const titel = pdfTekst(`Prijsdocument ${doc.titel ?? ''}`);
-  obj.push(`<< /Title (${titel}) /Producer (Werkplaats) >>`);
+  const titel = pdfTekst(`${soort} ${doc.titel ?? ''}`);
+  obj.push(`<< /Title (${titel}) /Producer (Werkplaats)${B?.naam ? ` /Author (${pdfTekst(B.naam)})` : ''} >>`);
   const info = obj.length - 1;
   let uit = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const xref = [];
   for (let i = 1; i < obj.length; i++) { xref[i] = uit.length; uit += `${i} 0 obj\n${obj[i]}\nendobj\n`; }

@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOKENS_CSS } from './huisstijl.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), BIB = join(HERE, '..');
 const doel = process.argv[2] ?? join(HERE, 'web/uit');
@@ -69,7 +70,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     writeFileSync(join(doel, 'js/apps', `${a.id}.mjs`), mod);
     for (const i of imports(mod)) rij.push(posix.normalize(posix.join('apps', i)));
   }
-  // 2. de modules die ze gebruiken, met hun eigen imports (pad relatief tot bibliotheek/)
+  // 2. de modules die ze gebruiken, met hun eigen imports (pad relatief tot bibliotheek/); de kop gebruikt de huisstijl
+  //    en het prijsdocument (bedrijfsgegevens, PDF van de klantsamenvatting)
+  const html = readFileSync(join(HERE, 'web/index.html'), 'utf8');
+  for (const i of imports(html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '')).filter((x) => x.startsWith('./js/') && !x.includes('${'))) rij.push(posix.normalize(i.slice('./js/'.length)));
   const gezien = new Set(rij); let bytes = 0;
   while (rij.length) {
     const rel = rij.pop();
@@ -79,10 +83,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(dirname(join(doel, 'js', rel)), { recursive: true });
     writeFileSync(join(doel, 'js', rel), t); bytes += Buffer.byteLength(t);
   }
-  // 3. de kop en de klantversie
-  const html = readFileSync(join(HERE, 'web/index.html'), 'utf8');
-  writeFileSync(join(doel, 'index.html'), html);
-  writeFileSync(join(doel, 'klant.html'), `<!doctype html><html lang="nl" data-klant="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>\n${html}\n</body></html>`);
+  // 3. de kop (met de variabelen van de huisstijl) en de klantversie
+  eis(html.includes('/*@tokens*/'), 'web/index.html mist /*@tokens*/');
+  const kop = html.replace('/*@tokens*/', TOKENS_CSS.trim());
+  writeFileSync(join(doel, 'index.html'), kop);
+  writeFileSync(join(doel, 'klant.html'), `<!doctype html><html lang="nl" data-klant="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>\n${kop}\n</body></html>`);
   const per = [...gezien].reduce((m, r) => { const k = r.split('/')[0]; m[k] = (m[k] ?? 0) + 1; return m; }, {});
   console.log(`index.html + klant.html + ${APPS.length} apps + ${Object.entries(per).map(([k, n]) => `${n} ${k}`).join(' + ')} modules, ${Math.round(bytes / 1024)} kB -> ${doel}`);
 }

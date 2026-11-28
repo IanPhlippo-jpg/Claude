@@ -4,6 +4,7 @@
 // zoals de detailbladen (ISO 5457, ISO 7200). Werkt in Node (PDF) en in de browser.
 import { montage, vlakken } from './verbinding.mjs';
 import { esc } from './blad.mjs';
+import { eigenaar } from '../werkplaats/eigenaar.mjs';
 
 const W4 = 297, H4 = 210;
 const f = (v) => (Math.round(v * 100) / 100).toString();
@@ -126,7 +127,7 @@ export function montageBlad(o, sc, meta = {}) {
   el.push(`<rect x="${tx}" y="${ty}" width="100" height="24" fill="#fff" stroke="#111" stroke-width="0.5"/>`, L(tx, ty + 8, tx + 100, ty + 8), L(tx, ty + 16, tx + 100, ty + 16));
   veld(0, 0, 'Titel', `Montage: ${sc.titel}`.slice(0, 44), 2.5, true);
   veld(0, 1, 'Deur', `${o.stijl.naam} · ${o.B} x ${o.H}`.slice(0, 34), 2.2); veld(62, 1, 'Tekeningnummer', `${meta.nr ?? 'TD'}-M${meta.i ?? 1}`, 2.3, true);
-  veld(0, 2, 'Opgesteld', 'Ian · laswerken', 2.1); veld(36, 2, 'Uitgifte', meta.datum ?? '', 2.1); veld(62, 2, 'Blad', meta.blad ?? '1 / 1', 2.1);
+  veld(0, 2, 'Opgesteld', eigenaar(), 2.1); veld(36, 2, 'Uitgifte', meta.datum ?? '', 2.1); veld(62, 2, 'Blad', meta.blad ?? '1 / 1', 2.1);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W4} ${H4}" width="${W4}mm" height="${H4}mm" font-family="Arial, Helvetica, sans-serif"><rect width="${W4}" height="${H4}" fill="#fff"/>${el.join('\n')}</svg>`;
 }
 

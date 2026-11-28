@@ -2,6 +2,7 @@
 // (ISO 5456-2) en lassymbolen (ISO 2553) uit de balustrades; tabel en tekst uit de taatsdeuren. Eigen titelblok (ISO 7200)
 // met het toestel, de versie en het tekeningnummer. Node en browser.
 import { T, L, g, tabel, esc, A3, A4L, A4, f, svg, poly, lijn, tk, maat, eersteHoek, lasSymbool } from '../balustrades/blad.mjs';
+import { eigenaar } from '../werkplaats/eigenaar.mjs';
 
 export { T, L, g, tabel, esc, A3, A4L, A4, f, svg, poly, lijn, tk, maat, eersteHoek, lasSymbool };
 export const naamVan = (o) => `${o.id} ${o.naam}`;
@@ -18,7 +19,7 @@ export function titelblok(o, [w, h], opts = {}) {
   for (let i = 1; i < 5; i++) el.push(lijn(tx, ty + i * rh, tx + bw, ty + i * rh, 0.25));
   const veld = (xx, rij, kop, waarde, hh = 2.4, vet = false, max = 80) => { if (xx > 0) el.push(lijn(tx + xx, ty + rij * rh, tx + xx, ty + rij * rh + rh, 0.25)); el.push(tk(tx + xx + 1, ty + rij * rh + 2.3, kop, 1.5, { kleur: '#555' }), tk(tx + xx + 1, ty + rij * rh + rh - 1.4, String(waarde).slice(0, max), hh, { vet })); };
   const k1 = bw * 0.38, k2 = bw * 0.62, k3 = bw * 0.78;
-  veld(0, 0, 'Eigenaar', 'Ian · laswerken', groot ? 2.5 : 2.2, true); veld(k1, 0, 'Bibliotheek', 'Fitnesstoestellen', groot ? 2.3 : 2);
+  veld(0, 0, 'Eigenaar', eigenaar(), groot ? 2.5 : 2.2, true); veld(k1, 0, 'Bibliotheek', 'Fitnesstoestellen', groot ? 2.3 : 2);
   veld(k3, 0, 'Projectie', '', 2); el.push(eersteHoek(tx + k3 + 4, ty + 1.6, groot ? 0.48 : 0.4));
   veld(0, 1, 'Titel', opts.titel ?? naamVan(o), groot ? 2.8 : 2.3, true, groot ? 70 : 50);
   veld(0, 2, 'Toestel', groot ? `${naamVan(o)} · ${variantTekst(o)} · ${normVan(o)}` : `${o.id} · ${variantTekst(o)} (${normVan(o)})`, groot ? 2.1 : 1.8, false, groot ? 70 : 46); veld(k2, 2, 'Tekeningnummer', opts.nr ?? tekeningNr(o), groot ? 2.3 : 2, true); veld(k3 + (groot ? 12 : 6), 2, 'Rev.', opts.rev ?? '1', 2.2);
