@@ -1,128 +1,427 @@
-<title>Werkplaats Ian</title>
+<title>Werkplaats</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-/* Werkplaats: één kop over de drie configurators (deuren, balustrades, fitness). Elke configurator draait in zijn eigen
-   schaduwboom met zijn eigen kleuren; de kop is de donkere werkplaatsband van de taatsdeuren, met per product zijn accent. */
-:root {
-  --bg: #eceeed; --vlak: #ffffff; --vlak2: #f5f6f5; --inkt: #15181b; --zacht: #59626a; --lijn: #d2d7d6;
-  --band: #1d2023; --band2: #2a2e33; --bandinkt: #f1ece6; --bandzacht: #a9a49d;
-  --deur: #c2410c; --bal: #0f766e; --fit: #7c3aed; --inst: #59626a;
-  --kop: "Archivo", "Arial Narrow", Arial, sans-serif; --tekst: "Inter Tight", "Segoe UI", Arial, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40;
-  --band: #0c0d0e; --band2: #1b1d20; --bandinkt: #f1ece6; --bandzacht: #8d8a85; --deur: #f08a4b; --bal: #4fd1c5; --fit: #b794f6; --inst: #9aa3aa; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40;
-  --band: #0c0d0e; --band2: #1b1d20; --bandinkt: #f1ece6; --bandzacht: #8d8a85; --deur: #f08a4b; --bal: #4fd1c5; --fit: #b794f6; --inst: #9aa3aa; color-scheme: dark }
+/* Werkplaats: de kop over de drie configurators, de opmeting (klant, bewaren, klantsamenvatting), de lijst met opmetingen
+   en Instellingen > Bedrijf. Kleuren, letters en maten: bibliotheek/werkplaats/huisstijl.mjs (TOKENS_CSS, bij het bouwen
+   hieronder ingevoegd). Raster van 8 px, licht standaard. */
+/*@tokens*/
 * { box-sizing: border-box } [hidden] { display: none !important }
-body { margin: 0; background: var(--bg); color: var(--inkt); font: 15px/1.5 var(--tekst); -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band) }
+body { margin: 0; background: var(--bg); color: var(--inkt); font: 400 var(--f-m)/1.5 var(--tekst); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-font-smoothing: antialiased }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--vlak) }
 .wrap { max-width: 1360px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-:focus-visible { outline: 3px solid var(--deur); outline-offset: 2px }
-.kop { background: linear-gradient(115deg, var(--band), var(--band2)); color: var(--bandinkt) }
-.kop .wrap { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding-block: 10px }
-.merk { display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; margin-right: auto }
-.merk b { font: 850 22px var(--kop); font-stretch: 70%; letter-spacing: .01em; text-transform: uppercase }
-.merk small { display: block; font: 500 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--bandzacht) }
-.hoofdnav { display: flex; gap: 4px; flex-wrap: wrap }
-.hoofdnav a { --k: var(--deur); display: grid; text-decoration: none; color: var(--bandinkt); padding: 6px 13px 7px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .12); line-height: 1.15; min-width: 96px }
-.hoofdnav a b { font: 800 16px var(--kop); font-stretch: 78%; letter-spacing: .04em; text-transform: uppercase }
-.hoofdnav a small { font: 500 11.5px var(--tekst); color: var(--bandzacht) }
-.hoofdnav a::before { content: ""; height: 3px; border-radius: 2px; background: var(--k); margin-bottom: 5px; opacity: .55 }
-.hoofdnav a:hover { border-color: rgba(255, 255, 255, .3) }
-.hoofdnav a[aria-current] { background: rgba(255, 255, 255, .1); border-color: var(--k) }
-.hoofdnav a[aria-current]::before { opacity: 1 }
-.hoofdnav a[data-app="balustrades"] { --k: var(--bal) } .hoofdnav a[data-app="fitness"] { --k: var(--fit) } .hoofdnav a[data-app="instellingen"] { --k: var(--inst) }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.2; text-wrap: balance } h1 { font-size: var(--f-3xl) } h2 { font-size: var(--f-xl) } h3 { font-size: var(--f-l) }
+.ic { flex: none; display: block }
+a { color: var(--acc) }
+.zacht { color: var(--zacht) }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+
+/* kop */
+.kop { background: var(--vlak); border-bottom: 1px solid var(--lijn) }
+.kop .wrap { display: flex; align-items: center; gap: 8px 24px; min-height: 64px; padding-block: 8px }
+.merk { display: flex; align-items: center; gap: 12px; color: var(--inkt); text-decoration: none; min-width: 0; min-height: var(--doel) }
+.merk img { max-height: 36px; max-width: 120px; object-fit: contain }
+.merk .zonderlogo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); background: var(--acc); color: var(--acc-op) }
+.merk b { display: block; font-size: var(--f-l); font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px }
+.merk small { display: block; font-size: var(--f-xs); color: var(--zacht) }
+.hoofdnav { display: flex; gap: 0; align-self: stretch; margin-right: auto }
+.hoofdnav a { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; min-height: var(--doel); text-decoration: none; color: var(--zacht); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -9px }
+.hoofdnav a::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--k, var(--m-deur)) }
+.hoofdnav a[data-app="balustrades"] { --k: var(--m-bal) } .hoofdnav a[data-app="fitness"] { --k: var(--m-fit) }
+.hoofdnav a:hover { color: var(--inkt) }
+.hoofdnav a[aria-current] { color: var(--inkt); border-bottom-color: var(--acc) }
+.acties { display: flex; gap: 8px; align-items: center }
+.ik { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--doel); min-width: var(--doel); padding: 0 12px; border: 1px solid var(--lijn); border-radius: var(--r); background: var(--vlak); color: var(--inkt); font: 500 var(--f-s) var(--tekst); text-decoration: none; cursor: pointer; white-space: nowrap }
+.ik:hover { background: var(--vlak3) }
+.ik[aria-current], .ik[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-vlak); color: var(--acc-inkt) }
+#klantknop[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-op) }
+
+/* opmeting: de klant van deze opmeting en de knoppen */
+.opmeet { background: var(--vlak2); border-bottom: 1px solid var(--lijn) }
+.opmeet .wrap { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; padding-block: 12px }
+.opmeet .velden { display: grid; grid-template-columns: minmax(160px, 240px) minmax(200px, 360px); gap: 8px; flex: 1 1 auto; min-width: 0 }
+.opmeet label { display: grid; gap: 4px; font-size: var(--f-xs); color: var(--zacht); min-width: 0 }
+.opmeet .klantvast { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto }
+.opmeet .klantvast b { font-size: var(--f-m) } .opmeet .klantvast span { font-size: var(--f-s); color: var(--zacht) }
+.opmeet .knoppen { display: flex; flex-wrap: wrap; gap: 8px }
+input[type="text"], input[type="number"], input[type="email"], input[type="tel"], input[type="search"], textarea, select { font: 400 16px/1.3 var(--tekst); min-height: var(--doel); padding: 8px 12px; border: 1px solid var(--lijn); border-radius: var(--r); background: var(--vlak); color: var(--inkt); width: 100%; min-width: 0 }
+textarea { min-height: 88px; resize: vertical }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--acc); outline-offset: -1px; border-color: var(--acc) }
+.knop { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--doel); padding: 8px 16px; border: 1px solid var(--lijn); border-radius: var(--r); background: var(--vlak); color: var(--inkt); font: 500 var(--f-s)/1.2 var(--tekst); text-decoration: none; cursor: pointer; white-space: nowrap }
+.knop:hover { background: var(--vlak3) }
+.knop.vol { background: var(--acc); border-color: var(--acc); color: var(--acc-op) }
+.knop.vol:hover { background: color-mix(in srgb, var(--acc) 88%, #000) }
+.knop.gevaar { color: var(--fout); border-color: color-mix(in srgb, var(--fout) 45%, var(--lijn)) }
+.knop:disabled { opacity: .5; cursor: not-allowed }
+.vraag { background: var(--waarsch-vlak); border-bottom: 1px solid color-mix(in srgb, var(--waarsch) 35%, transparent) }
+.vraag .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 12px }
+.vraag p { margin: 0; flex: 1 1 280px; font-size: var(--f-s) }
+.melding { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: var(--r); background: var(--inkt); color: var(--bg); font-size: var(--f-s); box-shadow: var(--schaduw-hoog) }
+
+/* startpagina */
+.thuis .wrap, .pagina .wrap { padding-block: 32px 48px }
+.thuis h1 { font-size: var(--f-2xl) }
+.thuis .intro { color: var(--zacht); margin: 8px 0 24px; max-width: 64ch }
+.producten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.product { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 16px; background: var(--vlak); border: 1px solid var(--lijn); border-radius: var(--r2); min-width: 0 }
+.product h2 { display: flex; align-items: center; gap: 8px; font-size: var(--f-l) }
+.product h2::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--k, var(--m-deur)) }
+.product[data-app="balustrades"] { --k: var(--m-bal) } .product[data-app="fitness"] { --k: var(--m-fit) }
+.product p { margin: 0; color: var(--zacht); font-size: var(--f-s) }
+.product dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 0; font-size: var(--f-s) }
+.product dt { color: var(--zacht) } .product dd { margin: 0 }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.recent { margin-top: 40px }
+.recent h2 { margin-bottom: 12px }
+
+/* tabellen en lijsten */
+.lijstvak { background: var(--vlak); border: 1px solid var(--lijn); border-radius: var(--r2); overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: var(--f-s) }
+th { text-align: left; font: 600 var(--f-xs) var(--tekst); color: var(--zacht); background: var(--vlak2); padding: 8px 12px; border-bottom: 1px solid var(--lijn); white-space: nowrap }
+td { padding: 8px 12px; border-bottom: 1px solid var(--lijn2); vertical-align: middle }
+tr:last-child td { border-bottom: 0 }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+td.acties { white-space: nowrap; text-align: right }
+td.acties .knop { min-height: 40px; padding: 6px 12px }
+.leeg { padding: 24px; color: var(--zacht); text-align: center; margin: 0 }
+.paginakop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px }
+.paginakop p { margin: 4px 0 0; color: var(--zacht) }
+.zoek { max-width: 320px }
+
+/* klantsamenvatting (voorstel) */
+.voorstel { background: var(--vlak); border: 1px solid var(--lijn); border-radius: var(--r2); padding: 24px; display: grid; gap: 24px; min-width: 0 }
+.vs-kop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--lijn) }
+.vs-firma { display: flex; gap: 12px; align-items: center; min-width: 0 }
+.vs-firma img { max-height: 48px; max-width: 160px; object-fit: contain }
+.vs-firma b { display: block; font-size: var(--f-l) } .vs-firma span { display: block; font-size: var(--f-s); color: var(--zacht) }
+.vs-doc { text-align: right; font-size: var(--f-s); color: var(--zacht) } .vs-doc b { display: block; color: var(--inkt); font-size: var(--f-m) }
+.vs-klant { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 24px; font-size: var(--f-s) }
+.vs-klant span { display: block; color: var(--zacht); font-size: var(--f-xs) }
+.vs-titel p { margin: 4px 0 0; color: var(--zacht) }
+.vs-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start }
+.vs-beeld { margin: 0; background: var(--tekvlak); border: 1px solid var(--lijn2); border-radius: var(--r2); overflow: hidden; display: grid; place-items: center; min-height: 240px }
+.vs-beeld img, .vs-beeld svg { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain }
+.vs-tabel { margin: 0 0 16px } .vs-tabel h3 { font-size: var(--f-m); margin: 0 0 8px }
+.vs-tabel table td:first-child { color: var(--zacht); width: 42% }
+.vs-prijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: end; padding: 16px; border: 1px solid var(--acc); border-radius: var(--r2); background: var(--acc-vlak) }
+.vs-prijs span { display: block; font-size: var(--f-s); color: var(--zacht) }
+.vs-prijs .bedrag { font: 600 32px/1.15 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--inkt) }
+.vs-prijs .geldig { text-align: right; font-size: var(--f-s) }
+.vs-fout { padding: 16px; border: 1px solid var(--fout); border-radius: var(--r2); background: var(--fout-vlak) }
+.vs-fout b { display: flex; gap: 8px; align-items: center; color: var(--fout) }
+.vs-fout ul { margin: 8px 0 0; padding-left: 20px }
+.vs-noot { font-size: var(--f-s); color: var(--zacht); margin: 0 }
+.vs-notities { white-space: pre-wrap; font-size: var(--f-s); margin: 0; padding: 12px; background: var(--vlak2); border-radius: var(--r) }
+.vs-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+
+/* instellingen */
 .instkeuze { background: var(--vlak); border-bottom: 1px solid var(--lijn) }
-.instkeuze .wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-block: 8px }
-.instkeuze span { font: 600 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--zacht); margin-right: 4px }
-.instkeuze a { font: 600 13.5px var(--tekst); color: var(--inkt); text-decoration: none; padding: 5px 12px; border: 1px solid var(--lijn); border-radius: 999px }
-.instkeuze a[aria-current] { background: var(--inkt); color: var(--bg); border-color: var(--inkt) }
-/* startpagina: de drie producten */
-.thuis .wrap { padding-block: 26px 40px }
-.thuis h1 { font: 850 clamp(30px, 5vw, 48px) var(--kop); font-stretch: 72%; margin: 0; line-height: 1.05; text-wrap: balance }
-.thuis .intro { color: var(--zacht); max-width: 64ch; margin: 8px 0 22px }
-.producten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
-.product { --k: var(--deur); background: var(--vlak); border: 1px solid var(--lijn); border-top: 4px solid var(--k); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0 }
-.product[data-app="balustrades"] { --k: var(--bal) } .product[data-app="fitness"] { --k: var(--fit) }
-.product h2 { font: 800 26px var(--kop); font-stretch: 75%; margin: 0 }
-.product p { margin: 0; color: var(--zacht); font-size: 14px }
-.product ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; font: 500 12px var(--mono); color: var(--zacht) }
-.product ul li { border: 1px solid var(--lijn); border-radius: 999px; padding: 2px 8px }
-.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px }
-.links a { font: 600 13.5px var(--tekst); text-decoration: none; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--inkt); color: var(--inkt) }
-.links a.vol { background: var(--k); border-color: var(--k); color: #fff }
-:root[data-theme="dark"] .links a.vol { color: #111 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .links a.vol { color: #111 } }
-.laden { padding: 40px 0; color: var(--zacht); text-align: center }
+.instkeuze .wrap { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none }
+.instkeuze a { display: inline-flex; align-items: center; min-height: var(--doel); padding: 0 16px; color: var(--zacht); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap }
+.instkeuze a[aria-current] { color: var(--inkt); border-bottom-color: var(--acc) }
+.bedrijf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; max-width: 920px }
+.bedrijf .veld { display: grid; gap: 4px; min-width: 0 } .bedrijf .veld.breed { grid-column: 1 / -1 }
+.bedrijf .veld > label { font-size: var(--f-s); font-weight: 500 }
+.bedrijf .veld small { font-size: var(--f-xs); color: var(--zacht) }
+.logovak { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px; border: 1px dashed var(--lijn); border-radius: var(--r2); background: var(--vlak) }
+.logovak img { max-height: 64px; max-width: 220px; object-fit: contain }
+.logovak .geenlogo { color: var(--zacht); font-size: var(--f-s) }
+.logovak input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.bedrijf .lab { font-size: var(--f-s); font-weight: 500 }
+.metmaat { position: relative; display: flex; min-width: 0 } .metmaat input { padding-right: 64px }
+.metmaat .eenheid { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--f-s); color: var(--zacht); pointer-events: none }
+.status { font-size: var(--f-s); color: var(--zacht); min-height: 1.4em; margin: 16px 0 0 }
+
+.laden { padding: 48px 0; color: var(--zacht); text-align: center }
 .app { display: block } .app[hidden] { display: none !important }
-@media (max-width: 900px) { .producten { grid-template-columns: 1fr } }
-@media (max-width: 560px) { .merk { width: 100% } .hoofdnav { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) } .hoofdnav a { min-width: 0; padding-inline: 4px; overflow: hidden; text-align: center } .hoofdnav a small { display: none } .hoofdnav a b { font-size: 12px; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } }
+@media (max-width: 1100px) { .merk small { display: none } .hoofdnav a { padding: 0 12px } .ik .tekst { display: none } .ik { padding: 0 } }
+@media (max-width: 980px) { .producten { grid-template-columns: 1fr } .vs-grid { grid-template-columns: 1fr } .merk b { max-width: 180px } }
+@media (max-width: 760px) {
+  .kop .wrap { flex-wrap: wrap; gap: 8px; padding-block: 8px 0 }
+  .merk { margin-right: auto; flex: 1 1 0; min-width: 0 } .merk > span:last-child { min-width: 0 } .merk small { display: none } .merk b { max-width: none }
+  .hoofdnav { order: 3; width: calc(100% + 32px); margin: 0 -16px; padding: 0 8px; border-top: 1px solid var(--lijn2); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .hoofdnav a { justify-content: center; padding: 0 4px; margin-bottom: 0 }
+  .ik .tekst { display: none } .ik { padding: 0 }
+  .opmeet .velden { grid-template-columns: 1fr; flex-basis: 100% }
+  .opmeet .knoppen { width: 100% } .opmeet .knoppen .knop { flex: 1 1 auto }
+  .bedrijf { grid-template-columns: 1fr }
+  .voorstel { padding: 16px; border-radius: 0; border-inline: 0; margin-inline: -16px }
+  .vs-doc { text-align: left } .vs-prijs { grid-template-columns: 1fr } .vs-prijs .geldig { text-align: left }
+  td.acties .knop .tekst { display: none }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
 </style>
 
 <header class="kop"><div class="wrap">
-  <a class="merk" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 23V8l10-5 10 5v15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 23v-8h10v8M8 18h10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span><b>Werkplaats</b><small>laswerk op maat</small></span></a>
+  <a class="merk" href="#" id="merk"><span id="merk-logo"></span><span><b id="merk-naam">Werkplaats</b><small id="merk-sub">Opmeting en prijs</small></span></a>
   <nav class="hoofdnav" aria-label="Product">
-    <a href="#deuren/staal" data-app="deuren"><b>Deuren</b><small>staal en aluminium</small></a>
-    <a href="#balustrades/balustrade" data-app="balustrades"><b>Balustrades</b><small>spijlen, staven, glas</small></a>
-    <a href="#fitness/catalogus" data-app="fitness"><b>Fitness</b><small>rekken, banken, kabel</small></a>
-    <a href="#instellingen/deuren" data-app="instellingen" id="nav-instellingen"><b>Instellingen</b><small>uren en prijzen</small></a>
+    <a href="#deuren/staal" data-app="deuren">Deuren</a>
+    <a href="#balustrades/balustrade" data-app="balustrades">Balustrades</a>
+    <a href="#fitness/catalogus" data-app="fitness">Fitness</a>
   </nav>
+  <div class="acties">
+    <a class="ik" href="#opmetingen" id="nav-opmetingen" data-intern title="Opmetingen"><span data-icoon="lijst"></span><span class="tekst">Opmetingen</span></a>
+    <button class="ik" type="button" id="klantknop" aria-pressed="false" title="Klantweergave: zonder kostprijs, marges en werkplaats"><span data-icoon="oog"></span><span class="tekst">Klantweergave</span></button>
+    <a class="ik" href="#instellingen/bedrijf" id="nav-instellingen" data-intern title="Instellingen"><span data-icoon="instellingen"></span><span class="tekst">Instellingen</span></a>
+  </div>
 </div></header>
-<div class="instkeuze" id="instkeuze" hidden><div class="wrap"><span>Instellingen van</span><a href="#instellingen/deuren" data-inst="deuren">Deuren</a><a href="#instellingen/balustrades" data-inst="balustrades">Balustrades</a><a href="#instellingen/fitness" data-inst="fitness">Fitness</a></div></div>
+<div class="vraag" id="vraag" hidden><div class="wrap"><p id="vraag-tekst"></p><button class="knop vol" type="button" id="vraag-ja"></button><button class="knop" type="button" id="vraag-nee">Annuleren</button></div></div>
+
+<section class="opmeet" id="opmeet" hidden aria-label="Opmeting"><div class="wrap">
+  <div class="velden" id="klantvelden">
+    <label for="klant-naam">Klant<input type="text" id="klant-naam" autocomplete="off" placeholder="Naam van de klant"></label>
+    <label for="klant-adres">Adres<input type="text" id="klant-adres" autocomplete="off" placeholder="Straat, nummer, gemeente"></label>
+  </div>
+  <div class="klantvast" id="klantvast" hidden><b id="klantvast-naam"></b><span id="klantvast-adres"></span></div>
+  <div class="knoppen">
+    <a class="knop vol" id="naar-samenvatting" href="#samenvatting/deuren"><span data-icoon="document"></span>Klantsamenvatting</a>
+    <button class="knop" type="button" id="bewaar"><span data-icoon="bewaar"></span>Bewaar</button>
+    <button class="knop" type="button" id="nieuw"><span data-icoon="plus"></span>Nieuwe opmeting</button>
+  </div>
+</div></section>
+<div class="instkeuze" id="instkeuze" hidden><div class="wrap"><a href="#instellingen/bedrijf" data-inst="bedrijf">Bedrijf</a><a href="#instellingen/deuren" data-inst="deuren">Deuren</a><a href="#instellingen/balustrades" data-inst="balustrades">Balustrades</a><a href="#instellingen/fitness" data-inst="fitness">Fitness</a></div></div>
 
 <main class="thuis" id="thuis" hidden><div class="wrap">
-  <h1>Wat maken we vandaag?</h1>
-  <p class="intro" id="intro">Kies een product. De configurator toont het aan de klant; de werkplaats heeft de schema's, de werkvoorbereiding en één prijsdocument per stuk.</p>
+  <h1>Nieuwe opmeting</h1>
+  <p class="intro" id="intro">Kies het product. Vul eerst de maten in, kies samen met de klant, en toon dan de klantsamenvatting met de prijs.</p>
   <div class="producten">
-    <article class="product" data-app="deuren"><h2>Taatsdeuren</h2><p>Stalen deuren verstek gelast, of aluminium geschroefd. Pivot of verdekte scharnieren.</p><ul><li>100 stijlen</li><li>staal of alu</li><li>3D in de kamer</li></ul>
-      <div class="links"><a class="vol" href="#deuren/staal">Staal</a><a href="#deuren/alu">Aluminium</a><a href="#deuren/staal-werkplaats" data-werk>Werkplaats</a></div></article>
-    <article class="product" data-app="balustrades"><h2>Balustrades</h2><p>Spijlen, staven, plaat of glas, recht, in een hoek of langs de trap, nagerekend volgens NBN B 03-004.</p><ul><li>4 soorten</li><li>trap en dak</li><li>berekening</li></ul>
-      <div class="links"><a class="vol" href="#balustrades/balustrade">Configurator</a><a href="#balustrades/werkplaats" data-werk>Werkplaats</a></div></article>
-    <article class="product" data-app="fitness"><h2>Fitness</h2><p>Rekken, banken, kabel- en plate-loaded toestellen in een thuis-, semi-pro- en proversie.</p><ul><li>catalogus</li><li>EN ISO 20957</li><li>varianten</li></ul>
-      <div class="links"><a class="vol" href="#fitness/catalogus">Catalogus</a><a href="#fitness/werkplaats" data-werk>Werkplaats</a></div></article>
+    <article class="product" data-app="deuren"><h2>Taatsdeuren</h2><p>Staal, verstek gelast, of aluminium, geschroefd. Pivot of verdekte scharnieren, binnen of buiten.</p>
+      <dl><dt>Stijlen</dt><dd>100 in staal, 56 in aluminium</dd><dt>Maten</dt><dd class="num">700–2400 × 1900–3200 mm</dd></dl>
+      <div class="links"><a class="knop vol" href="#deuren/staal">Staal</a><a class="knop" href="#deuren/alu">Aluminium</a><a class="knop" href="#deuren/staal-werkplaats" data-intern>Werkplaats</a></div></article>
+    <article class="product" data-app="balustrades"><h2>Balustrades</h2><p>Spijlen, staven, plaat of glas; recht, met hoeken of langs de trap. Nagerekend volgens NBN B 03-004.</p>
+      <dl><dt>Soorten</dt><dd>4, met eigen stijlen</dd><dt>Lengte</dt><dd class="num">600–12 000 mm per stuk</dd></dl>
+      <div class="links"><a class="knop vol" href="#balustrades/balustrade">Balustrade</a><a class="knop" href="#balustrades/werkplaats" data-intern>Werkplaats</a></div></article>
+    <article class="product" data-app="fitness"><h2>Fitness</h2><p>Rekken, banken, kabel- en plate-loaded toestellen, in een thuis-, semi-pro- en proversie.</p>
+      <dl><dt>Toestellen</dt><dd id="fit-aantal">± 150</dd><dt>Norm</dt><dd>EN ISO 20957</dd></dl>
+      <div class="links"><a class="knop vol" href="#fitness/catalogus">Catalogus</a><a class="knop" href="#fitness/werkplaats" data-intern>Werkplaats</a></div></article>
   </div>
+  <section class="recent" id="recent" data-intern><h2>Laatste opmetingen</h2><div class="lijstvak" id="recent-lijst"><p class="leeg">Nog geen opmetingen bewaard.</p></div></section>
 </div></main>
+
+<main class="pagina" id="pg-opmetingen" hidden><div class="wrap">
+  <div class="paginakop"><div><h1>Opmetingen</h1><p id="opm-bron">Bewaard op je account.</p></div><label class="zoek" for="opm-zoek"><input type="search" id="opm-zoek" placeholder="Zoek op klant, adres of product"></label></div>
+  <div class="lijstvak" id="opm-lijst"><p class="leeg">Laden…</p></div>
+</div></main>
+
+<main class="pagina" id="pg-samenvatting" hidden><div class="wrap">
+  <div class="vs-knoppen"><a class="knop" id="vs-terug" href="#deuren/staal"><span data-icoon="terug"></span>Terug naar de configurator</a><button class="knop vol" type="button" id="vs-pdf"><span data-icoon="download"></span>Download PDF</button><button class="knop" type="button" id="vs-bewaar"><span data-icoon="bewaar"></span>Bewaar opmeting</button></div>
+  <article class="voorstel" id="voorstel" aria-label="Klantsamenvatting"></article>
+</div></main>
+
+<main class="pagina" id="pg-bedrijf" hidden><div class="wrap">
+  <div class="paginakop"><div><h1>Bedrijf</h1><p>Deze gegevens staan in de kop, op de klantsamenvatting, op het prijsdocument en op de PDF.</p></div></div>
+  <form class="bedrijf" id="bedrijf" autocomplete="off">
+    <div class="veld breed"><span class="lab">Logo</span><div class="logovak"><span id="logo-voorbeeld"><span class="geenlogo">Nog geen logo.</span></span><label class="knop" for="logo-bestand"><span data-icoon="opladen"></span>Logo kiezen<input type="file" id="logo-bestand" accept="image/png,image/jpeg,image/svg+xml,image/webp"></label><button class="knop" type="button" id="logo-weg" hidden>Logo verwijderen</button><small class="zacht">PNG, JPG of SVG. Het logo wordt verkleind tot 480 × 160 px.</small></div></div>
+    <div class="veld"><label for="b-naam">Bedrijfsnaam</label><input type="text" id="b-naam" data-b="naam" autocomplete="organization"></div>
+    <div class="veld"><label for="b-btw">Btw-nummer</label><input type="text" id="b-btw" data-b="btw" placeholder="BE0123.456.789"><small>Komt op de PDF en de klantsamenvatting.</small></div>
+    <div class="veld breed"><label for="b-adres">Adres</label><textarea id="b-adres" data-b="adres" rows="2" autocomplete="street-address" placeholder="Straat en nummer&#10;Postcode en gemeente"></textarea></div>
+    <div class="veld"><label for="b-tel">Telefoon</label><input type="tel" id="b-tel" data-b="tel" autocomplete="tel" inputmode="tel"></div>
+    <div class="veld"><label for="b-mail">E-mail</label><input type="email" id="b-mail" data-b="mail" autocomplete="email" inputmode="email"></div>
+    <div class="veld"><label for="b-iban">IBAN (niet verplicht)</label><input type="text" id="b-iban" data-b="iban" placeholder="BE00 0000 0000 0000"></div>
+    <div class="veld"><label for="b-geldig">Geldigheid van een voorstel</label><span class="metmaat"><input type="number" id="b-geldig" data-b="geldig" min="1" max="365" step="1" inputmode="numeric"><span class="eenheid">dagen</span></span><small>De klantsamenvatting toont de datum tot wanneer de prijs geldt.</small></div>
+  </form>
+  <p class="status" id="b-status" aria-live="polite"></p>
+</div></main>
+
 <p class="laden wrap" id="laden" hidden>Laden…</p>
 <div id="apps"></div>
+<div class="melding" id="toast" role="status" hidden></div>
 
 <script type="module">
 // Routes: #deuren/<staal|alu|staal-werkplaats|alu-werkplaats>, #balustrades/<balustrade|werkplaats>,
-// #fitness/<catalogus|toestel/ID|werkplaats/ID>, #instellingen/<deuren|balustrades|fitness>; de oude links van de drie losse
-// pagina's (#staal, #werkplaats, #toestel/FR-01, ...) worden omgezet. Elke configurator wordt pas geladen als je hem opent.
+// #fitness/<catalogus|toestel/ID|werkplaats/ID>, #instellingen/<bedrijf|deuren|balustrades|fitness>, #opmetingen,
+// #samenvatting/<deuren|balustrades|fitness>; de oude links van de drie losse pagina's worden omgezet.
+// Klantweergave: één tik in de kop; dan geen kostprijs, marges, werkplaats, instellingen of opmetingen van andere klanten,
+// en die routes sturen om. klant.html staat vast in klantweergave.
+import { ICOON } from './js/werkplaats/huisstijl.mjs';
+import { zetBedrijf, bedrijfRegel, bedrijfVoet, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
+
 const $ = (id) => document.getElementById(id);
-const KLANT = document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant');
-const APPS = { deuren: { start: 'staal' }, balustrades: { start: 'balustrade' }, fitness: { start: 'catalogus' } };
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const eur0 = (v) => `€ ${Math.round(v).toLocaleString('nl-BE')}`;
+const datumNl = (d) => new Date(d).toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const lees = (k, d, opslag = localStorage) => { try { const v = JSON.parse(opslag.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
+const schrijf = (k, v, opslag = localStorage) => { try { opslag.setItem(k, JSON.stringify(v)); } catch { /* geen opslag in deze weergave */ } };
+for (const el of document.querySelectorAll('[data-icoon]')) el.outerHTML = ICOON[el.dataset.icoon] ?? '';
+
+const VAST = document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant');
+let klantNu = VAST || lees('werkplaats-klantweergave', false, sessionStorage);
+const APPS = { deuren: { start: 'staal', naam: 'Deuren' }, balustrades: { start: 'balustrade', naam: 'Balustrades' }, fitness: { start: 'catalogus', naam: 'Fitness' } };
+const WERK = { deuren: /werkplaats/, balustrades: /^werkplaats/, fitness: /^werkplaats/ };
+/** een werkplaatsroute in klantweergave wordt de klantpagina van hetzelfde product */
+const naarKlant = (app, lokaal) => (app === 'deuren' ? lokaal.replace(/-werkplaats$/, '') : app === 'balustrades' ? 'balustrade' : lokaal.replace(/^werkplaats(\/|$)/, 'toestel$1').replace(/^toestel$/, 'catalogus'));
 
 // de diensten van de pagina (account, opslag, downloads): één keer gevraagd, gedeeld door de drie configurators
 const diensten = new Map();
 const use = (n) => { if (!diensten.has(n)) diensten.set(n, Promise.resolve().then(() => window.claude?.use?.(n)).catch(() => null).then((x) => x ?? null)); return diensten.get(n); };
 for (const n of ['user', 'db', 'downloads']) use(n);
+const account = (async () => { try { const user = await use('user'), db = await use('db'), uid = user ? await user.id() : null; return db && uid ? { db, uid } : null; } catch { return null; } })();
 
+let toastTijd = null;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastTijd); toastTijd = setTimeout(() => { $('toast').hidden = true; }, 3200); }
+let vraagJa = null;
+function vraag(tekst, ja, opJa) { $('vraag-tekst').textContent = tekst; $('vraag-ja').textContent = ja; vraagJa = opJa; $('vraag').hidden = false; $('vraag-ja').focus(); }
+$('vraag-ja').addEventListener('click', () => { $('vraag').hidden = true; const f = vraagJa; vraagJa = null; f?.(); });
+$('vraag-nee').addEventListener('click', () => { $('vraag').hidden = true; vraagJa = null; });
+
+// ---------------------------------------------------------------- bedrijf
+const STD_BEDRIJF = { naam: '', adres: '', btw: '', tel: '', mail: '', iban: '', geldig: 30, logo: '', logoJpeg: null };
+let bedrijf = { ...STD_BEDRIJF, ...lees('werkplaats-bedrijf', {}) };
+const b64naarBytes = (b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+function pasBedrijfToe() {
+  const jpeg = bedrijf.logoJpeg?.b64 ? { bytes: b64naarBytes(bedrijf.logoJpeg.b64), w: bedrijf.logoJpeg.w, h: bedrijf.logoJpeg.h } : null;
+  zetBedrijf({ ...bedrijf, logoJpeg: jpeg });
+  $('merk-naam').textContent = bedrijf.naam || 'Werkplaats';
+  $('merk-sub').textContent = bedrijf.naam ? 'Opmeting en prijs' : 'Vul je bedrijf in bij Instellingen';
+  $('merk-logo').innerHTML = bedrijf.logo ? `<img src="${esc(bedrijf.logo)}" alt="">` : `<span class="zonderlogo">${ICOON.open}</span>`;
+  $('logo-voorbeeld').innerHTML = bedrijf.logo ? `<img src="${esc(bedrijf.logo)}" alt="Logo">` : '<span class="geenlogo">Nog geen logo.</span>';
+  $('logo-weg').hidden = !bedrijf.logo;
+  for (const el of document.querySelectorAll('[data-b]')) if (document.activeElement !== el) el.value = bedrijf[el.dataset.b] ?? '';
+  for (const f of Object.values(luisterVernieuw)) f?.();
+}
+let bWacht = null;
+function bewaarBedrijf() {
+  pasBedrijfToe(); clearTimeout(bWacht);
+  bWacht = setTimeout(async () => {
+    schrijf('werkplaats-bedrijf', bedrijf);
+    const a = await account;
+    if (!a) { $('b-status').textContent = 'Bewaard in deze browser.'; return; }
+    try { await a.db.doc(`data/users/${a.uid}/bedrijf`).set(JSON.parse(JSON.stringify(bedrijf))); $('b-status').textContent = 'Bewaard op je account.'; }
+    catch { $('b-status').textContent = 'Bewaren op je account lukte niet; de gegevens staan wel in deze browser.'; }
+  }, 500);
+}
+for (const el of document.querySelectorAll('[data-b]')) el.addEventListener('input', () => { bedrijf[el.dataset.b] = el.dataset.b === 'geldig' ? Math.max(1, Math.min(365, Math.round(+el.value) || 30)) : el.value.trim(); bewaarBedrijf(); });
+/** het logo verkleind: PNG voor het scherm, JPEG op wit voor de PDF */
+$('logo-bestand').addEventListener('change', () => {
+  const f = $('logo-bestand').files?.[0]; if (!f) return;
+  if (f.size > 5e6) { $('b-status').textContent = 'Dit bestand is groter dan 5 MB. Kies een kleiner logo.'; return; }
+  const r = new FileReader();
+  r.onload = () => { const img = new Image(); img.onload = () => {
+    const s = Math.min(1, 480 / (img.naturalWidth || 480), 160 / (img.naturalHeight || 160)), w = Math.max(1, Math.round((img.naturalWidth || 480) * s)), h = Math.max(1, Math.round((img.naturalHeight || 160) * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, w, h); bedrijf.logo = c.toDataURL('image/png');
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    bedrijf.logoJpeg = { b64: c.toDataURL('image/jpeg', 0.9).split(',')[1], w, h };
+    bewaarBedrijf();
+  }; img.onerror = () => { $('b-status').textContent = 'Dit beeld kan niet gelezen worden. Kies een PNG, JPG of SVG.'; }; img.src = r.result; };
+  r.readAsDataURL(f);
+});
+$('logo-weg').addEventListener('click', () => { bedrijf.logo = ''; bedrijf.logoJpeg = null; bewaarBedrijf(); });
+
+// ---------------------------------------------------------------- de opmeting: klant, bewaren, nieuw
+const nieuwId = () => `${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 8)}`;
+let opmeting = { id: nieuwId(), klant: { naam: '', adres: '' }, datum: new Date().toISOString(), ...lees('werkplaats-opmeting', {}) };
+const bewaarOpmeting = () => schrijf('werkplaats-opmeting', opmeting);
+function toonKlant() {
+  if (document.activeElement !== $('klant-naam')) $('klant-naam').value = opmeting.klant.naam;
+  if (document.activeElement !== $('klant-adres')) $('klant-adres').value = opmeting.klant.adres;
+  $('klantvast-naam').textContent = opmeting.klant.naam || 'Klant'; $('klantvast-adres').textContent = opmeting.klant.adres;
+}
+for (const [id, k] of [['klant-naam', 'naam'], ['klant-adres', 'adres']]) $(id).addEventListener('input', () => { opmeting.klant[k] = $(id).value; bewaarOpmeting(); toonKlant(); });
+
+const apis = {};
+/** één opmeting per product: de samenvatting en de stand van de configurator */
+async function bewaarProduct(app) {
+  await laad(app); const api = apis[app]; if (!api) return;
+  if (!opmeting.klant.naam.trim()) { toast('Vul eerst de naam van de klant in.'); $('klant-naam').focus(); return; }
+  const s = api.samenvatting(), r = { id: `${opmeting.id}-${app}`, opmeting: opmeting.id, klant: { ...opmeting.klant }, datum: opmeting.datum, product: app, titel: s.titel, sub: s.sub ?? '', prijs: s.prijs ?? null, fouten: s.fouten ?? [], samenvatting: { maten: s.maten, keuzes: s.keuzes, plaats: s.plaats ?? '', notities: s.notities ?? '' }, staat: api.staat(), bewaard: new Date().toISOString() };
+  const lokaal = lees('werkplaats-opmetingen', []).filter((x) => x.id !== r.id); lokaal.unshift(JSON.parse(JSON.stringify(r))); schrijf('werkplaats-opmetingen', lokaal.slice(0, 200));
+  const a = await account;
+  if (a) { try { await a.db.doc(`data/users/${a.uid}/opmetingen`).collection('lijst').doc(r.id).set(JSON.parse(JSON.stringify(r))); toast(`Opmeting bewaard op je account: ${r.klant.naam}, ${APPS[app].naam.toLowerCase()}.`); } catch { toast('Bewaren op je account lukte niet; de opmeting staat wel in deze browser.'); } }
+  else toast(`Opmeting bewaard in deze browser: ${r.klant.naam}, ${APPS[app].naam.toLowerCase()}.`);
+  lijstVuil = true; if (!$('thuis').hidden) tekenRecent();
+}
+async function alleOpmetingen() {
+  const a = await account;
+  if (a) { try { const q = await a.db.doc(`data/users/${a.uid}/opmetingen`).collection('lijst').orderBy('bewaard', 'desc').limit(500).get(); return { bron: 'Bewaard op je account (ook op je gsm en tablet).', lijst: q.docs.map((d) => d.data()) }; } catch { /* valt terug op de browser */ } }
+  return { bron: 'Bewaard in deze browser. Met een account staan ze op al je toestellen.', lijst: lees('werkplaats-opmetingen', []) };
+}
+async function verwijder(id) {
+  schrijf('werkplaats-opmetingen', lees('werkplaats-opmetingen', []).filter((x) => x.id !== id));
+  const a = await account; if (a) { try { await a.db.doc(`data/users/${a.uid}/opmetingen`).collection('lijst').doc(id).delete(); } catch { toast('Verwijderen op je account lukte niet.'); } }
+  lijstVuil = true; tekenLijst(); tekenRecent();
+}
+async function open(r) {
+  opmeting = { id: r.opmeting, klant: { ...r.klant }, datum: r.datum }; bewaarOpmeting(); toonKlant();
+  await laad(r.product); apis[r.product]?.zet(r.staat);
+  location.hash = `#${r.product}/${apis[r.product]?.route?.() ?? APPS[r.product].start}`;
+  toast(`Opmeting van ${r.klant.naam} geopend.`);
+}
+$('bewaar').addEventListener('click', () => bewaarProduct(route.app ?? 'deuren'));
+$('vs-bewaar').addEventListener('click', () => bewaarProduct(route.app));
+$('nieuw').addEventListener('click', () => vraag('Nieuwe opmeting starten? De klant en de maten van deze opmeting worden leeggemaakt. Bewaar eerst als je ze nog nodig hebt.', 'Nieuwe opmeting', () => {
+  opmeting = { id: nieuwId(), klant: { naam: '', adres: '' }, datum: new Date().toISOString() }; bewaarOpmeting(); toonKlant();
+  for (const a of Object.values(apis)) a.nieuw?.();
+  $('klant-naam').focus(); toast('Nieuwe opmeting gestart.');
+}));
+
+let lijstVuil = true, lijstCache = [];
+const rijHtml = (r, kort) => `<tr><td><b>${esc(r.klant?.naam)}</b>${kort ? '' : `<br><span class="zacht">${esc(r.klant?.adres)}</span>`}</td><td>${esc(APPS[r.product]?.naam ?? r.product)}<br><span class="zacht">${esc(r.titel)}</span></td><td class="n">${r.prijs?.incl ? eur0(r.prijs.incl) : '–'}</td><td class="n">${esc(datumNl(r.bewaard ?? r.datum))}</td><td class="acties"><button class="knop" type="button" data-open="${esc(r.id)}">${ICOON.open}<span class="tekst">Openen</span></button>${kort ? '' : ` <button class="knop gevaar" type="button" data-weg="${esc(r.id)}" aria-label="Verwijderen">${ICOON.weg}<span class="tekst">Verwijderen</span></button>`}</td></tr>`;
+const kopHtml = '<thead><tr><th>Klant</th><th>Product</th><th class="n">Incl. btw</th><th class="n">Bewaard</th><th></th></tr></thead>';
+async function laadLijst() { if (lijstVuil) { const x = await alleOpmetingen(); lijstCache = x.lijst; $('opm-bron').textContent = x.bron; lijstVuil = false; } return lijstCache; }
+async function tekenLijst() {
+  const l = await laadLijst(), z = $('opm-zoek').value.trim().toLowerCase();
+  const f = l.filter((r) => !z || `${r.klant?.naam} ${r.klant?.adres} ${APPS[r.product]?.naam} ${r.titel}`.toLowerCase().includes(z));
+  $('opm-lijst').innerHTML = f.length ? `<table>${kopHtml}<tbody>${f.map((r) => rijHtml(r, false)).join('')}</tbody></table>` : `<p class="leeg">${l.length ? 'Geen opmeting gevonden.' : 'Nog geen opmetingen bewaard. Vul bij een product de klant in en tik op Bewaar.'}</p>`;
+}
+async function tekenRecent() {
+  const l = (await laadLijst()).slice(0, 5);
+  $('recent-lijst').innerHTML = l.length ? `<table>${kopHtml}<tbody>${l.map((r) => rijHtml(r, true)).join('')}</tbody></table>` : '<p class="leeg">Nog geen opmetingen bewaard.</p>';
+}
+$('opm-zoek').addEventListener('input', tekenLijst);
+document.addEventListener('click', (e) => {
+  const o = e.target.closest?.('[data-open]'), w = e.target.closest?.('[data-weg]');
+  if (o) { const r = lijstCache.find((x) => x.id === o.dataset.open); if (r) open(r); }
+  if (w) { const r = lijstCache.find((x) => x.id === w.dataset.weg); if (r) vraag(`De opmeting van ${r.klant?.naam} (${APPS[r.product]?.naam.toLowerCase()}) verwijderen? Dit kan niet ongedaan gemaakt worden.`, 'Verwijderen', () => verwijder(r.id)); }
+});
+
+// ---------------------------------------------------------------- klantweergave
+const luisterVernieuw = {};
+function pasKlantweergaveToe() {
+  $('klantknop').setAttribute('aria-pressed', String(klantNu)); $('klantknop').hidden = VAST;
+  if (klantNu) document.documentElement.dataset.klant = '1'; else delete document.documentElement.dataset.klant;
+  for (const el of document.querySelectorAll('[data-intern]')) el.hidden = klantNu;
+  document.querySelectorAll('.app').forEach((h) => { if (klantNu) h.dataset.klant = ''; else delete h.dataset.klant; });
+  $('intro').textContent = klantNu ? 'Kies een product en stel het samen: model, maten, kleur en prijs.' : 'Kies het product. Vul eerst de maten in, kies samen met de klant, en toon dan de klantsamenvatting met de prijs.';
+}
+function zetKlant(aan) {
+  klantNu = VAST || aan; schrijf('werkplaats-klantweergave', klantNu, sessionStorage); pasKlantweergaveToe();
+  for (const f of Object.values(luisterVernieuw)) f?.();
+  toon();
+}
+$('klantknop').addEventListener('click', () => {
+  if (!klantNu) { zetKlant(true); toast('Klantweergave: geen kostprijs, marges of werkplaats.'); return; }
+  vraag('Klantweergave uitzetten? Kostprijs, marges en de werkplaats worden weer zichtbaar.', 'Uitzetten', () => zetKlant(false));
+});
+
+// ---------------------------------------------------------------- routes
 const oud = (h) => {
   if (/^(staal|alu)(-werkplaats)?$/.test(h)) return `deuren/${h}`;
   if (h === 'balustrade' || h === 'werkplaats') return `balustrades/${h}`;
   if (/^(catalogus|toestel(\/.*)?|werkplaats\/.+)$/.test(h)) return `fitness/${h}`;
-  if (h === 'instellingen') return 'instellingen/deuren';
+  if (h === 'instellingen') return 'instellingen/bedrijf';
   return null;
 };
-/** de huidige route: { app, lokaal, inst } (app null = startpagina) */
-function lees() {
-  const h = decodeURIComponent(location.hash.slice(1)), m = /^(deuren|balustrades|fitness|instellingen)(?:\/(.*))?$/.exec(h);
-  if (!m) { const o = oud(h); if (o) { history.replaceState(null, '', `#${o}`); return lees(); } return { app: null }; }
+/** de huidige route: { app, lokaal, pagina } (app null en pagina null = startpagina) */
+function lees_() {
+  const h = decodeURIComponent(location.hash.slice(1)), m = /^(deuren|balustrades|fitness|instellingen|opmetingen|samenvatting)(?:\/(.*))?$/.exec(h);
+  if (!m) { const o = oud(h); if (o) { history.replaceState(null, '', `#${o}`); return lees_(); } return { app: null }; }
+  const vervang = (r) => { history.replaceState(null, '', `#${r}`); return lees_(); };
+  if (m[1] === 'opmetingen') return klantNu ? vervang('') : { app: null, pagina: 'opmetingen' };
+  if (m[1] === 'samenvatting') return { app: APPS[m[2]] ? m[2] : 'deuren', pagina: 'samenvatting' };
   if (m[1] === 'instellingen' || m[2] === 'instellingen') {
-    const app = m[1] === 'instellingen' ? (APPS[m[2]] ? m[2] : 'deuren') : m[1];
-    if (KLANT) return { app, lokaal: APPS[app].start };
-    if (m[1] !== 'instellingen') history.replaceState(null, '', `#instellingen/${app}`);
-    return { app, lokaal: 'instellingen', inst: true };
+    const app = m[1] === 'instellingen' ? (APPS[m[2]] || m[2] === 'bedrijf' ? m[2] : 'bedrijf') : m[1];
+    if (klantNu) return vervang(app === 'bedrijf' ? '' : `${app}/${APPS[app].start}`);
+    if (m[1] !== 'instellingen') return vervang(`instellingen/${app}`);
+    return app === 'bedrijf' ? { app: null, pagina: 'bedrijf', inst: 'bedrijf' } : { app, lokaal: 'instellingen', inst: app };
   }
-  return { app: m[1], lokaal: m[2] || APPS[m[1]].start };
+  const lokaal = m[2] || APPS[m[1]].start;
+  if (klantNu && WERK[m[1]].test(lokaal)) return vervang(`${m[1]}/${naarKlant(m[1], lokaal)}`);
+  return { app: m[1], lokaal };
 }
 
 let route = { app: null };
@@ -134,7 +433,7 @@ new MutationObserver(() => document.querySelectorAll('.app').forEach(zetThema)).
 const viaShell = (id) => (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const a = e.composedPath().find((n) => n.tagName === 'A'), h = a?.getAttribute('href');
-  if (!h || !h.startsWith('#')) return;
+  if (!h || !h.startsWith('#') || a.hasAttribute('download')) return;
   e.preventDefault();
   const l = h.slice(1);
   location.hash = l === 'instellingen' ? `#instellingen/${id}` : `#${id}/${l || APPS[id].start}`;
@@ -142,24 +441,78 @@ const viaShell = (id) => (e) => {
 function laad(id) {
   return (gemount[id] ??= (async () => {
     const host = document.createElement('section');
-    host.className = 'app'; host.dataset.app = id; host.hidden = true; zetThema(host); $('apps').append(host);
+    host.className = 'app'; host.dataset.app = id; host.hidden = true; zetThema(host); if (klantNu) host.dataset.klant = ''; $('apps').append(host);
     const root = host.attachShadow({ mode: 'open' });
     root.addEventListener('click', viaShell(id));
     const { mount } = await import(`./js/apps/${id}.mjs`);
-    await mount(root, host, { klant: KLANT, use, hash: () => (route.app === id ? route.lokaal : APPS[id].start), opRoute: (f) => { luister[id] = f; } });
+    const CTX = {
+      get klant() { return klantNu }, use,
+      hash: () => (route.app === id && !route.pagina ? route.lokaal : APPS[id].start),
+      opRoute: (f) => { luister[id] = f; }, opVernieuw: (f) => { luisterVernieuw[id] = f; },
+      registreer: (api) => { apis[id] = api; },
+    };
+    await mount(root, host, CTX);
     return host;
   })());
 }
 
+// ---------------------------------------------------------------- klantsamenvatting
+const geldigTot = () => { const d = new Date(opmeting.datum); d.setDate(d.getDate() + (bedrijf.geldig || 30)); return d; };
+async function tekenSamenvatting(app) {
+  await laad(app); const api = apis[app]; if (!api) return;
+  const s = api.samenvatting(), b = bedrijf, fout = s.fouten?.length;
+  let foto = ''; try { foto = s.foto?.() ?? ''; } catch { foto = ''; }
+  const rijen = (l) => `<table><tbody>${l.filter(([, v]) => v !== '' && v != null).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  $('voorstel').innerHTML = `<header class="vs-kop"><div class="vs-firma">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : ''}<div><b>${esc(b.naam || (klantNu ? '' : 'Je bedrijf'))}</b><span>${esc(bedrijfRegel({ ...b }) || (klantNu ? '' : 'Vul je gegevens in bij Instellingen > Bedrijf'))}</span>${b.btw ? `<span>btw ${esc(b.btw)}</span>` : ''}</div></div><div class="vs-doc"><b>Voorstel na opmeting</b>${esc(datumNl(opmeting.datum))}<br>nr. ${esc(opmeting.id)}</div></header>`
+    + `<section class="vs-klant"><div><span>Klant</span>${esc(opmeting.klant.naam || '–')}</div><div><span>Adres</span>${esc(opmeting.klant.adres || '–')}</div><div><span>Plaats</span>${esc(s.plaats || '–')}</div><div><span>Opgemeten op</span>${esc(datumNl(opmeting.datum))}</div></section>`
+    + `<div class="vs-titel"><h1>${esc(s.titel)}</h1>${s.sub ? `<p>${esc(s.sub)}</p>` : ''}</div>`
+    + (fout ? `<div class="vs-fout" role="alert"><b>${ICOON.let}Eerst nakijken: deze opmeting is nog niet in orde</b><ul>${s.fouten.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="vs-noot">Pas de maten aan in de configurator. De prijs verschijnt zodra alles klopt.</p></div>` : '')
+    + `<div class="vs-grid"><figure class="vs-beeld">${foto ? `<img src="${esc(foto)}" alt="${esc(s.titel)}">` : s.beeld ?? ''}</figure><div><div class="vs-tabel"><h3>Maten</h3>${rijen(s.maten)}</div><div class="vs-tabel"><h3>Keuzes</h3>${rijen(s.keuzes)}</div></div></div>`
+    + (fout ? '' : `<section class="vs-prijs" aria-label="Prijs"><div><span>Indicatieve prijs incl. ${s.prijs.btw} % btw${s.prijs.wat ? `, ${esc(s.prijs.wat)}` : ''}</span><b class="bedrag" id="vs-bedrag">${eur0(s.prijs.incl)}</b><span>${eur0(s.prijs.excl)} excl. btw</span></div><div class="geldig"><span>Geldig tot</span><b>${esc(datumNl(geldigTot()))}</b><span>${b.geldig || 30} dagen</span></div></section>`)
+    + (s.notities ? `<div><h3 style="font-size:var(--f-m);margin:0 0 8px">Notities bij de opmeting</h3><p class="vs-notities">${esc(s.notities)}</p></div>` : '')
+    + `<p class="vs-noot">Richtprijs op basis van deze opmeting. De definitieve prijs volgt in de offerte, na controle van de maten ter plaatse.${s.noot ? ` ${esc(s.noot)}` : ''}</p>`;
+  $('vs-terug').href = `#${app}/${api.route?.() ?? APPS[app].start}`;
+  $('vs-pdf').disabled = !!fout;
+  return s;
+}
+$('vs-pdf').addEventListener('click', async () => {
+  const app = route.app, s = apis[app]?.samenvatting(); if (!s || s.fouten?.length) return;
+  const dl = await use('downloads'); if (!dl) { toast('Downloaden kan niet in deze weergave.'); return; }
+  const doc = { soort: 'Voorstel', product: APPS[app].naam, kleur: { deuren: '#9a5a2e', balustrades: '#2f6b63', fitness: '#66598a' }[app], titel: s.titel, sub: s.sub ?? '', datum: datumNl(opmeting.datum),
+    kern: [{ id: 'incl', t: `Prijs incl. ${s.prijs.btw} % btw`, v: eur0(s.prijs.incl), hoofd: true }, { id: 'excl', t: 'Prijs excl. btw', v: eur0(s.prijs.excl) }, { id: 'geldig', t: 'Geldig tot', v: datumNl(geldigTot()) }],
+    delen: [{ id: 'klant', titel: 'Klant', kol: [{ t: 'Gegeven', w: 1 }, { t: 'Waarde', w: 2.4 }], rijen: [['Naam', opmeting.klant.naam || '–'], ['Adres', opmeting.klant.adres || '–'], ['Plaats', s.plaats || '–'], ['Opgemeten op', datumNl(opmeting.datum)], ['Nummer', opmeting.id]] },
+      { id: 'maten', titel: 'Maten', kol: [{ t: 'Maat', w: 1 }, { t: 'Waarde', w: 2.4 }], rijen: s.maten.filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, String(v)]) },
+      { id: 'keuzes', titel: 'Keuzes', kol: [{ t: 'Keuze', w: 1 }, { t: 'Waarde', w: 2.4 }], rijen: s.keuzes.filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, String(v)]) }],
+    voet: `Richtprijs op basis van de opmeting; de definitieve prijs volgt in de offerte.${s.notities ? ` Notities: ${s.notities}` : ''}` };
+  const naam = `voorstel-${(opmeting.klant.naam || 'klant').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${app}.pdf`;
+  try { await dl.save({ filename: naam, data: new Blob([prijsDocPdf(doc)], { type: 'application/pdf' }) }); toast(`${naam} opgeslagen.`); } catch (e) { toast(e?.code === 'declined' ? 'Niet opgeslagen.' : 'Opslaan lukte niet.'); }
+});
+
+// ---------------------------------------------------------------- tonen
+const PAGINAS = ['thuis', 'pg-opmetingen', 'pg-samenvatting', 'pg-bedrijf'];
 async function toon() {
-  route = lees();
-  const r = route, actief = r.inst ? 'instellingen' : r.app;
-  document.querySelectorAll('.hoofdnav a').forEach((a) => { if (a.dataset.app === actief) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  route = lees_();
+  const r = route, actief = r.inst ? null : r.app;
+  document.querySelectorAll('.hoofdnav a').forEach((a) => { if (a.dataset.app === actief && r.pagina !== 'samenvatting') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (r.inst) $('nav-instellingen').setAttribute('aria-current', 'page'); else $('nav-instellingen').removeAttribute('aria-current');
+  if (r.pagina === 'opmetingen') $('nav-opmetingen').setAttribute('aria-current', 'page'); else $('nav-opmetingen').removeAttribute('aria-current');
   $('instkeuze').hidden = !r.inst;
-  document.querySelectorAll('[data-inst]').forEach((a) => { if (r.inst && a.dataset.inst === r.app) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('nav-instellingen').href = `#instellingen/${r.app ?? 'deuren'}`;
-  $('thuis').hidden = !!r.app;
-  if (!r.app) { document.querySelectorAll('.app').forEach((h) => { h.hidden = true; }); $('laden').hidden = true; document.title = 'Werkplaats Ian'; return; }
+  document.querySelectorAll('[data-inst]').forEach((a) => { if (a.dataset.inst === r.inst) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('opmeet').hidden = !(r.app && !r.inst);
+  $('klantvelden').hidden = false; $('klantvast').hidden = true;
+  if (r.app) $('naar-samenvatting').href = `#samenvatting/${r.app}`;
+  $('naar-samenvatting').hidden = r.pagina === 'samenvatting';
+  const pg = r.pagina === 'opmetingen' ? 'pg-opmetingen' : r.pagina === 'samenvatting' ? 'pg-samenvatting' : r.pagina === 'bedrijf' ? 'pg-bedrijf' : !r.app ? 'thuis' : null;
+  for (const p of PAGINAS) $(p).hidden = p !== pg;
+  if (pg) {
+    document.querySelectorAll('.app').forEach((h) => { h.hidden = true; }); $('laden').hidden = true;
+    document.title = `${{ 'pg-opmetingen': 'Opmetingen', 'pg-samenvatting': `Klantsamenvatting ${APPS[r.app]?.naam.toLowerCase() ?? ''}`, 'pg-bedrijf': 'Bedrijf', thuis: 'Nieuwe opmeting' }[pg]} · ${bedrijf.naam || 'Werkplaats'}`;
+    if (pg === 'pg-opmetingen') tekenLijst();
+    if (pg === 'thuis' && !klantNu) tekenRecent();
+    if (pg === 'pg-samenvatting') { $('voorstel').innerHTML = '<p class="leeg">Laden…</p>'; await tekenSamenvatting(r.app); }
+    scrollTo(0, 0);
+    return;
+  }
   const nieuw = !gemount[r.app];
   if (nieuw) { document.querySelectorAll('.app').forEach((h) => { h.hidden = true; }); $('laden').hidden = false; $('laden').textContent = 'Laden…'; }
   let host;
@@ -167,13 +520,18 @@ async function toon() {
   if (route !== r) return; // intussen elders heen
   $('laden').hidden = true;
   document.querySelectorAll('.app').forEach((h) => { h.hidden = h !== host; });
-  if (!nieuw) luister[r.app]?.();
-  document.title = `${{ deuren: 'Deuren', balustrades: 'Balustrades', fitness: 'Fitness' }[r.app]} · Werkplaats Ian`;
+  luister[r.app]?.();
+  document.title = `${APPS[r.app].naam} · ${bedrijf.naam || 'Werkplaats'}`;
 }
-if (KLANT) {
-  $('nav-instellingen').hidden = true; document.querySelectorAll('[data-werk]').forEach((a) => a.remove());
-  $('intro').textContent = 'Kies een product en stel het samen: model, maten, kleur en prijs.';
-}
+// voor de tests en voor wie de pagina bestuurt: de apps en hun stand
+window.werkplaats = { laad, app: (id) => apis[id], route: () => route, zetKlant, opmeting: () => opmeting };
+
+pasBedrijfToe(); toonKlant(); pasKlantweergaveToe();
 addEventListener('hashchange', toon);
 toon();
+// de bedrijfsgegevens van het account (ook op een ander toestel ingevuld)
+account.then(async (a) => {
+  if (!a) { $('b-status').textContent = 'De gegevens worden in deze browser bewaard.'; return; }
+  try { const d = await a.db.doc(`data/users/${a.uid}/bedrijf`).get(); if (d.exists) { bedrijf = { ...STD_BEDRIJF, ...d.data() }; schrijf('werkplaats-bedrijf', bedrijf); pasBedrijfToe(); } $('b-status').textContent = 'De gegevens staan op je account.'; } catch { $('b-status').textContent = 'De gegevens worden in deze browser bewaard.'; }
+});
 </script>
