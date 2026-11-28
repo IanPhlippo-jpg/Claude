@@ -2,6 +2,9 @@
 // de drie tabbladen van de werkplaats, het prijsdocument met hetzelfde totaal als de vroegere tabel Kostprijs (in Node
 // uit dezelfde kostprijs() berekend), geen prijzen bij Schema's en Werkvoorbereiding, de PDF via de downloads-dienst, het
 // onthouden tabblad, de klantmodus en geen horizontale scroll op een gsm van 390 px. Met schermafbeeldingen.
+// 2026-11-28 (opmeting bij de klant): Instellingen > Bedrijf in de kop en op het prijsdocument, een maat die niet kan (rood
+// op het veld, de samenvatting wacht), de klantsamenvatting met PDF, bewaren in een nagebootste db die paden met het
+// verkeerde aantal segmenten weigert, Klantweergave (geen kostprijs, de werkplaats stuurt om), Opmetingen en de meethulp.
 // Gebruik: node e2e/werkplaats.mjs [gebouwde map] [map voor de schermafbeeldingen]
 //   zonder map bouwt het script eerst zelf (maak-werkplaats.mjs) in een tijdelijke map
 import { chromium } from 'playwright';
@@ -113,6 +116,80 @@ const wachtWerk = (page) => page.locator('.app:not([hidden]) [data-kern="kostpri
   check('klant: geen kostprijsopbouw bij de deur', !(await page.locator('.app:not([hidden]) #p-opbouw').isVisible()));
   await page.goto(`${URL0}/klant.html#balustrades/werkplaats`); await page.waitForTimeout(1500);
   check('klant: de werkplaats van de balustrades blijft dicht', !(await page.locator('.app:not([hidden]) [data-view="werkplaats"]').isVisible()));
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- opmeting, bedrijf en klantweergave (tablet 820)
+// een db zoals die van een artifact: een document heeft een even aantal segmenten, een collectie een oneven
+const NEPDB = () => {
+  window.__opgeslagen = []; const opslag = new Map(), seg = (p) => p.split('/').length; window.__db = opslag;
+  const doc = (p) => { if (seg(p) % 2) throw new TypeError(`doc(): oneven aantal segmenten in ${p}`); return { id: p.split('/').pop(), path: p, get: async () => ({ id: p.split('/').pop(), exists: opslag.has(p), data: () => structuredClone(opslag.get(p)) }), set: async (d) => { opslag.set(p, structuredClone(d)); }, delete: async () => { opslag.delete(p); }, collection: (n) => col(`${p}/${n}`) }; };
+  const col = (p) => { if (seg(p) % 2 === 0) throw new TypeError(`collection(): even aantal segmenten in ${p}`); const q = { path: p, orderBy: () => q, limit: () => q, doc: (id) => doc(`${p}/${id}`), get: async () => { const docs = [...opslag].filter(([k]) => k.startsWith(`${p}/`) && seg(k) === seg(p) + 1).map(([k, v]) => ({ id: k.split('/').pop(), exists: true, data: () => structuredClone(v) })); return { docs, size: docs.length, empty: !docs.length }; } }; return q; };
+  const db = { doc, collection: col };
+  window.claude = { use: async (n) => (n === 'db' ? db : n === 'user' ? { id: async () => 'test-uid' } : n === 'downloads' ? { save: async ({ filename, data }) => { const b = typeof data === 'string' ? new Blob([data]) : data; window.__opgeslagen.push({ filename, grootte: b.size, kop: await b.slice(0, 8).text() }); } } : null) };
+};
+{
+  const ctx = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true }), page = await ctx.newPage();
+  await ctx.addInitScript(NEPDB); track(page, errors);
+  const app = (sel) => page.locator(`.app:not([hidden]) ${sel}`);
+  await page.goto(`${URL0}/index.html#instellingen/bedrijf`); await page.locator('#b-naam').waitFor();
+  await page.fill('#b-naam', 'Metaalwerken Proef'); await page.fill('#b-btw', 'BE0123.456.789'); await page.fill('#b-adres', 'Werfstraat 1\n9000 Gent'); await page.fill('#b-tel', '09 123 45 67');
+  await page.waitForTimeout(900);
+  check('bedrijf: de naam staat in de kop', (await page.locator('#merk-naam').textContent()) === 'Metaalwerken Proef');
+  check('bedrijf: bewaard in de db op data/users/<id>/bedrijf', await page.evaluate(() => window.__db.get('data/users/test-uid/bedrijf')?.naam === 'Metaalwerken Proef'));
+  await page.screenshot({ path: join(SHOTS, 'instellingen-bedrijf-tablet.png'), fullPage: true });
+  check('nergens "Ian" in de kop of de startpagina', !/\bIan\b/.test(await page.evaluate(() => document.body.innerText)));
+  // een maat die niet kan: rood op het veld met de reden, de samenvatting wacht
+  await page.goto(`${URL0}/index.html#deuren/staal`); await app('#B').waitFor({ timeout: 60000 }); await page.waitForTimeout(800);
+  await page.fill('#klant-naam', 'Klant Proef'); await page.fill('#klant-adres', 'Kerkstraat 2, 9000 Gent');
+  await app('#B').fill('3000'); await app('#B').dispatchEvent('change'); await page.waitForTimeout(300);
+  const melding = await app('#B-fout').textContent().catch(() => '');
+  check('een te brede opening: rood met de grens en de reden', (await app('#B').getAttribute('aria-invalid')) === 'true' && /Max\. 2\.400 mm: /.test(melding), melding);
+  check('het veld toont wat ingetikt werd (3000)', (await app('#B').inputValue()) === '3000');
+  await app('#B').scrollIntoViewIfNeeded(); await page.screenshot({ path: join(SHOTS, 'validatie-deur-tablet.png') });
+  await page.goto(`${URL0}/index.html#samenvatting/deuren`); await page.locator('#voorstel h1').waitFor();
+  check('de klantsamenvatting wacht: melding, geen prijs, geen PDF', await page.locator('.vs-fout').isVisible() && !(await page.locator('#vs-bedrag').count()) && await page.locator('#vs-pdf').isDisabled());
+  await page.goto(`${URL0}/index.html#deuren/staal`); await app('#B').fill('1000'); await app('#B').dispatchEvent('change'); await page.waitForTimeout(300);
+  check('een goede maat: de melding is weg', (await app('#B').getAttribute('aria-invalid')) !== 'true' && !(await app('#B-fout').count()));
+  // de meethulp
+  await app('.meetknop[data-meet-voor="B"]').click(); await page.waitForTimeout(200);
+  check('meethulp: de schets en de uitleg in een venster', await app('dialog.meetvenster[open] svg.ms').isVisible() && /afgewerkte zijkanten/.test(await app('dialog.meetvenster .regel').textContent()));
+  await page.screenshot({ path: join(SHOTS, 'meethulp-deur-tablet.png') });
+  await app('dialog.meetvenster [data-mv-sluit]').click();
+  // klantsamenvatting, PDF, bewaren
+  await page.goto(`${URL0}/index.html#samenvatting/deuren`); await page.locator('#vs-bedrag').waitFor();
+  check('klantsamenvatting: bedrijf, klant en prijs incl. btw', /Metaalwerken Proef/.test(await page.locator('.vs-firma').textContent()) && /Klant Proef/.test(await page.locator('.vs-klant').textContent()) && /^€ [\d.]+$/.test((await page.locator('#vs-bedrag').textContent()).trim()));
+  check('klantsamenvatting: geen kostprijs of marge', !/kostprijs|marge/i.test(await page.locator('#voorstel').textContent()));
+  await page.screenshot({ path: join(SHOTS, 'klantsamenvatting-deur-tablet.png'), fullPage: true });
+  await page.locator('#vs-pdf').click(); await page.waitForFunction(() => window.__opgeslagen.length > 0, null, { timeout: 10000 }).catch(() => {});
+  const pdf = await page.evaluate(() => window.__opgeslagen.pop());
+  check('klantsamenvatting: PDF via de downloads-dienst', pdf?.kop.startsWith('%PDF-1.4') && /^voorstel-klant-proef-deuren\.pdf$/.test(pdf.filename), JSON.stringify(pdf));
+  await page.locator('#vs-bewaar').click(); await page.waitForTimeout(500);
+  check('opmeting bewaard in de db onder data/users/<id>/opmetingen/lijst', await page.evaluate(() => [...window.__db.keys()].some((k) => /^data\/users\/test-uid\/opmetingen\/lijst\/.+-deuren$/.test(k))));
+  // het prijsdocument met de bedrijfsgegevens
+  await page.goto(`${URL0}/index.html#deuren/staal-werkplaats`); await wachtWerk(page); await tabNaar(page, 'prijzen');
+  check('prijsdocument: de bedrijfsnaam in de kop', (await app('.pdoc .firma b').textContent()) === 'Metaalwerken Proef');
+  // klantweergave: geen kostprijs, werkplaats en instellingen sturen om
+  await page.locator('#klantknop').click(); await page.waitForTimeout(500);
+  check('klantweergave: de werkplaatsroute wordt de deur', (await page.evaluate(() => location.hash)) === '#deuren/staal' && await app('[data-view="deur"]').isVisible());
+  check('klantweergave: geen kostprijsopbouw, marktmeter, Instellingen of Opmetingen', !(await app('#p-opbouw').isVisible()) && !(await app('.meter').isVisible()) && !(await page.locator('#nav-instellingen').isVisible()) && !(await page.locator('#nav-opmetingen').isVisible()) && !(await app('#nav-werk').isVisible()));
+  await page.goto(`${URL0}/index.html#instellingen/deuren`); await page.waitForTimeout(500);
+  check('klantweergave: Instellingen stuurt om', (await page.evaluate(() => location.hash)) === '#deuren/staal');
+  await page.goto(`${URL0}/index.html#balustrades/werkplaats`); await page.waitForTimeout(1500);
+  check('klantweergave: de werkplaats van de balustrades stuurt om', (await page.evaluate(() => location.hash)) === '#balustrades/balustrade');
+  await page.screenshot({ path: join(SHOTS, 'klantweergave-balustrade-tablet.png') });
+  await page.locator('#klantknop').click();
+  check('klantweergave uitzetten vraagt eerst', await page.locator('#vraag').isVisible());
+  await page.locator('#vraag-ja').click(); await page.waitForTimeout(300);
+  check('klantweergave uit: Instellingen terug', await page.locator('#nav-instellingen').isVisible());
+  // opmetingen: de lijst, nieuwe opmeting en openen
+  await page.goto(`${URL0}/index.html#opmetingen`); await page.locator('#opm-lijst table').waitFor({ timeout: 10000 }).catch(() => {});
+  check('opmetingen: de bewaarde opmeting staat in de lijst', /Klant Proef/.test(await page.locator('#opm-lijst').textContent()));
+  await page.screenshot({ path: join(SHOTS, 'opmetingen-tablet.png') });
+  await page.goto(`${URL0}/index.html#deuren/staal`); await page.locator('#nieuw').click(); await page.locator('#vraag-ja').click(); await page.waitForTimeout(300);
+  check('nieuwe opmeting: de klant is leeg', (await page.inputValue('#klant-naam')) === '');
+  await page.goto(`${URL0}/index.html#opmetingen`); await page.locator('#opm-lijst [data-open]').first().click(); await page.waitForTimeout(800);
+  check('opmeting openen: de klant en de deur zijn terug', (await page.inputValue('#klant-naam')) === 'Klant Proef' && (await page.evaluate(() => location.hash)) === '#deuren/staal');
   await ctx.close();
 }
 
