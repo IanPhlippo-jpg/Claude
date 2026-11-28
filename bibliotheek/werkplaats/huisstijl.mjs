@@ -137,7 +137,7 @@ fieldset { margin: 0 0 16px } fieldset:last-child { margin-bottom: 0 }
 .veld > label, .veld .veldkop label { font: 500 var(--f-s) var(--tekst); color: var(--inkt) }
 .veldkop { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px }
 .veldkop label { min-width: 0 }
-.opm-velden .veldkop, .opm-velden .veld > label { min-height: 40px; align-items: flex-end; display: flex }
+.opm-velden .veld > label { min-height: var(--doel); align-items: center; display: flex } .opm-velden .veldkop { min-height: var(--doel); align-items: center }
 
 /* velden: 44 px, eenheid erin, rood met de reden als de maat niet kan */
 input[type="number"], input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
