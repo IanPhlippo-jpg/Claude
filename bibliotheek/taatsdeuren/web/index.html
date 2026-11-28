@@ -2,33 +2,11 @@
 <title>Taatsdeuren op maat</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-/* Werkplaatsbon: links de keuzes als een bestelbon, rechts de deur groot; staal en aluminium zijn twee aparte
-   werelden (oranje lasvonk tegenover koel geanodiseerd blauw), dezelfde bon, een andere kleur en een eigen werkplaats */
-:root {
-  --bg: #eceeed; --vlak: #ffffff; --vlak2: #f5f6f5; --vlak3: #e4e7e6; --inkt: #15181b; --zacht: #59626a; --lijn: #d2d7d6; --lijn2: #e5e8e7;
-  --staal: #c2410c; --staal-vlak: #fdeee4; --staal-inkt: #6b2207; --staal-band: #1d2023; --staal-band2: #2a2e33; --staal-bandinkt: #f1ece6;
-  --alu: #2563a8; --alu-vlak: #e6eef8; --alu-inkt: #10325a; --alu-band: #dde5ee; --alu-band2: #c8d3df; --alu-bandinkt: #0f2238;
-  --goed: #2e7d46; --goed-vlak: #e3f2e7; --waarsch: #a8650b; --waarsch-vlak: #fbefd9; --fout: #b3261e;
-  --scene: #d9d6cf; --tekvlak: #f6f7f5; --schaduw: 0 1px 2px rgba(20, 24, 27, .06), 0 4px 14px rgba(20, 24, 27, .06);
-  --kop: "Archivo", "Arial Narrow", Arial, sans-serif; --tekst: "Inter Tight", "Segoe UI", Arial, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
-  --acc: var(--staal); --acc-vlak: var(--staal-vlak); --acc-inkt: var(--staal-inkt); --band: var(--staal-band); --band2: var(--staal-band2); --bandinkt: var(--staal-bandinkt);
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --vlak3: #2a2f33; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40; --lijn2: #2a2f33;
-  --staal: #f08a4b; --staal-vlak: #3a2416; --staal-inkt: #fbd6bd; --staal-band: #0c0d0e; --staal-band2: #1b1d20; --staal-bandinkt: #f1ece6;
-  --alu: #7fb2ec; --alu-vlak: #172a40; --alu-inkt: #cfe3fb; --alu-band: #16202b; --alu-band2: #1f2c3a; --alu-bandinkt: #dce9f7;
-  --goed: #6fc58a; --goed-vlak: #173322; --waarsch: #e6a948; --waarsch-vlak: #3a2c13; --fout: #f08a80; --scene: #2b2a27; --tekvlak: #eef0ee;
-  --schaduw: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25); color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --vlak3: #2a2f33; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40; --lijn2: #2a2f33;
-  --staal: #f08a4b; --staal-vlak: #3a2416; --staal-inkt: #fbd6bd; --staal-band: #0c0d0e; --staal-band2: #1b1d20; --staal-bandinkt: #f1ece6;
-  --alu: #7fb2ec; --alu-vlak: #172a40; --alu-inkt: #cfe3fb; --alu-band: #16202b; --alu-band2: #1f2c3a; --alu-bandinkt: #dce9f7;
-  --goed: #6fc58a; --goed-vlak: #173322; --waarsch: #e6a948; --waarsch-vlak: #3a2c13; --fout: #f08a80; --scene: #2b2a27; --tekvlak: #eef0ee;
-  --schaduw: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25); color-scheme: dark }
-body[data-mat="alu"] { --acc: var(--alu); --acc-vlak: var(--alu-vlak); --acc-inkt: var(--alu-inkt); --band: var(--alu-band); --band2: var(--alu-band2); --bandinkt: var(--alu-bandinkt) }
+/* Werkplaatsbon: bovenaan de opmeting (maten van de opening), dan de stijl, links de keuzes, rechts de deur groot.
+   Kleuren, letters, velden en knoppen: bibliotheek/werkplaats/huisstijl.mjs (ingevoegd door zetWerkStijl). */
 * { box-sizing: border-box } [hidden] { display: none !important }
 html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100% } button, label, a, input { touch-action: manipulation }
 body { background: var(--bg); color: var(--inkt); font: 15px/1.5 var(--tekst) }
@@ -50,8 +28,6 @@ a { color: inherit; text-decoration-color: var(--acc); text-underline-offset: 3p
 .matkeus a b { font: 800 16px var(--kop); font-stretch: 75%; letter-spacing: .03em; text-transform: uppercase }
 .matkeus a small { font: 500 11.5px var(--tekst) }
 .matkeus a[data-mat="staal"][aria-current] { background: var(--staal); color: #fff } .matkeus a[data-mat="alu"][aria-current] { background: var(--alu); color: #fff }
-:root[data-theme="dark"] .matkeus a[aria-current] { color: #111 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .matkeus a[aria-current] { color: #111 } }
 .sub { display: flex; gap: 2px }
 .sub a { font: 700 14.5px var(--kop); font-stretch: 85%; text-transform: uppercase; letter-spacing: .05em; text-decoration: none; color: var(--zacht); padding: 8px 10px 6px; border-bottom: 3px solid transparent }
 .sub a[aria-current] { color: var(--inkt); border-bottom-color: var(--acc) }
@@ -156,8 +132,6 @@ input[type="range"] { width: 100%; accent-color: var(--acc) }
 .wkop { padding-block: 22px 12px; display: flex; gap: 12px 20px; align-items: end; justify-content: space-between; flex-wrap: wrap }
 .wkop h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 850 } .wkop p { margin: 6px 0 0; color: var(--zacht); max-width: 70ch }
 .matlabel { display: inline-block; font: 800 13px var(--kop); font-stretch: 85%; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--acc); padding: 3px 9px; border-radius: 5px; margin-bottom: 8px }
-:root[data-theme="dark"] .matlabel, :root[data-theme="dark"] .knop.vol { color: #111 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .matlabel, :root:not([data-theme="light"]) .knop.vol { color: #111 } }
 .blad, .stukbladen > div { background: #fff; border: 1px solid var(--lijn); overflow: auto; border-radius: 8px } .stukbladen { display: grid; gap: 12px } .stukbladen svg, .blad svg { display: block; width: 100%; height: auto; min-width: 640px }
 .stukknoppen { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px }
 .stukknop { display: flex; gap: 9px; align-items: center; text-align: left; padding: 7px 9px; border: 1px solid var(--lijn); background: var(--vlak); color: var(--inkt); font: 13.5px/1.3 var(--tekst); cursor: zoom-in; min-height: 44px; border-radius: 7px }
@@ -210,23 +184,40 @@ dialog { max-width: 100% }
 <div data-view="deur">
   <div class="band"><div class="wrap">
     <div><span class="eyebrow" id="b-eyebrow"></span><h1 id="b-titel"></h1><p id="b-tekst"></p><ul class="feiten" id="b-feiten"></ul></div>
-    <div class="markt"><span>Marktprijs, excl. btw</span><b id="b-markt"></b><span id="b-markt2" style="text-transform:none;letter-spacing:0"></span></div>
+    <div class="markt" data-intern><span>Marktprijs, excl. btw</span><b id="b-markt"></b><span id="b-markt2" style="text-transform:none;letter-spacing:0"></span></div>
   </div></div>
   <div class="wrap">
+    <section class="opmeting-vak" aria-labelledby="opm-titel">
+      <div class="groepkop"><h2 id="opm-titel">Opmeting</h2><p>Afgewerkte maten in mm. Meet op drie plaatsen en neem de kleinste.</p></div>
+      <div class="opm-velden">
+        <div class="veld"><label for="B">Breedte van de opening</label><input id="B" type="number" step="10" data-eenheid="mm" data-stap="10"></div>
+        <div class="veld"><label for="H">Hoogte van de opening</label><input id="H" type="number" step="10" data-eenheid="mm" data-stap="10"></div>
+        <div class="veld" id="zijlichtVeld" hidden><label for="Z">Breedte zijlicht</label><input id="Z" type="number" step="10" value="400" data-eenheid="mm" data-stap="10"></div>
+        <div class="veld"><label for="o-muur">Muurdikte</label><input id="o-muur" type="number" step="5" data-eenheid="mm" data-opm="muur"></div>
+        <div class="veld"><label for="o-vloer">Vloeropbouw</label><input id="o-vloer" type="number" step="5" data-eenheid="mm" data-opm="vloer"></div>
+        <div class="veld"><label for="o-pivot">Pivot-as vanaf de zijkant</label><input id="o-pivot" type="number" step="5" placeholder="100" data-eenheid="mm" data-opm="pivot"></div>
+        <div class="veld"><label for="o-plaats">Plaats</label><input id="o-plaats" type="text" placeholder="bv. hal naar woonkamer" data-opm="plaats"></div>
+        <div class="veld breed"><label for="o-notities">Notities</label><textarea id="o-notities" rows="1" placeholder="bv. vloer nog niet gelegd, stopcontact naast de opening" data-opm="notities"></textarea></div>
+      </div>
+      <details class="haaks" id="haaks"><summary>Haaksheid nakijken: drie breedtes, twee hoogtes en de diagonalen</summary>
+        <div class="opm-velden">
+          <div class="veld"><label for="o-b1">Breedte boven</label><input id="o-b1" type="number" step="1" data-eenheid="mm" data-opm="b1"></div>
+          <div class="veld"><label for="o-b2">Breedte midden</label><input id="o-b2" type="number" step="1" data-eenheid="mm" data-opm="b2"></div>
+          <div class="veld"><label for="o-b3">Breedte onder</label><input id="o-b3" type="number" step="1" data-eenheid="mm" data-opm="b3"></div>
+          <div class="veld"><label for="o-h1">Hoogte links</label><input id="o-h1" type="number" step="1" data-eenheid="mm" data-opm="h1"></div>
+          <div class="veld"><label for="o-h2">Hoogte rechts</label><input id="o-h2" type="number" step="1" data-eenheid="mm" data-opm="h2"></div>
+          <div class="veld"><label for="o-d1">Diagonaal 1</label><input id="o-d1" type="number" step="1" data-eenheid="mm" data-opm="d1"></div>
+          <div class="veld"><label for="o-d2">Diagonaal 2</label><input id="o-d2" type="number" step="1" data-eenheid="mm" data-opm="d2"></div>
+        </div>
+        <div class="uitkomst" id="haaks-uit" aria-live="polite"></div>
+      </details>
+    </section>
     <div class="stijlkop"><h2>Kies een stijl</h2><small id="stijlteller"></small></div>
     <div class="filter" id="filter" role="group" aria-label="Soort"></div>
     <div class="stijlen" id="stijlen" role="group" aria-label="Stijl"></div>
     <div class="deur">
       <aside class="bon" aria-label="Keuzes">
         <header><span class="eyebrow" id="nr" style="color:var(--acc)"></span><h2 id="naam">…</h2><p class="uitleg" id="uitleg"></p></header>
-        <div class="groep">
-          <span class="lab">Maat van de opening</span>
-          <div class="twee">
-            <div class="veld"><label for="B">Breedte (mm)</label><input id="B" type="number" step="10" inputmode="numeric"></div>
-            <div class="veld"><label for="H">Hoogte (mm)</label><input id="H" type="number" step="10" inputmode="numeric"></div>
-          </div>
-          <div class="veld" id="zijlichtVeld" hidden style="margin-top:8px"><label for="Z">Breedte zijlicht (mm)</label><input id="Z" type="number" step="10" value="400"></div>
-        </div>
         <div class="groep">
           <fieldset id="f-gebruik"><legend>Gebruik</legend><div class="keuze" id="k-gebruik"></div></fieldset>
           <fieldset><legend>Profielen</legend><div class="keuze" id="k-systeem"></div><p class="info" id="i-systeem"></p></fieldset>
@@ -246,9 +237,9 @@ dialog { max-width: 100% }
         <p class="melding" id="melding" hidden></p>
         <div class="prijs">
           <span class="lab" id="p-label">Prijs</span><b class="bedrag" id="p-bedrag">…</b><span class="sub2" id="p-sub"></span>
-          <div class="meter" aria-hidden="true"><div class="lat"><span class="bandje" id="m-band"></span><span class="pin" id="m-pin"></span></div><div class="schaal"><span>€ 0</span><span id="m-max"></span></div></div>
-          <span class="chip" id="m-chip"></span>
-          <div class="opbouw" id="p-opbouw"></div>
+          <div class="meter" aria-hidden="true" data-intern><div class="lat"><span class="bandje" id="m-band"></span><span class="pin" id="m-pin"></span></div><div class="schaal"><span>€ 0</span><span id="m-max"></span></div></div>
+          <span class="chip" id="m-chip" data-intern></span>
+          <div class="opbouw" id="p-opbouw" data-intern></div>
         </div>
       </aside>
       <div>
@@ -329,7 +320,7 @@ dialog { max-width: 100% }
 
 <!-- ============ INSTELLINGEN ============ -->
 <div data-view="instellingen" hidden><div class="wrap">
-  <header class="wkop"><div><h1>Instellingen</h1><p>Je uurloon en marges, je standaarduren per handeling en je eigen prijzen. Wijzigingen worden meteen bewaard.</p></div></header>
+  <header class="wkop"><div><h1>Instellingen deuren</h1><p>Uurloon, marges, standaarduren per handeling en je eigen prijzen. Wijzigingen worden meteen bewaard.</p></div></header>
   <div class="knoppen"><button class="knop" type="button" id="terug">Alles terug naar de standaard</button></div>
   <p class="status" id="i-status" aria-live="polite"></p>
   <div class="inst">
@@ -348,7 +339,7 @@ dialog { max-width: 100% }
     <div><section class="deel" style="margin-top:0"><h2>Materiaalprijzen (excl. btw)</h2><div class="tabelvak"><table id="i-prijzen"></table></div></section></div>
   </div>
 </div></div>
-<footer class="wrap">Elke prijs heeft een bron (pagina Werkplaats); "schatting" betekent dat er geen prijs gevonden werd. Marktprijzen opgezocht op 12-11-2026.</footer>
+<footer class="wrap" data-intern>Elke prijs heeft een bron (pagina Werkplaats); "schatting" betekent dat er geen prijs gevonden werd. Marktprijzen opgezocht op 12-11-2026.</footer>
 
 <dialog id="stukvenster" aria-labelledby="sv-titel"></dialog>
 <script type="module">
@@ -371,9 +362,14 @@ import { montageBladen } from './js/montage.mjs';
 import { boringBladen } from './js/boringblad.mjs';
 import { prijsDocument } from './js/prijsdoc.mjs';
 import { zetWerkStijl, werkTabs, prijsDocHtml, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
+import { meethulp, maatVelden, veldFout, grensFout } from './js/werkplaats/meten.mjs';
 const ROOT = document, HOST = document.body, CTX = { klant: document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant'), use: (n) => window.claude?.use?.(n), hash: () => location.hash.slice(1), opRoute: (f) => addEventListener('hashchange', f) }; // @wortel: in de werkplaats-app geeft mount(ROOT, HOST, CTX) deze drie (bibliotheek/werkplaats/maak-werkplaats.mjs)
-const KLANT = CTX.klant; // klantmodus (klant.html of ?klant): alleen de deur met de verkoopprijs, geen werkplaats, instellingen of kostprijs
+// klantweergave (klant.html, ?klant of de knop in de werkplaats): alleen de deur met de verkoopprijs, geen werkplaats,
+// instellingen, kostprijs of marges; kan wisselen terwijl de pagina open staat
+const klant = () => !!CTX.klant;
 zetWerkStijl(ROOT);
+maatVelden(ROOT);
+meethulp(ROOT, [['B', 'deur-B'], ['H', 'deur-H'], ['Z', 'deur-B'], ['o-muur', 'deur-muur'], ['o-vloer', 'deur-vloer'], ['o-pivot', 'deur-pivot'], ['o-b1', 'deur-haaks-b'], ['o-h1', 'deur-haaks-h'], ['o-d1', 'deur-haaks-d']]);
 
 for (const m of document.querySelectorAll('meta[name="viewport"]')) m.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
 for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
@@ -413,6 +409,10 @@ for (const m of ['staal', 'alu']) if (!MAT[m].stijlen.some((s) => s.id === state
 if (!MAT.staal.systemen.includes(staten.staal.systeem)) staten.staal.systeem = 'auto';
 if (!MAT.alu.systemen.includes(staten.alu.systeem)) staten.alu.systeem = 'aanvraag';
 let kamerStand = { open: 0, muur: 'wit', vloer: 'eik', ...lees('taatsdeuren-kamer', {}) };
+// de opmeting: muurdikte, vloeropbouw, pivot-as, plaats, notities en de haaksheid (b1-b3, h1-h2, d1-d2), voor staal en alu samen
+let opm = lees('taatsdeuren-opmeting', {});
+/** wat in een maatveld getikt werd zolang het niet kan (het veld toont het met de reden; de deur rekent met de grens) */
+let ruw = {};
 
 // ---------- instellingen
 const UUR_LABEL = {
@@ -473,8 +473,10 @@ function bouwKeuzes() {
 
 // ---------- gebeurtenissen
 $('filter').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (!b) return; filterGroep = b.dataset.filter; ROOT.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', x === b)); ROOT.querySelectorAll('[data-stijl]').forEach((x) => { x.hidden = filterGroep !== 'Alle' && x.dataset.groep !== filterGroep; }); $('stijlen').scrollLeft = 0; });
-$('stijlen').addEventListener('click', (e) => { const b = e.target.closest('[data-stijl]'); if (!b) return; const s = STIJLEN.find((x) => x.id === b.dataset.stijl), st = staten[mat]; st.stijl = s.id; st.B = s.std.B; st.H = s.std.H; teken(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-for (const id of ['B', 'H', 'Z']) $(id).addEventListener('change', () => { staten[mat][id] = +$(id).value; teken(); });
+$('stijlen').addEventListener('click', (e) => { const b = e.target.closest('[data-stijl]'); if (!b) return; const s = STIJLEN.find((x) => x.id === b.dataset.stijl), st = staten[mat]; st.stijl = s.id; if (!st.gemeten) { st.B = s.std.B; st.H = s.std.H; } ruw = {}; teken(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+for (const id of ['B', 'H', 'Z']) $(id).addEventListener('change', () => { const v = $(id).value.trim(); if (id !== 'Z') { ruw[id] = v === '' ? '' : +v; staten[mat].gemeten = true; } if (v !== '' && Number.isFinite(+v)) staten[mat][id] = +v; teken(); });
+ROOT.querySelectorAll('[data-opm]').forEach((el) => el.addEventListener('change', () => { const k = el.dataset.opm, v = el.value.trim(); if (v === '') delete opm[k]; else opm[k] = el.type === 'number' ? +v : v; schrijf('taatsdeuren-opmeting', opm); teken(); }));
+$('haaks-uit').addEventListener('click', (e) => { if (!e.target.closest('[data-haaks]')) return; const h = haaksheid(); if (h.B) { staten[mat].B = h.B; delete ruw.B; } if (h.H) { staten[mat].H = h.H; delete ruw.H; } teken(); });
 for (const k of ['gebruik', 'systeem', 'opbouw', 'glas', 'scharnier', 'afwerking', 'kleur', 'lak']) $(`k-${k}`).addEventListener('change', (e) => { staten[mat][k] = e.target.value; if (k === 'gebruik') staten[mat].systeem = 'auto'; teken(); });
 $('plaatsen').addEventListener('change', () => { staten[mat].plaatsen = $('plaatsen').checked; teken(); });
 ROOT.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('change', () => { inst[el.dataset.i] = +el.value; bewaar(); teken(); }));
@@ -493,14 +495,20 @@ function vulInstellingen() {
 let huidig = null, montageId = 'hoek';
 function teken() {
   const st = staten[mat], M = MAT[mat], s = STIJLEN.find((x) => x.id === st.stijl), melding = [];
-  const [, b1] = GRENZEN.B, [, h1] = GRENZEN.H, mm = minMaat(s);
+  const [, b1] = GRENZEN.B, [, h1] = GRENZEN.H, mm = minMaat(s), fouten = [];
   const B = Math.min(b1, Math.max(mm.B, st.B || s.std.B)), H = Math.min(h1, Math.max(mm.H, st.H || s.std.H));
-  if (B !== st.B || H !== st.H) melding.push(`Maat aangepast tot ${B} x ${H} (mogelijk: breedte ${mm.B} tot ${b1}, hoogte ${mm.H} tot ${h1} mm).`);
+  // een maat die niet kan: rood op het veld met de reden, de deur rekent met de grens, de klantsamenvatting wacht
+  const redenB = { min: s.vleugels === 2 ? 'kleinste opening voor twee vleugels' : s.zijlicht === 'beide' ? 'deur met twee zijlichten' : s.zijlicht ? 'deur met zijlicht' : 'smalste deur met een pivot', max: 'grootste opening die deze configurator tekent; breder kan als twee deuren, op aanvraag' };
+  const redenH = { min: s.bovenlicht ? 'een deur met bovenlicht' : 'laagste deur met een pivot', max: 'hoogste deur die deze configurator tekent; hoger op aanvraag' };
+  for (const [id, waarde, gr, reden, naam] of [['B', ruw.B ?? st.B, [mm.B, b1], redenB, 'Breedte'], ['H', ruw.H ?? st.H, [mm.H, h1], redenH, 'Hoogte']]) {
+    const f = grensFout(waarde, gr, reden); veldFout($(id), f);
+    if (f) fouten.push(`${naam} van de opening: ${f.tekst}`); else delete ruw[id];
+  }
   st.B = B; st.H = H;
   if (mat === 'alu') { st.gebruik = 'binnen'; st.opbouw = 'enkel'; st.scharnier = 'budget'; st.afwerking = 'poedercoat'; }
   ROOT.querySelectorAll('[data-stijl]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.stijl === s.id));
   $('nr').textContent = `${nrVan(s)} · ${s.groep}`; $('naam').textContent = s.naam; $('uitleg').textContent = s.uitleg;
-  $('B').value = B; $('H').value = H; $('Z').value = st.Z; $('zijlichtVeld').hidden = !s.zijlicht; $('plaatsen').checked = !!st.plaatsen;
+  $('B').value = ruw.B ?? B; $('H').value = ruw.H ?? H; $('Z').value = st.Z; vulOpmeting(B, fouten); $('zijlichtVeld').hidden = !s.zijlicht; $('plaatsen').checked = !!st.plaatsen;
   for (const k of ['gebruik', 'systeem', 'opbouw', 'glas', 'scharnier', 'afwerking', 'kleur', 'lak']) { const r = $(`${k}-${st[k]}`); if (r) r.checked = true; }
   const kleur = RAL.find((c) => c.code === st.kleur) ?? RAL[0];
   $('k-lak').style.setProperty('--kleur', kleur.hex);
@@ -514,14 +522,14 @@ function teken() {
   if (st.systeem !== 'auto' && o.sysKey !== st.systeem) melding.push(`Het profiel ${SYSTEMEN[st.systeem].kort} past niet bij ${SYSTEMEN[st.systeem].geenBoog && heeftBoog(s) ? 'een boog' : 'dit glas of scharnier'}: ${o.sys.kort} genomen.`);
   if (st.gebruik === 'buiten' && !o.sys.iso) melding.push(`Buiten vraagt geïsoleerde profielen (Janisol Arte 2.0 of Forster unico); die bestaan niet met een boog: ${o.sys.kort} genomen (niet geïsoleerd).`);
   if (mat === 'staal' && o.opbouw !== st.opbouw) melding.push('Buiten en bij geïsoleerde profielen altijd isolerend glas: dubbel glas genomen.');
-  const mv = o.sys.maxVleugel; if (mv && o.vleugels.some((v) => v.B > mv.B || v.H > mv.H)) melding.push(`De vleugel is groter dan ${o.sys.kort} toelaat (${mv.B} x ${mv.H} mm).`);
-  if (k.gewicht.vleugels.some((x) => x > maxKg)) melding.push(`De vleugel weegt ${k.gewicht.vleugels.map(Math.round).join(' en ')} kg: meer dan ${SCHARNIEREN[k.scharnier].kort.toLowerCase()} draagt (${maxKg} kg).`);
+  const mv = o.sys.maxVleugel; if (mv && o.vleugels.some((v) => v.B > mv.B || v.H > mv.H)) { const t = `De vleugel is groter dan ${o.sys.kort} toelaat (${mv.B} x ${mv.H} mm).`; melding.push(t); fouten.push(t); }
+  if (k.gewicht.vleugels.some((x) => x > maxKg)) { const t = `De vleugel weegt ${k.gewicht.vleugels.map(Math.round).join(' en ')} kg: meer dan ${SCHARNIEREN[k.scharnier].kort.toLowerCase()} draagt (${maxKg} kg).`; melding.push(t); fouten.push(t); }
   $('melding').hidden = !melding.length; $('melding').textContent = melding.join(' ');
   $('i-systeem').textContent = `${o.sys.naam}.${o.sys.leverancier ? ` Leverancier: ${o.sys.leverancier}.` : ''}`;
   $('i-scharnier').textContent = o.scharnier === 'verdekt' ? `${SCHARNIEREN[k.scharnier].naam.replace(/^Verdekt: /, '')}: de deur draait naar één kant.` : `${SCHARNIEREN[k.scharnier].naam.replace(/^Pivot: /, '')}, tot ${SCHARNIEREN[k.scharnier].maxKg} kg (vleugel ${k.gewicht.vleugels.map(Math.round).join(' + ')} kg). Draait naar beide kanten.`;
   // prijs en marktmeter (vergelijken zonder plaatsen)
   const pl = k.plaatsen, zonder = k.verkoop - (pl.inbegrepen ? pl.verkoop : 0);
-  const toon = { kostprijs: ['Kostprijs om te maken', k.kostprijs, `excl. btw${pl.inbegrepen ? ', met plaatsen' : ', zonder plaatsen'}`], verkoop: ['Prijs excl. btw', k.verkoop, `${pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen'} · incl. 21 % btw ${eur0(k.verkoop * 1.21)}`], verkoopBtw: ['Prijs incl. btw', k.verkoop * 1.21, `${pl.inbegrepen ? 'geplaatst' : 'zonder plaatsen'} · excl. btw ${eur0(k.verkoop)}`] }[KLANT && inst.toon === 'kostprijs' ? 'verkoop' : inst.toon] ?? ['Prijs excl. btw', k.verkoop, ''];
+  const toon = { kostprijs: ['Kostprijs om te maken', k.kostprijs, `excl. btw${pl.inbegrepen ? ', met plaatsen' : ', zonder plaatsen'}`], verkoop: ['Prijs excl. btw', k.verkoop, `${pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen'} · incl. 21 % btw ${eur0(k.verkoop * 1.21)}`], verkoopBtw: ['Prijs incl. btw', k.verkoop * 1.21, `${pl.inbegrepen ? 'geplaatst' : 'zonder plaatsen'} · excl. btw ${eur0(k.verkoop)}`] }[klant() && inst.toon === 'kostprijs' ? 'verkoop' : inst.toon] ?? ['Prijs excl. btw', k.verkoop, ''];
   $('p-label').textContent = toon[0]; $('p-bedrag').textContent = eur0(toon[1]); $('p-sub').textContent = toon[2];
   const mb = MARKTBAND[mat], top = Math.max(mb.hoog * 1.45, zonder * 1.08), pct = (v) => `${Math.min(100, (v / top) * 100)}%`;
   $('m-band').style.left = pct(mb.laag); $('m-band').style.width = `calc(${pct(mb.hoog)} - ${pct(mb.laag)})`; $('m-pin').style.left = pct(zonder); $('m-max').textContent = eur0(top);
@@ -537,11 +545,48 @@ function teken() {
   vulKamerKnoppen();
   // werkplaats
   const meta = { nr: nrVan(s), datum: new Date().toISOString().slice(0, 10) }, kk = { ...keuzes, scharnierModel: k.scharnier };
-  huidig = { o, k, L, s, keuzes, kk, meta };
+  huidig = { o, k, L, s, keuzes, kk, meta, fouten, B, H };
   werkVuil = true; if (pagina === 'werkplaats') tekenWerk();
   kamerVuil = true; if (pagina === 'deur') toonKamer(o);
   schrijf(`taatsdeuren-${mat}`, st);
 }
+
+// ---------- opmeting: velden, haaksheid, en de samenvatting voor de klant
+const mmT = (v) => `${Math.round(v).toLocaleString('nl-BE')} mm`;
+/** de kleinste breedte en hoogte en het verschil tussen de diagonalen, uit wat ingevuld is */
+function haaksheid() {
+  const b = ['b1', 'b2', 'b3'].map((k) => opm[k]).filter((v) => v > 0), h = ['h1', 'h2'].map((k) => opm[k]).filter((v) => v > 0);
+  return { B: b.length ? Math.min(...b) : 0, H: h.length ? Math.min(...h) : 0, nb: b.length, nh: h.length, dd: opm.d1 > 0 && opm.d2 > 0 ? Math.abs(opm.d1 - opm.d2) : null };
+}
+function vulOpmeting(B, fouten) {
+  ROOT.querySelectorAll('[data-opm]').forEach((el) => { if (ROOT.activeElement !== el) el.value = opm[el.dataset.opm] ?? ''; });
+  const grens = { muur: [[60, 800], { min: 'dunner dan een gipsblokwand, nakijken', max: 'dikker dan een buitenmuur, nakijken' }], vloer: [[0, 300], { max: 'meer dan 30 cm chape en isolatie, nakijken' }], pivot: [[30, Math.round(B / 2)], { min: 'de pivot heeft minstens 30 mm profiel nodig', max: 'de as ligt voorbij het midden van de deur' }] };
+  for (const [k, [gr, reden]] of Object.entries(grens)) { const v = opm[k], f = v == null ? null : grensFout(v, gr, reden); veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ muur: 'Muurdikte', vloer: 'Vloeropbouw', pivot: 'Pivot-as' }[k]}: ${f.tekst}`); }
+  const h = haaksheid(), uit = $('haaks-uit');
+  if (!h.nb && !h.nh && h.dd == null) { uit.innerHTML = '<span class="info">Vul in wat je meet; de kleinste breedte en hoogte komen hier.</span>'; return; }
+  uit.innerHTML = `<span>Kleinste maat: <b class="num">${h.B ? mmT(h.B) : '–'} × ${h.H ? mmT(h.H) : '–'}</b></span>${h.dd != null ? `<span class="${h.dd > 5 ? 'let' : 'info'}">De diagonalen verschillen ${mmT(h.dd)}${h.dd > 5 ? ': de opening is scheef, maak de deur op de kleinste maat' : ': haaks genoeg'}</span>` : ''}${h.B || h.H ? '<button class="knop" type="button" data-haaks>Kleinste maat gebruiken</button>' : ''}`;
+}
+/** de klantsamenvatting (Klantsamenvatting in de werkplaats): de verkoopprijs, nooit de kostprijs */
+function samenvatting() {
+  if (!huidig) teken();
+  const { o, k, s, B, H, fouten } = huidig, st = staten[mat], kleur = RAL.find((c) => c.code === st.kleur) ?? RAL[0], pl = k.plaatsen;
+  let foto = null;
+  return {
+    titel: `${nrVan(s)} ${s.naam}`, sub: `${MAT[mat].naam}, ${o.sys.naam}`, plaats: opm.plaats ?? '', notities: opm.notities ?? '',
+    beeld: losseTekening(o, 200, 300, { maten: true, assen: false }).replace(/width="200mm" height="300mm"/, 'width="400" height="600"'),
+    foto: () => { if (foto == null) { try { foto = kamerApi && pagina === 'deur' ? kamerApi.beeld() : ''; } catch { foto = ''; } } return foto; },
+    maten: [['Opening (b × h)', `${B} × ${H} mm`], ['Vleugel', o.vleugels.map((v) => `${Math.round(v.B)} × ${Math.round(v.H)} mm`).join(' + ')], ...(s.zijlicht ? [['Zijlicht', `${st.Z} mm`]] : []), ['Muurdikte', opm.muur ? mmT(opm.muur) : ''], ['Vloeropbouw', opm.vloer != null ? mmT(opm.vloer) : ''], ['Pivot-as vanaf de zijkant', o.scharnier === 'verdekt' ? '' : opm.pivot ? mmT(opm.pivot) : '100 mm (standaard)']],
+    keuzes: [['Stijl', `${nrVan(s)} ${s.naam} (${s.groep.toLowerCase()})`], ['Materiaal', MAT[mat].eyebrow], ['Profiel', o.sys.naam], ['Gebruik', st.gebruik === 'buiten' ? 'buiten, geïsoleerd' : 'binnen'], ['Glas', `${GLAS[st.glas]?.naam ?? st.glas}, ${o.opbouw === 'dubbel' ? 'dubbel' : 'enkel'}`], ['Scharnier', SCHARNIEREN[k.scharnier].naam.replace(/^Pivot: |^Verdekt: /, '')], ['Kleur', `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${AFWERKINGEN[st.lak] ? `, ${AFWERKINGEN[st.lak].naam.toLowerCase()}` : ''}`], ['Afwerking', st.afwerking === 'natlak' ? 'natlak' : 'poedercoat'], ['Plaatsen', pl.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
+    prijs: { excl: k.verkoop, incl: k.verkoop * 1.21, btw: 21, wat: pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen' },
+    fouten: [...fouten],
+  };
+}
+CTX.registreer?.({
+  samenvatting, route: () => mat,
+  staat: () => JSON.parse(JSON.stringify({ mat, staat: staten[mat], opm })),
+  zet: (x) => { if (!x) return; mat = x.mat === 'alu' ? 'alu' : 'staal'; staten[mat] = { ...MAT[mat].std, ...x.staat }; opm = { ...(x.opm ?? {}) }; ruw = {}; schrijf('taatsdeuren-opmeting', opm); bouwKeuzes(); teken(); },
+  nieuw: () => { for (const m of ['staal', 'alu']) staten[m] = { ...MAT[m].std }; opm = {}; ruw = {}; schrijf('taatsdeuren-opmeting', opm); bouwKeuzes(); teken(); },
+});
 
 // ---------- werkplaats (pas getekend als de pagina open staat)
 let werkVuil = true;
@@ -549,7 +594,7 @@ function tekenWerk() {
   if (!huidig) return;
   const { o, k, L, s, kk, meta } = huidig, M = MAT[mat];
   $('w-mat').textContent = mat === 'alu' ? 'Aluminium · geschroefd' : 'Staal · gelast'; $('w-titel').textContent = `${meta.nr} ${s.naam}`;
-  $('w-tekst').textContent = `${o.sys.naam}, opening ${o.B} x ${o.H} mm. ${M.werk}`; $('w-terug').href = `#${mat}`;
+  $('w-tekst').textContent = `${o.sys.naam}, opening ${o.B} x ${o.H} mm${opm.muur ? `, muur ${opm.muur} mm` : ''}${opm.vloer != null ? `, vloeropbouw ${opm.vloer} mm` : ''}${opm.pivot ? `, pivot-as ${opm.pivot} mm uit de zijkant` : ''}. ${M.werk}`; $('w-terug').href = `#${mat}`;
   $('explodeUitleg').textContent = o.sys.alu ? 'De delen uit elkaar: rood is een verstek; de code bij elke verbinding staat in de tabel (hoekverbinder of verzonken schroeven, geen lassen).' : 'De stalen delen uit elkaar: rood is een verstek; de code bij elke verbinding staat in de tabel met de naad en het lasproces.';
   const n0 = stukBladen(o, kk, { ...meta, bladStart: 4 }).bladen.length + 2, stuk = stukBladen(o, kk, { ...meta, bladStart: 4, bladTotaal: 2 + n0 });
   $('profielen').innerHTML = `<div>${profielBlad(o, kk, { ...meta, blad: `3 / ${2 + n0}` })}</div>`;
@@ -637,7 +682,7 @@ $('foto').addEventListener('click', async () => { await klaar; if (!dl || !kamer
 function toonPagina() {
   const h = CTX.hash(), [m, w] = h.split('-');
   const nieuwMat = m === 'alu' ? 'alu' : m === 'staal' ? 'staal' : h === 'instellingen' ? mat : 'staal';
-  pagina = KLANT ? 'deur' : h === 'instellingen' ? 'instellingen' : w === 'werkplaats' ? 'werkplaats' : 'deur';
+  pagina = klant() ? 'deur' : h === 'instellingen' ? 'instellingen' : w === 'werkplaats' ? 'werkplaats' : 'deur';
   const wissel = nieuwMat !== mat || !$('k-systeem').innerHTML; mat = nieuwMat;
   if (wissel) { bouwKeuzes(); teken(); }
   ROOT.querySelectorAll('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== pagina; });
@@ -650,7 +695,10 @@ function toonPagina() {
 }
 CTX.opRoute(toonPagina);
 const wtabs = werkTabs(ROOT, 'deuren');
-if (KLANT) { for (const id of ['nav-werk', 'nav-inst']) $(id).hidden = true; $('p-opbouw').hidden = true; ROOT.querySelector('footer.wrap').hidden = true; }
+/** klantweergave aan of uit: de werkplaats, instellingen, kostprijs en marges weg */
+function pasKlantToe() { const k = klant(); for (const id of ['nav-werk', 'nav-inst']) $(id).hidden = k; ROOT.querySelectorAll('[data-intern]').forEach((el) => { el.hidden = k; }); }
+pasKlantToe();
+CTX.opVernieuw?.(() => { pasKlantToe(); teken(); toonPagina(); });
 vulInstellingen(); toonPagina();
 
 // ---------- instellingen bewaren: op het account (db, privé per persoon), anders in deze browser
@@ -659,7 +707,7 @@ function bewaar() {
   clearTimeout(wacht);
   wacht = setTimeout(async () => {
     schrijf('taatsdeuren-instellingen', inst);
-    if (db && uid) { try { await db.doc(`data/users/${uid}/instellingen/taatsdeuren`).set(JSON.parse(JSON.stringify(inst))); $('i-status').textContent = 'Bewaard op je account.'; } catch { $('i-status').textContent = 'Bewaren op je account lukte niet; ze staan wel in deze browser.'; } }
+    if (db && uid) { try { await db.doc(`data/users/${uid}/instellingen-taatsdeuren`).set(JSON.parse(JSON.stringify(inst))); $('i-status').textContent = 'Bewaard op je account.'; } catch { $('i-status').textContent = 'Bewaren op je account lukte niet; ze staan wel in deze browser.'; } }
     else $('i-status').textContent = 'Bewaard in deze browser.';
   }, 600);
 }
@@ -670,7 +718,7 @@ laad(lees('taatsdeuren-instellingen', null));
   try {
     const user = await CTX.use('user'); db = await CTX.use('db');
     uid = user ? await user.id() : null;
-    if (db && uid) { const s = await db.doc(`data/users/${uid}/instellingen/taatsdeuren`).get(); if (s.exists) laad(s.data()); $('i-status').textContent = 'Je instellingen staan op je account (ook op je gsm).'; }
+    if (db && uid) { const s = await db.doc(`data/users/${uid}/instellingen-taatsdeuren`).get(); if (s.exists) laad(s.data()); $('i-status').textContent = 'Je instellingen staan op je account (ook op je gsm).'; }
     else $('i-status').textContent = 'Je instellingen worden in deze browser bewaard.';
   } catch { $('i-status').textContent = 'Je instellingen worden in deze browser bewaard.'; }
 })();

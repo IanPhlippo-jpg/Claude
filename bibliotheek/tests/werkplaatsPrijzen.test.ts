@@ -42,7 +42,7 @@ describe('taatsdeuren: prijsdocument = de vroegere kostprijstabel', async () => 
     const doc: Doc = prijsDocument({ o, k, L: D.lijsten(o), s, kk: { ...keuzes, scharnierModel: k.scharnier }, meta: { nr: 'TD', datum: '2026-11-28' } }, st.mat, inst, {});
     // de vroegere tabel Kostprijs: elke regel, materiaal, arbeid, kostprijs, verkoop en incl. btw
     const kp = doc.delen.find((x) => x.id === 'kostprijs')!.rijen.map(cellen);
-    k.regels.forEach((r: { wat: string; bedrag: number }, i: number) => expect(kp[i].slice(0, 2)).toEqual([r.wat, eur(r.bedrag)]));
+    k.regels.forEach((r: { wat: string; bedrag: number }, i: number) => expect(kp[i].slice(0, 2)).toEqual([r.wat, r.bedrag ? eur(r.bedrag) : 'inbegrepen']));
     expect(rij(doc, 'kostprijs', 'materiaal')?.[1]).toBe(eur(k.materiaal));
     expect(rij(doc, 'kostprijs', 'arbeid')?.[1]).toBe(eur(k.arbeid));
     expect(rij(doc, 'kostprijs', 'kostprijs')?.[1]).toBe(eur(k.kostprijs));
@@ -93,7 +93,7 @@ describe('fitness: prijsdocument = de vroegere kostprijstabel', async () => {
     const inst = { versie: 1, ...JSON.parse(JSON.stringify(P.STANDAARD)), uren: { ...W.UREN } };
     const o = C.toestel(id, versie, opt), k = P.kostprijs(o, inst), doc: Doc = prijsDocument(o, k, { datum: '2026-11-28' });
     const rijen = doc.delen.find((x) => x.id === 'kostprijs')!.rijen.map(cellen);
-    k.regels.forEach((r: { wat: string; bedrag: number }, i: number) => expect([rijen[i][0], rijen[i][2]]).toEqual([r.wat, eur(r.bedrag)]));
+    k.regels.filter((r: { bedrag: number }) => Math.abs(r.bedrag) > 0.005).forEach((r: { wat: string; bedrag: number }, i: number) => expect([rijen[i][0], rijen[i][2]]).toEqual([r.wat, eur(r.bedrag)]));
     expect(rij(doc, 'kostprijs', 'kostprijs')?.[2]).toBe(eur(k.kostprijs));
     expect(rij(doc, 'kostprijs', 'arbeid')?.[2]).toBe(eur(k.arbeid));
     expect(kern(doc, 'kostprijs')).toBe(eur(k.kostprijs));
@@ -114,7 +114,7 @@ describe('bouwscript werkplaats-app', () => {
       .toContain(':host { --a: 1 } :host([data-soort="x"]) { --b: 2 } :host([data-theme="dark"][data-soort="x"]) { --c: 3 } :host { margin: 0 } :host { color: red }');
     const d = mkdtempSync(join(tmpdir(), 'werkplaats-'));
     execFileSync(process.execPath, ['bibliotheek/werkplaats/maak-werkplaats.mjs', d], { stdio: 'pipe' });
-    for (const f of ['index.html', 'klant.html', 'js/apps/deuren.mjs', 'js/apps/balustrades.mjs', 'js/apps/fitness.mjs', 'js/werkplaats/werkdoc.mjs', 'js/taatsdeuren/prijsdoc.mjs', 'js/balustrades/prijsdoc.mjs', 'js/fitness/prijsdoc.mjs']) expect(existsSync(join(d, f)), f).toBe(true);
+    for (const f of ['index.html', 'klant.html', 'js/apps/deuren.mjs', 'js/apps/balustrades.mjs', 'js/apps/fitness.mjs', 'js/werkplaats/werkdoc.mjs', 'js/werkplaats/huisstijl.mjs', 'js/werkplaats/meten.mjs', 'js/werkplaats/keuzetegels.mjs', 'js/werkplaats/eigenaar.mjs', 'js/taatsdeuren/prijsdoc.mjs', 'js/balustrades/prijsdoc.mjs', 'js/fitness/prijsdoc.mjs']) expect(existsSync(join(d, f)), f).toBe(true);
     for (const a of ['deuren', 'balustrades', 'fitness']) {
       execFileSync(process.execPath, ['--check', join(d, 'js/apps', `${a}.mjs`)], { stdio: 'pipe' });
       const m = readFileSync(join(d, 'js/apps', `${a}.mjs`), 'utf8');
@@ -122,5 +122,38 @@ describe('bouwscript werkplaats-app', () => {
       expect(m).not.toContain("'./js/");
     }
     expect(readFileSync(join(d, 'klant.html'), 'utf8')).toContain('data-klant="1"');
+  });
+});
+
+describe('opmeting bij de klant: meethulp, grenzen, db-paden, geen naam (2026-11-28)', () => {
+  it('elke meethulp heeft een titel, één regel en een schets met de maat in het accent', async () => {
+    const { MEETHULP } = await laad('werkplaats/meten.mjs');
+    expect(Object.keys(MEETHULP).length).toBeGreaterThanOrEqual(20);
+    for (const [k, m] of Object.entries(MEETHULP) as [string, { titel: string; regel: string; s: () => string }][]) {
+      expect(m.titel, k).toBeTruthy(); expect(m.regel.length, k).toBeGreaterThan(30);
+      const svg = m.s();
+      expect(svg, k).toMatch(/^<svg class="ms" viewBox="0 0 360 240"/);
+      expect(svg, k).toContain('class="maat"');
+      expect(svg, k).not.toMatch(/NaN|undefined/);
+    }
+  });
+  it('grensFout geeft de grens en de reden', async () => {
+    const { grensFout } = await laad('werkplaats/meten.mjs');
+    expect(grensFout(1000, [1100, 1300], { min: 'NBN B 03-004' })?.tekst).toBe('Min. 1.100 mm: NBN B 03-004.');
+    expect(grensFout(3000, [700, 2400], { max: 'grootste opening' })?.tekst).toBe('Max. 2.400 mm: grootste opening.');
+    expect(grensFout(1200, [1100, 1300])).toBeNull();
+    expect(grensFout('', [1, 2])?.tekst).toBe('Vul een maat in.');
+  });
+  it('de db-paden zijn documenten (even aantal segmenten) en er staat nergens "Ian" in de schermen', () => {
+    for (const f of ['taatsdeuren/web/index.html', 'balustrades/web/index.html', 'fitness/web/index.html', 'werkplaats/web/index.html']) {
+      const t = readFileSync(join('bibliotheek', f), 'utf8');
+      for (const m of t.matchAll(/db\.doc\(`([^`]+)`\)/g)) expect(m[1].split('/').length % 2, `${f}: ${m[1]}`).toBe(0);
+      expect(t.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), f).not.toMatch(/\bIan\b/);
+    }
+  });
+  it('de titelblokken dragen de bedrijfsnaam', async () => {
+    const { zetEigenaar, eigenaar } = await laad('werkplaats/eigenaar.mjs');
+    expect(eigenaar()).toBe('Werkplaats');
+    zetEigenaar('Metaalwerken Proef'); expect(eigenaar()).toBe('Metaalwerken Proef'); zetEigenaar('');
   });
 });

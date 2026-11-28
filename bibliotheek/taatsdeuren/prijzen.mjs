@@ -160,7 +160,7 @@ export const MARKT = [
   { mat: 'staal', wat: 'Deurenvanstaal.com: enkele taatsdeur vanaf, met montage', prijs: 2320, montage: true, bron: 'https://deurenvanstaal.com/prijs-stalen-deur/' },
   { mat: 'alu', wat: 'Aluminiumschuifpuionline: steellook taatsdeur vanaf (excl. beslag)', prijs: 450, montage: false, bron: 'https://www.aluminiumschuifpuionline.nl/tophits-stalen-look-deuren-de-beste-keuzes-in-2026/' },
   { mat: 'alu', wat: 'Meester in Glas: glazen taatsdeur zwart vanaf', prijs: 645, montage: false, bron: 'https://www.meesteringlas.com/glazen-taatsdeur-zwart/' },
-  { mat: 'alu', wat: 'Onderzoek Ian (2026-11-11): aluminium taatsdeuren, hoogstens', prijs: 880, montage: false, bron: 'eigen onderzoek Ian, excl. btw' },
+  { mat: 'alu', wat: 'Eigen onderzoek (2026-11-11): aluminium taatsdeuren, hoogstens', prijs: 880, montage: false, bron: 'eigen onderzoek, excl. btw' },
   { mat: 'alu', wat: 'Meester in Glas: steel look taatsdeur Slim 3 op maat (configuratie)', prijs: 1290, montage: false, bron: 'https://www.meesteringlas.com/steel-look-taatsdeur-slim-3/' },
 ];
 /** de marktband per materiaal (excl. btw, zonder plaatsen): gewoon = waar de meeste deuren zitten */

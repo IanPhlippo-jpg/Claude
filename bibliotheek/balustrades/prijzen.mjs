@@ -36,7 +36,7 @@ export const PRIJS = {
 /** instellingen (pagina Instellingen): uurloon, marge per soort, verzinkprijs, coatprijs, plaatsen per meter */
 export const STANDAARD = { uurloon: 45, marge: { spijlen: 30, staven: 30, glasstaal: 25, glasU: 15 }, verzinken: PRIJS.verzinken.v, coat: PRIJS.coat.v, coatLfm: PRIJS.coatLfm.v, staal: PRIJS.staal.v, plaatsenPerM: UREN.plaatsenPerM, vormglas: PRIJS.vormglas.v * 100, glasPrijs: Object.fromEntries(Object.entries(GLASOPBOUW).map(([k, g]) => [k, g.prijs])), toon: 'verkoop', km: 40, kmPrijs: PRIJS.km.v, heatsoak: PRIJS.heatsoak.v, risicoGlas: PRIJS.risicoGlas.v, btw: 21 };
 /** het uurloon is een instelling: € 45/u is wat Ian koos (EISEN); de vaste kosten van de zaak (werkplaats, bestelwagen, verzekering, sociale bijdragen) zitten er niet in (SCHATTING markt: € 55-70/u, bij een boekhouder navragen) */
-export const UURLOON_UITLEG = 'Uurloon (instelling): € 45/u is de keuze van Ian. Als kostprijs-uurtarief met werkplaats, bestelwagen, verzekering en sociale bijdragen ligt het voor een zelfstandige in België eerder op € 55-70/u (SCHATTING, navragen bij een boekhouder).';
+export const UURLOON_UITLEG = 'Uurloon (instelling): € 45/u is de standaard, aan te passen hieronder. Als kostprijs-uurtarief met werkplaats, bestelwagen, verzekering en sociale bijdragen ligt het voor een zelfstandige in België eerder op € 55-70/u (SCHATTING, navragen bij een boekhouder).';
 
 const r2 = (x) => Math.round(x * 100) / 100;
 const gw = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');

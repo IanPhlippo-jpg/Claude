@@ -13,7 +13,7 @@ export function prijsDocument(o, k, meta = {}) {
   const I = k.instellingen, S = SOORTEN[o.def.soort], V = VERSIE[o.versie], delen = [];
   // 1. kostprijs: dezelfde regels en totalen als de vroegere tabel Kostprijs
   delen.push({ id: 'kostprijs', titel: 'Kostprijs', sub: 'per regel met de bron, arbeid en het totaal (excl. btw)', kol: [{ t: 'Wat', w: 4.6 }, { t: 'Deel', w: 1.7 }, { t: 'Bedrag', w: 1.4, n: 1 }, { t: 'Bron', w: 3.6, k: 1 }],
-    rijen: [...k.regels.map((r) => [r.wat, CAT[r.cat] ?? r.cat, eur(r.bedrag), r.bron]),
+    rijen: [...k.regels.filter((r) => Math.abs(r.bedrag) > 0.005).map((r) => [r.wat, CAT[r.cat] ?? r.cat, eur(r.bedrag), r.bron]), // een lege regel (geen laserdelen) laat je weg
       { c: ['Materiaal en overhead', '', eur(k.materiaal), ''], soort: 'tot', id: 'materiaal' },
       { c: [`Arbeid ${g(k.uren, 2)} u x ${eur(I.uurloon)}`, '', eur(k.arbeid), 'uren uit de werkwijze (instelbaar)'], soort: 'tot', id: 'arbeid' },
       { c: ['Kostprijs', '', eur(k.kostprijs), ''], soort: 'tot', id: 'kostprijs' }] });

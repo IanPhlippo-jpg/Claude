@@ -2,38 +2,12 @@
 <title>Fitnesstoestellen</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-/* Werkplaatsbon zoals de balustrades en de taatsdeuren: een catalogus van 50 toestellen, per toestel de 3D en de prijs
-   voor de klant, en een werkplaatspagina met alle bladen. Elke soort heeft zijn eigen accent (rek oranje, bank petrol,
-   kabel blauw, plate-loaded paars). */
-:root {
-  --bg: #eceeed; --vlak: #ffffff; --vlak2: #f5f6f5; --vlak3: #e4e7e6; --inkt: #15181b; --zacht: #59626a; --lijn: #d2d7d6; --lijn2: #e5e8e7;
-  --band: #1d2023; --band2: #2a2e33; --bandinkt: #f1ece6;
-  --goed: #2e7d46; --goed-vlak: #e3f2e7; --waarsch: #a8650b; --waarsch-vlak: #fbefd9; --fout: #b3261e; --fout-vlak: #fbe4e2;
-  --scene: #d9d6cf; --tekvlak: #f6f7f5; --schaduw: 0 1px 2px rgba(20, 24, 27, .06), 0 4px 14px rgba(20, 24, 27, .06);
-  --kop: "Archivo", "Arial Narrow", Arial, sans-serif; --tekst: "Inter Tight", "Segoe UI", Arial, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
-  --acc: #c2410c; --acc-vlak: #fdeee4; --acc-inkt: #6b2207;
-  --s-rek: #c2410c; --s-bank: #0f766e; --s-kabel: #2563a8; --s-plate: #7c3aed;
-}
-body[data-soort="bank"] { --acc: #0f766e; --acc-vlak: #dcf1ee; --acc-inkt: #0b3f3b }
-body[data-soort="kabel"] { --acc: #2563a8; --acc-vlak: #e6eef8; --acc-inkt: #10325a }
-body[data-soort="plate"] { --acc: #7c3aed; --acc-vlak: #efe7fd; --acc-inkt: #3b1673 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --vlak3: #2a2f33; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40; --lijn2: #2a2f33;
-  --band: #0c0d0e; --band2: #1b1d20; --goed: #6fc58a; --goed-vlak: #173322; --waarsch: #e6a948; --waarsch-vlak: #3a2c13; --fout: #f08a80; --fout-vlak: #3a1b18;
-  --scene: #2b2a27; --tekvlak: #eef0ee; color-scheme: dark; --acc: #f08a4b; --acc-vlak: #3a2416; --acc-inkt: #fbd6bd; --s-rek: #f08a4b; --s-bank: #4fd1c5; --s-kabel: #7fb2ec; --s-plate: #b794f6 }
-  :root:not([data-theme="light"]) body[data-soort="bank"] { --acc: #4fd1c5; --acc-vlak: #0f2e2b; --acc-inkt: #c4f1ec }
-  :root:not([data-theme="light"]) body[data-soort="kabel"] { --acc: #7fb2ec; --acc-vlak: #172a40; --acc-inkt: #cfe3fb }
-  :root:not([data-theme="light"]) body[data-soort="plate"] { --acc: #b794f6; --acc-vlak: #2a1d45; --acc-inkt: #e6dafd } }
-:root[data-theme="dark"] {
-  --bg: #111315; --vlak: #1a1d20; --vlak2: #202427; --vlak3: #2a2f33; --inkt: #e8ebeb; --zacht: #9aa3aa; --lijn: #353b40; --lijn2: #2a2f33;
-  --band: #0c0d0e; --band2: #1b1d20; --goed: #6fc58a; --goed-vlak: #173322; --waarsch: #e6a948; --waarsch-vlak: #3a2c13; --fout: #f08a80; --fout-vlak: #3a1b18;
-  --scene: #2b2a27; --tekvlak: #eef0ee; color-scheme: dark; --acc: #f08a4b; --acc-vlak: #3a2416; --acc-inkt: #fbd6bd; --s-rek: #f08a4b; --s-bank: #4fd1c5; --s-kabel: #7fb2ec; --s-plate: #b794f6 }
-:root[data-theme="dark"] body[data-soort="bank"] { --acc: #4fd1c5; --acc-vlak: #0f2e2b; --acc-inkt: #c4f1ec }
-:root[data-theme="dark"] body[data-soort="kabel"] { --acc: #7fb2ec; --acc-vlak: #172a40; --acc-inkt: #cfe3fb }
-:root[data-theme="dark"] body[data-soort="plate"] { --acc: #b794f6; --acc-vlak: #2a1d45; --acc-inkt: #e6dafd }
+/* Werkplaatsbon zoals de balustrades en de taatsdeuren: een catalogus, per toestel de ruimte bij de klant (opmeting), de 3D
+   en de prijs, en een werkplaatspagina met alle bladen. Kleuren, letters, velden en knoppen: bibliotheek/werkplaats/huisstijl.mjs;
+   de soort is alleen een klein merkteken. */
 * { box-sizing: border-box } [hidden] { display: none !important }
 html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: hidden } button, label, a, input, select { touch-action: manipulation }
 body { margin: 0; background: var(--bg); color: var(--inkt); font: 15px/1.5 var(--tekst) }
@@ -170,7 +144,8 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
       <div class="veld breed"><label for="zoek">Zoeken</label><input type="search" id="zoek" placeholder="bv. squat, bank, rug, leg press" autocomplete="off"></div>
       <div class="veld"><label for="f-versie">Prijs</label><select id="f-versie"><option value="thuis">Thuisversie</option><option value="semi">Semi-pro</option><option value="pro">Proversie</option></select></div>
       <div class="veld"><label for="f-vloer">Vloer</label><select id="f-vloer"><option value="0">alle</option><option value="1">tot 1 m²</option><option value="2">tot 2 m²</option><option value="3">tot 3 m²</option><option value="5">tot 5 m²</option></select></div>
-      <div class="veld"><label for="f-prijs">Max. prijs €</label><input type="number" id="f-prijs" min="0" step="100" placeholder="geen" inputmode="numeric"></div>
+      <div class="veld"><label for="f-prijs">Max. prijs</label><input type="number" id="f-prijs" min="0" step="100" placeholder="geen" data-eenheid="€"></div>
+      <div class="veld"><label for="f-past">Ruimte</label><select id="f-past"><option value="0">alle toestellen</option><option value="1">past in de opgemeten ruimte</option></select></div>
       <div class="veld"><label for="f-sort">Volgorde</label><select id="f-sort"><option value="nr">nummer</option><option value="prijs">prijs</option><option value="vloer">vloer</option></select></div>
     </div>
     <div class="chips" id="soortchips" role="group" aria-label="Soort"></div>
@@ -183,9 +158,20 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
 <div data-view="toestel" hidden>
   <div class="band"><div class="wrap">
     <div><span class="eyebrow" id="t-eyebrow"></span><h1 id="t-titel"></h1><p id="t-tekst"></p></div>
-    <div class="markt"><span>Markt incl. btw</span><b id="t-markt"></b><span id="t-markt2" style="text-transform:none;letter-spacing:0"></span></div>
+    <div class="markt" data-intern><span>Markt incl. btw</span><b id="t-markt"></b><span id="t-markt2" style="text-transform:none;letter-spacing:0"></span></div>
   </div></div>
   <div class="wrap">
+    <section class="opmeting-vak" aria-labelledby="opm-titel">
+      <div class="groepkop"><h2 id="opm-titel">Ruimte bij de klant</h2><p>Niet verplicht. Met deze maten zie je of het toestel past.</p></div>
+      <div class="opm-velden">
+        <div class="veld"><label for="o-plafond">Plafondhoogte</label><input id="o-plafond" type="number" step="10" data-eenheid="mm" data-opm="plafond"></div>
+        <div class="veld"><label for="o-vloerB">Vrije vloer, breedte</label><input id="o-vloerB" type="number" step="10" data-eenheid="mm" data-opm="vloerB"></div>
+        <div class="veld"><label for="o-vloerD">Vrije vloer, diepte</label><input id="o-vloerD" type="number" step="10" data-eenheid="mm" data-opm="vloerD"></div>
+        <div class="veld"><label for="o-plaats">Plaats in de woning</label><input id="o-plaats" type="text" placeholder="bv. garage, kelder" data-opm="plaats"></div>
+        <div class="veld breed"><label for="o-notities">Notities</label><textarea id="o-notities" rows="1" placeholder="bv. vloer is chape op isolatie: niet verankeren" data-opm="notities"></textarea></div>
+      </div>
+      <p class="info" id="i-ruimte"></p>
+    </section>
     <div class="hoofd">
       <div>
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="3d">3D</button><button role="tab" aria-selected="false" data-tab="tek">Aanzichten</button></div>
@@ -206,9 +192,9 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
         <div class="groep"><span class="lab">Maten en gegevens</span><dl class="feiten" id="t-feiten"></dl></div>
         <div class="veilig" id="t-veilig"></div>
         <div class="prijs"><span class="lab">Prijs incl. btw</span><span class="bedrag" id="t-prijs"></span><span class="sub2" id="t-prijs2"></span>
-          <div class="meter"><div class="lat"><div class="bandje" id="t-band"></div><div class="pin" id="t-pin"></div></div><div class="schaal"><span id="t-min"></span><span id="t-max"></span></div></div>
-          <span class="chip" id="t-chip"></span>
-          <div class="knoppen" style="margin-bottom:0"><button class="knop" type="button" id="t-offerte">Offerte-aanvraag maken</button><a class="knop" id="t-werk" href="#werkplaats">Werkplaats: tekeningen en kostprijs</a></div>
+          <div class="meter" data-intern><div class="lat"><div class="bandje" id="t-band"></div><div class="pin" id="t-pin"></div></div><div class="schaal"><span id="t-min"></span><span id="t-max"></span></div></div>
+          <span class="chip" id="t-chip" data-intern></span>
+          <div class="knoppen" style="margin-bottom:0"><button class="knop" type="button" id="t-offerte">Offerte-aanvraag maken</button><a class="knop" id="t-werk" href="#werkplaats" data-intern>Werkplaats: tekeningen en kostprijs</a></div>
           <div id="t-offerte-blok" hidden><p class="status" style="margin:8px 0 4px">Deze tekst wordt niet verstuurd: kopieer hem in een mail of bewaar hem als bestand.</p><textarea id="t-offerte-tekst" rows="9" readonly style="width:100%;font:inherit;font-size:13px"></textarea><div class="knoppen" style="margin:6px 0 0"><button class="knop" type="button" id="t-kopieer">Kopiëren</button><a class="knop" id="t-txt" download="offerte-aanvraag.txt" href="#">Als .txt bewaren</a></div></div>
         </div>
       </aside>
@@ -248,7 +234,7 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
 
 <!-- ============ INSTELLINGEN ============ -->
 <div data-view="instellingen" hidden><div class="wrap">
-  <div class="wkop"><div><h1>Instellingen</h1><p>Uurloon, marges, materiaalprijzen, uren en de prijzen van de kooponderdelen. Alles excl. btw. Ze gelden voor alle toestellen.</p></div><div><button class="knop" type="button" id="i-bestand">Instellingen als bestand (voor de klantversie)</button> <button class="knop" type="button" id="terug">Alles terug naar standaard</button></div></div>
+  <div class="wkop"><div><h1>Instellingen fitness</h1><p>Uurloon, marges, materiaalprijzen, uren en de prijzen van de kooponderdelen. Alles excl. btw. Ze gelden voor alle toestellen.</p></div><div><button class="knop" type="button" id="i-bestand">Instellingen als bestand (voor de klantversie)</button> <button class="knop" type="button" id="terug">Alles terug naar standaard</button></div></div>
   <p class="status" id="i-status"></p>
   <div class="inst">
     <div><h3 style="margin:10px 0">Tarieven en marge</h3><div class="tabelvak"><table><tbody id="i-tarief"></tbody></table></div>
@@ -257,7 +243,7 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
   </div>
 </div></div>
 
-<footer><div class="wrap" id="voet">Ian · laswerken · EN ISO 20957 (klasse H en S), S235JR, ISO 2553, ISO 7573. Prijzen opgezocht op 15 november 2026; zie de bronnen in de werkplaats.</div></footer>
+<footer><div class="wrap" id="voet">EN ISO 20957 (klasse H en S), S235JR, ISO 2553, ISO 7573. Prijzen opgezocht op 15 november 2026; zie de bronnen in de werkplaats.</div></footer>
 
 <dialog id="stukvenster" aria-labelledby="sv-titel"><header><b id="sv-titel"></b><span class="knoppen" style="margin:0"><button class="knop" type="button" id="sv-vorige">Vorige</button><button class="knop" type="button" id="sv-volgende">Volgende</button><button class="knop vol" type="button" id="sv-sluit">Sluiten</button></span></header><div class="blad" id="sv-blad"></div></dialog>
 
@@ -275,10 +261,14 @@ import { dossierHtml, lijstenCsv } from './js/dossier.mjs';
 import { dxfBestanden } from './js/dxf.mjs';
 import { prijsDocument } from './js/prijsdoc.mjs';
 import { zetWerkStijl, werkTabs, prijsDocHtml, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
+import { meethulp, maatVelden, veldFout, grensFout } from './js/werkplaats/meten.mjs';
 const ROOT = document, HOST = document.body, CTX = { klant: document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant'), use: (n) => window.claude?.use?.(n), hash: () => location.hash.slice(1), opRoute: (f) => addEventListener('hashchange', f) }; // @wortel: in de werkplaats-app geeft mount(ROOT, HOST, CTX) deze drie (bibliotheek/werkplaats/maak-werkplaats.mjs)
 // klantmodus: ?klant in de link, of de aparte klant.html (data-klant op <html>)
-const KLANT = CTX.klant;
+// klantweergave (klant.html, ?klant of de knop in de werkplaats): geen werkplaats, kostprijs, marges of instellingen
+const klant = () => !!CTX.klant;
 zetWerkStijl(ROOT);
+maatVelden(ROOT);
+meethulp(ROOT, [['o-plafond', 'fit-plafond'], ['o-vloerB', 'fit-B'], ['o-vloerD', 'fit-D']]);
 
 const $ = (id) => ROOT.getElementById(id), esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const eur = (v) => `€ ${(Math.round(v * 100) / 100).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -295,13 +285,26 @@ const beeld = (svg, alt) => { const m = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+
 const SKL = new Proxy({ rek: 'var(--s-rek)', bank: 'var(--s-bank)', kabel: 'var(--s-kabel)', plate: 'var(--s-plate)' }, { get: (o, k) => o[k] ?? SOORTEN[k]?.accent ?? '#555' });
 
 // ---------- keuzes en instellingen
-let st = { id: 'FR-01', versie: 'thuis', ral: '9005', leer: 'zwart', soort: 'alle', zoek: '', fVersie: 'thuis', vloer: 0, prijs: 0, sort: 'nr', ...lees('fitness-keuze', {}) };
+let st = { id: 'FR-01', versie: 'thuis', ral: '9005', leer: 'zwart', soort: 'alle', zoek: '', fVersie: 'thuis', vloer: 0, prijs: 0, past: 0, sort: 'nr', ...lees('fitness-keuze', {}) };
 const STD_INST = { versie: 1, ...JSON.parse(JSON.stringify(STANDAARD)), uren: { ...UREN } };
 let inst = JSON.parse(JSON.stringify(STD_INST));
 const bewaarKeuze = () => schrijf('fitness-keuze', st);
 // varianten per toestel (fase B): maat, afwerking (RAL, bekleding, chroom, logo) en opties
 const variant = (id = st.id) => { st.var = st.var ?? {}; return (st.var[id] = st.var[id] ?? {}); };
 const optVan = (id = st.id) => { const x = variant(id), af = {}; for (const k of ['ral', 'leer', 'chroom', 'logo']) if (x[k] != null) af[k] = x[k]; return { ...(x.maat ? { maat: x.maat } : {}), ...(x.opties?.length ? { opties: [...x.opties].sort() } : {}), ...(Object.keys(af).length ? { afwerking: af } : {}) }; };
+// de ruimte bij de klant (opmeting): plafond, vrije vloer, plaats, notities
+let opm = lees('fitness-opmeting', {});
+const VRIJ = 600; // EN ISO 20957-1: vrije zone van 0,6 m rond de gebruikszone
+/** past het toestel in de opgemeten ruimte? fout = blokkeert (te hoog, te groot), let = om na te kijken (vrije zone) */
+function ruimte(o) {
+  const M = o.maten, uit = { fout: {}, let: [] };
+  if (opm.plafond > 0 && M.H + 100 > opm.plafond) uit.fout.plafond = { tekst: `Te laag: het toestel is ${g(M.H)} mm hoog, met 100 mm om te monteren is ${g(M.H + 100)} mm nodig.`, sub: 'Kies de maat compact of een ander toestel.' };
+  const B = opm.vloerB, D = opm.vloerD, past = (a, b) => (!B || a <= B) && (!D || b <= D);
+  if ((B || D) && !past(M.B, M.D) && !past(M.D, M.B)) { const f = { tekst: `Te klein: het toestel staat op ${g(M.B)} × ${g(M.D)} mm.` }; if (B && M.B > B && M.D > B) uit.fout.vloerB = f; else if (D && M.D > D && M.B > D) uit.fout.vloerD = f; else uit.fout[B ? 'vloerB' : 'vloerD'] = f; }
+  else if (B && D && !(M.B + 2 * VRIJ <= B && M.D + VRIJ <= D) && !(M.D + 2 * VRIJ <= B && M.B + VRIJ <= D)) uit.let.push(`Het toestel past, maar zonder de vrije zone van 0,6 m langs de kanten waar je het gebruikt (EN ISO 20957-1): ${g(M.B + 2 * VRIJ)} × ${g(M.D + VRIJ)} mm met de rug tegen de muur.`);
+  return uit;
+}
+const pastInRuimte = (id, v) => { if (!(opm.plafond || opm.vloerB || opm.vloerD)) return true; const r = ruimte(toestel(id, v)); return !Object.keys(r.fout).length; };
 const MAATUITLEG = { compact: 'lager of korter (kelder, kleine ruimte); bij kabel: 4 platen minder', standaard: 'de standaardmaat', XL: 'hoger of langer (grote sporters); bij kabel: 4 platen meer' };
 
 // ---------- catalogus: prijzen en miniaturen (één keer per instelling)
@@ -310,11 +313,11 @@ const prijs = (id, v, o = {}) => { const k = `${id}|${v}|${JSON.stringify(o)}`; 
 const duimen = new Map();
 const duim = (id) => { if (!duimen.has(id)) { const o = toestel(id, 'thuis'); duimen.set(id, alsBeeld(miniatuur(o, { w: 320, h: 240, kleur: { frame: '#3a3f45', leer: '#1d1e20' } }), 320, 240, `${id} ${o.naam}`)); } return duimen.get(id); };
 $('c-aantal').textContent = TOESTELLEN.length;
-$('c-tekst').textContent = `${Object.values(SOORTEN).map((s) => `${TOESTELLEN.filter((t) => t.soort === s.id).length} ${s.naam.toLowerCase()}`).join(', ')}. Elk toestel in een thuisversie (klasse H), een semi-pro- en een proversie (klasse S), in varianten (maat, afwerking, opties)${KLANT ? '. Kies een toestel en vraag een offerte aan.' : ', met het volledige tekeningenpakket.'}`;
-if (KLANT) $('voet').textContent = 'Ian · laswerken · maatwerk in staal. Prijzen incl. btw, onder voorbehoud; prototype, levertermijn op aanvraag.';
+$('c-tekst').textContent = `${Object.values(SOORTEN).map((s) => `${TOESTELLEN.filter((t) => t.soort === s.id).length} ${s.naam.toLowerCase()}`).join(', ')}. Elk toestel in een thuisversie (klasse H), een semi-pro- en een proversie (klasse S), in varianten (maat, afwerking, opties)${klant() ? '. Kies een toestel en vraag een offerte aan.' : ', met het volledige tekeningenpakket.'}`;
+const VOET = $('voet').textContent;
 $('soortchips').innerHTML = [['alle', 'Alle soorten', 'var(--zacht)'], ...Object.values(SOORTEN).map((s) => [s.id, s.naam, SKL[s.id]])].map(([v, t, k]) => `<button type="button" data-soort="${v}" style="--k:${k}" aria-pressed="false"><i></i>${esc(t)}</button>`).join('');
 $('soortchips').addEventListener('click', (e) => { const b = e.target.closest('[data-soort]'); if (!b) return; st.soort = b.dataset.soort; bewaarKeuze(); tekenCatalogus(); });
-for (const [id, k, num] of [['zoek', 'zoek'], ['f-versie', 'fVersie'], ['f-vloer', 'vloer', 1], ['f-prijs', 'prijs', 1], ['f-sort', 'sort']]) { $(id).value = id === 'f-prijs' ? (st[k] || '') : String(st[k] ?? ''); $(id).addEventListener('input', () => { st[k] = num ? +$(id).value || 0 : $(id).value; bewaarKeuze(); tekenCatalogus(); }); }
+for (const [id, k, num] of [['zoek', 'zoek'], ['f-versie', 'fVersie'], ['f-vloer', 'vloer', 1], ['f-prijs', 'prijs', 1], ['f-past', 'past', 1], ['f-sort', 'sort']]) { $(id).value = id === 'f-prijs' ? (st[k] || '') : String(st[k] ?? ''); $(id).addEventListener('input', () => { st[k] = num ? +$(id).value || 0 : $(id).value; bewaarKeuze(); tekenCatalogus(); }); }
 /** de kaart van een toestel; zonder gegevens (lui): naam en tekst meteen, beeld, maten en prijs zodra de kaart in beeld komt */
 function kaart(t, vol) {
   const d = vol ? kaartData(t) : null;
@@ -333,9 +336,9 @@ function tekenCatalogus() {
   const z = st.zoek.trim().toLowerCase(), v = st.fVersie;
   let lijst = TOESTELLEN.filter((t) => (st.soort === 'alle' || t.soort === st.soort) && (!z || `${t.id} ${t.naam} ${t.kort} ${t.spieren} ${t.oefeningen.join(' ')} ${SOORTEN[t.soort].naam}`.toLowerCase().includes(z)));
   // filters en volgorde op prijs of vloer hebben de gegevens nodig: dan (en alleen dan) alles meteen opbouwen
-  const vol = !!(st.vloer || st.prijs || st.sort !== 'nr');
+  const vol = !!(st.vloer || st.prijs || st.past || st.sort !== 'nr');
   if (vol) {
-    lijst = lijst.filter((t) => (!st.vloer || toestel(t.id, v).vloer <= st.vloer) && (!st.prijs || prijs(t.id, v).incl <= st.prijs));
+    lijst = lijst.filter((t) => (!st.vloer || toestel(t.id, v).vloer <= st.vloer) && (!st.prijs || prijs(t.id, v).incl <= st.prijs) && (!st.past || pastInRuimte(t.id, v)));
     if (st.sort === 'prijs') lijst.sort((a, b) => prijs(a.id, v).incl - prijs(b.id, v).incl); else if (st.sort === 'vloer') lijst.sort((a, b) => toestel(a.id, v).vloer - toestel(b.id, v).vloer);
   }
   $('c-status').textContent = `${lijst.length} van ${TOESTELLEN.length} toestellen · prijzen van de ${{ pro: 'proversie', semi: 'semi-proversie' }[v] ?? 'thuisversie'}, incl. 21 % btw`;
@@ -386,19 +389,26 @@ function tekenToestel() {
   $('t-versieuitleg').textContent = `${VERSIE[st.versie].uitleg}; maximaal ${o.V.gebruiker} kg gebruiker.`;
   const ral = RAL_FITNESS.find((c) => c.code === o.afwerking.ral) ?? RAL_FITNESS[0]; $('t-ral').textContent = `RAL ${ral.code} ${ral.naam}, poedercoat${['9005', '7016', '7021', '9006'].includes(ral.code) ? ' (standaardkleur)' : ' (meerprijs: kleine reeks bij de lakkerij)'}`;
   $('g-leer').hidden = !o.kussens.length;
+  // de ruimte bij de klant: rood op het veld als het toestel niet past
+  ROOT.querySelectorAll('[data-opm]').forEach((el) => { if (ROOT.activeElement !== el) el.value = opm[el.dataset.opm] ?? ''; });
+  const rm = ruimte(o), grens = { plafond: [1800, 6000], vloerB: [500, 20000], vloerD: [500, 20000] };
+  const fouten = [];
+  for (const k of ['plafond', 'vloerB', 'vloerD']) { const v = opm[k], f = v == null ? null : grensFout(v, grens[k], { min: 'nakijken', max: 'nakijken' }) ?? rm.fout[k] ?? null; veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ plafond: 'Plafondhoogte', vloerB: 'Vrije vloer, breedte', vloerD: 'Vrije vloer, diepte' }[k]}: ${f.tekst}`); }
+  $('i-ruimte').textContent = rm.let.join(' ') || (opm.plafond || opm.vloerB || opm.vloerD ? `Het toestel staat op ${g(o.maten.B)} × ${g(o.maten.D)} mm en is ${g(o.maten.H)} mm hoog.` : '');
+  huidigToestel = { t, o, k, fouten };
   $('t-oef').innerHTML = `<span><b>Spieren:</b> ${esc(t.spieren)}</span>${t.oefeningen.map((x) => `<span>${esc(x)}</span>`).join('')}`;
   const last = o.maxLast ? `${o.maxLast} kg` : o.stapels.length ? `gewichtstapel ${o.stapels.map((x) => x.n * x.kg).join(' + ')} kg` : '-';
   $('t-feiten').innerHTML = [['Buitenmaten', `${o.maten.B} x ${o.maten.D} x ${o.maten.H} mm`], ['Vloeroppervlak', `${g(o.vloer, 2)} m²`], ['Gewicht', `± ${g(o.massa)} kg`], ['Max. gebruiker', `${o.V.gebruiker} kg`], ['Max. last', last], ['Staal', `${[...new Set(o.delen.filter((d) => d.soort === 'staaf' && d.P.vorm === 'koker').map((d) => d.P.naam))].slice(0, 2).join(', ')}`]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   const nr = B.controles.filter((c) => c.oordeel === 'oranje').length;
   // N-P3-05 v7: de norm per soort (buiten EN 16630, binnen EN ISO 20957); voor de klant een neutraal vak (geen groen = goedgekeurd)
   const normT = o.grond ? 'EN 16630' : 'EN ISO 20957';
-  $('t-veilig').className = KLANT ? 'veilig' : `veilig ${B.oordeel}`;
-  $('t-veilig').innerHTML = KLANT ? `<b>Sterkte nagerekend met de belastingen van ${normT}</b><br><small>Prototype: nog niet gekeurd en geen normclaim; de proeflast gebeurt op het eerste toestel.</small>` : `<b><i class="stip ${B.oordeel}"></i>${B.oordeel === 'groen' ? `Berekend volgens ${normT}` : B.oordeel === 'oranje' ? `Berekend, met ${nr} punt${nr > 1 ? 'en' : ''} om na te kijken` : 'Berekening niet in orde: zie de werkplaats'}</b><br><small>Prototype: de proeflast op het eerste toestel moet nog gebeuren (geen normclaim).</small>`;
+  $('t-veilig').className = klant() ? 'veilig' : `veilig ${B.oordeel}`;
+  $('t-veilig').innerHTML = klant() ? `<b>Sterkte nagerekend met de belastingen van ${normT}</b><br><small>Prototype: nog niet gekeurd en geen normclaim; de proeflast gebeurt op het eerste toestel.</small>` : `<b><i class="stip ${B.oordeel}"></i>${B.oordeel === 'groen' ? `Berekend volgens ${normT}` : B.oordeel === 'oranje' ? `Berekend, met ${nr} punt${nr > 1 ? 'en' : ''} om na te kijken` : 'Berekening niet in orde: zie de werkplaats'}</b><br><small>Prototype: de proeflast op het eerste toestel moet nog gebeuren (geen normclaim).</small>`;
   // offerte-aanvraag (N-P2-09 v7): alleen tekst om te kopiëren of te bewaren, er wordt niets verstuurd
   offerteTekst = [`Offerte-aanvraag ${t.id} ${t.naam}`, `Versie: ${VERSIE[st.versie].naam}`, `Maat: ${o.maat}`, `Kleur frame: RAL ${o.afwerking?.ral ?? '-'}; bekleding: ${o.afwerking?.leer ?? '-'}`, `Opties: ${o.gekozenOpties.filter((x) => x.gelukt).map((x) => x.naam).join(', ') || 'geen'}`, `Buitenmaten: ${o.maten.B} x ${o.maten.D} x ${o.maten.H} mm, ± ${g(o.massa)} kg`, `Richtprijs: ${eur0(k.incl)} incl. btw (onder voorbehoud)`, '', 'Naam:', 'Adres van levering:', 'Telefoon / e-mail:', 'Opmerkingen:'].join('\n');
   $('t-offerte-blok').hidden = true;
   const [lo, hi] = k.markt.band, max = Math.max(hi * 1.15, k.incl * 1.1), min = 0;
-  $('t-prijs').textContent = eur0(k.incl); $('t-prijs2').textContent = KLANT ? `${VERSIE[st.versie].naam}${o.maat !== 'standaard' ? ` · ${o.maat}` : ''} · prototype, levertermijn op aanvraag` : `${eur0(k.verkoop)} excl. btw · ${VERSIE[st.versie].naam.toLowerCase()}${o.maat !== 'standaard' ? ` · ${o.maat}` : ''}${o.gekozenOpties.filter((x) => x.gelukt).length ? ` · ${o.gekozenOpties.filter((x) => x.gelukt).map((x) => x.naam.toLowerCase()).join(', ')}` : ''}`;
+  $('t-prijs').textContent = eur0(k.incl); $('t-prijs2').textContent = klant() ? `${VERSIE[st.versie].naam}${o.maat !== 'standaard' ? ` · ${o.maat}` : ''} · prototype, levertermijn op aanvraag` : `${eur0(k.verkoop)} excl. btw · ${VERSIE[st.versie].naam.toLowerCase()}${o.maat !== 'standaard' ? ` · ${o.maat}` : ''}${o.gekozenOpties.filter((x) => x.gelukt).length ? ` · ${o.gekozenOpties.filter((x) => x.gelukt).map((x) => x.naam.toLowerCase()).join(', ')}` : ''}`;
   $('t-markt').textContent = `${eur0(lo)} - ${eur0(hi)}`; $('t-markt2').textContent = k.markt.bron.length > 90 ? `${k.markt.bron.slice(0, 88)}…` : k.markt.bron;
   $('t-band').style.left = `${((lo - min) / (max - min)) * 100}%`; $('t-band').style.width = `${((hi - lo) / (max - min)) * 100}%`; $('t-pin').style.left = `${Math.min(100, ((k.incl - min) / (max - min)) * 100)}%`;
   $('t-min').textContent = eur0(min); $('t-max').textContent = eur0(max);
@@ -412,6 +422,31 @@ function tekenToestel() {
     else if (!s3dBezig) s3dBezig = import('./js/scene3d.mjs').then(({ scene3d }) => scene3d($('drie3d'))).then((api) => { s3d = api; $('laden3d').remove(); tekenToestel(); }).catch((e) => { $('laden3d').textContent = '3D lukt niet in deze browser: kijk bij Aanzichten.'; console.warn(e); });
   }
 }
+
+/** de klantsamenvatting (Klantsamenvatting in de werkplaats): de verkoopprijs incl. btw, nooit de kostprijs */
+let huidigToestel = null;
+function samenvatting() {
+  if (!huidigToestel || huidigToestel.t.id !== st.id || huidigToestel.o.versie !== st.versie) tekenToestel();
+  const { t, o, k, fouten } = huidigToestel, S = SOORTEN[t.soort], ral = RAL_FITNESS.find((c) => c.code === o.afwerking?.ral) ?? RAL_FITNESS[0], leer = BEKLEDING.find((c) => c.code === o.afwerking?.leer);
+  let foto = null;
+  return {
+    titel: `${t.id} ${t.naam}`, sub: `${S.naam}, ${VERSIE[st.versie].naam.toLowerCase()}`, plaats: opm.plaats ?? '', notities: opm.notities ?? '',
+    beeld: miniatuur(o, { w: 640, h: 480, kleur: { frame: '#3a3f45', leer: '#1d1e20' } }),
+    foto: () => { if (foto == null) { try { foto = s3d && pagina === 'toestel' && tab === '3d' ? s3d.beeld?.() ?? '' : ''; } catch { foto = ''; } } return foto; },
+    maten: [['Buitenmaten (b × d × h)', `${g(o.maten.B)} × ${g(o.maten.D)} × ${g(o.maten.H)} mm`], ['Vloeroppervlak', `${g(o.vloer, 2)} m²`], ['Gewicht', `± ${g(o.massa)} kg`], ['Plafondhoogte', opm.plafond ? `${g(opm.plafond)} mm` : ''], ['Vrije vloer', opm.vloerB || opm.vloerD ? `${opm.vloerB ? g(opm.vloerB) : '–'} × ${opm.vloerD ? g(opm.vloerD) : '–'} mm` : '']],
+    keuzes: [['Versie', `${VERSIE[st.versie].naam}, klasse ${VERSIE[st.versie].klasse}, tot ${o.V.gebruiker} kg gebruiker`], ['Maat', o.maat], ['Kleur frame', `RAL ${ral.code} ${ral.naam}`], ...(o.kussens.length ? [['Bekleding', leer?.naam ?? o.afwerking?.leer ?? '']] : []), ['Opties', o.gekozenOpties.filter((x) => x.gelukt).map((x) => x.naam).join(', ') || 'geen']],
+    prijs: { excl: k.verkoop, incl: k.incl, btw: 21, wat: 'geleverd' },
+    noot: 'Prototype: de proeflast gebeurt op het eerste toestel; levertermijn op aanvraag.',
+    fouten: [...fouten],
+  };
+}
+ROOT.querySelectorAll('[data-opm]').forEach((el) => el.addEventListener('change', () => { const k = el.dataset.opm, v = el.value.trim(); if (v === '') delete opm[k]; else opm[k] = el.type === 'number' ? +v : v; schrijf('fitness-opmeting', opm); if (pagina === 'toestel') tekenToestel(); }));
+CTX.registreer?.({
+  samenvatting, route: () => `toestel/${st.id}`,
+  staat: () => JSON.parse(JSON.stringify({ id: st.id, versie: st.versie, var: { [st.id]: variant(st.id) }, opm })),
+  zet: (x) => { if (!x) return; st.id = PER_ID[x.id] ? x.id : st.id; st.versie = x.versie ?? st.versie; st.var = { ...(st.var ?? {}), ...(x.var ?? {}) }; opm = { ...(x.opm ?? {}) }; schrijf('fitness-opmeting', opm); bewaarKeuze(); werkVuil = true; if (pagina === 'werkplaats') tekenWerk(); else tekenToestel(); },
+  nieuw: () => { opm = {}; schrijf('fitness-opmeting', opm); st.var = {}; st.versie = 'thuis'; bewaarKeuze(); werkVuil = true; if (pagina === 'toestel') tekenToestel(); },
+});
 
 // ---------- werkplaats
 let werkVuil = true, huidig = null, bladNr = 0, mNr = 0, m3d = null, m3dBezig = null;
@@ -470,9 +505,9 @@ const TARIEF = [
   ['coatM2', 'Poedercoat', '€/m²', () => inst.coatM2, (v) => { inst.coatM2 = v; }, 'met stralen'],
   ['afval', 'Zaagafval staal', '%', () => inst.afval, (v) => { inst.afval = v; }, ''],
 ];
-if (!KLANT) $('i-tarief').innerHTML = TARIEF.map(([id, n, e, , , u]) => `<tr><td>${esc(n)}</td><td><input type="number" step="0.1" min="0" data-t="${id}" aria-label="${esc(n)}"></td><td class="uitl">${esc(e)}${u ? ` · ${esc(u)}` : ''}</td></tr>`).join('');
-if (!KLANT) $('i-uren').innerHTML = Object.keys(UREN).map((k) => `<tr><td>${esc(UREN_NAAM[k])}</td><td><input type="number" step="0.01" min="0" data-u="${k}" aria-label="${esc(UREN_NAAM[k])}"></td><td class="uitl">u</td></tr>`).join('');
-if (!KLANT) $('i-koop').innerHTML = Object.entries(KOOP).map(([k, x]) => `<tr><td>${esc(x.naam)}${x.nagekeken ? '' : ' <small style="color:var(--waarsch)">AANNAME</small>'}</td><td class="uitl">${esc(x.winkel)}</td><td class="n"><input type="number" step="0.01" min="0" data-k="${k}" aria-label="${esc(x.naam)}"></td></tr>`).join('');
+$('i-tarief').innerHTML = TARIEF.map(([id, n, e, , , u]) => `<tr><td>${esc(n)}</td><td><input type="number" step="0.1" min="0" data-t="${id}" aria-label="${esc(n)}"></td><td class="uitl">${esc(e)}${u ? ` · ${esc(u)}` : ''}</td></tr>`).join('');
+$('i-uren').innerHTML = Object.keys(UREN).map((k) => `<tr><td>${esc(UREN_NAAM[k])}</td><td><input type="number" step="0.01" min="0" data-u="${k}" aria-label="${esc(UREN_NAAM[k])}"></td><td class="uitl">u</td></tr>`).join('');
+$('i-koop').innerHTML = Object.entries(KOOP).map(([k, x]) => `<tr><td>${esc(x.naam)}${x.nagekeken ? '' : ' <small style="color:var(--waarsch)">AANNAME</small>'}</td><td class="uitl">${esc(x.winkel)}</td><td class="n"><input type="number" step="0.01" min="0" data-k="${k}" aria-label="${esc(x.naam)}"></td></tr>`).join('');
 function vulInstellingen() {
   ROOT.querySelectorAll('[data-t]').forEach((el) => { el.value = TARIEF.find((x) => x[0] === el.dataset.t)[3](); });
   ROOT.querySelectorAll('[data-u]').forEach((el) => { el.value = inst.uren[el.dataset.u]; });
@@ -488,7 +523,7 @@ function bewaar() {
   clearTimeout(wacht);
   wacht = setTimeout(async () => {
     schrijf('fitness-instellingen', inst);
-    if (db && uid) { try { await db.doc(`data/users/${uid}/instellingen/fitness`).set(JSON.parse(JSON.stringify(inst))); $('i-status').textContent = 'Bewaard op je account.'; } catch { $('i-status').textContent = 'Bewaren op je account lukte niet; ze staan wel in deze browser.'; } }
+    if (db && uid) { try { await db.doc(`data/users/${uid}/instellingen-fitness`).set(JSON.parse(JSON.stringify(inst))); $('i-status').textContent = 'Bewaard op je account.'; } catch { $('i-status').textContent = 'Bewaren op je account lukte niet; ze staan wel in deze browser.'; } }
     else $('i-status').textContent = 'Bewaard in deze browser.';
   }, 600);
 }
@@ -500,7 +535,7 @@ function toonPagina() {
   const [p, id] = CTX.hash().split('/');
   if (id && PER_ID[id] && id !== st.id) { st.id = id; werkVuil = true; bewaarKeuze(); }
   pagina = ['toestel', 'werkplaats', 'instellingen'].includes(p) ? p : 'catalogus';
-  if (KLANT && (pagina === 'werkplaats' || pagina === 'instellingen')) pagina = 'catalogus'; // de klant ziet geen werkplaats of kostprijs
+  if (klant() && (pagina === 'werkplaats' || pagina === 'instellingen')) pagina = id && PER_ID[id] ? 'toestel' : 'catalogus'; // de klant ziet geen werkplaats of kostprijs
   ROOT.querySelectorAll('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== pagina; });
   for (const [nid, pg] of [['nav-cat', 'catalogus'], ['nav-toe', 'toestel'], ['nav-werk', 'werkplaats'], ['nav-inst', 'instellingen']]) { if (pg === pagina) $(nid).setAttribute('aria-current', 'page'); else $(nid).removeAttribute('aria-current'); }
   $('nav-toe').href = `#toestel/${st.id}`; $('nav-werk').href = `#werkplaats/${st.id}`;
@@ -511,12 +546,15 @@ function toonPagina() {
 }
 CTX.opRoute(toonPagina);
 werkTabs(ROOT, 'fitness');
-if (KLANT) HOST.classList.add('klant'); // klantweergave: geen werkplaats, kostprijs of instellingen
-vulInstellingen(); if (!KLANT) laad(lees('fitness-instellingen', null)); toonPagina();
+/** klantweergave aan of uit: de werkplaats, instellingen, kostprijs en de marktband weg */
+function pasKlantToe() { const k = klant(); HOST.classList.toggle('klant', k); ROOT.querySelectorAll('[data-intern]').forEach((el) => { el.hidden = k; }); $('voet').textContent = k ? 'Maatwerk in staal. Prijzen incl. btw, onder voorbehoud; prototype, levertermijn op aanvraag.' : VOET; }
+pasKlantToe();
+CTX.opVernieuw?.(() => { pasKlantToe(); toonPagina(); });
+vulInstellingen(); laad(lees('fitness-instellingen', null)); toonPagina();
 (async () => {
   try {
     const user = await CTX.use('user'); db = await CTX.use('db'); uid = user ? await user.id() : null;
-    if (db && uid) { const s = await db.doc(`data/users/${uid}/instellingen/fitness`).get(); if (s.exists) laad(s.data()); $('i-status').textContent = 'Je instellingen staan op je account (ook op je gsm).'; }
+    if (db && uid) { const s = await db.doc(`data/users/${uid}/instellingen-fitness`).get(); if (s.exists) laad(s.data()); $('i-status').textContent = 'Je instellingen staan op je account (ook op je gsm).'; }
     else $('i-status').textContent = 'Je instellingen worden in deze browser bewaard.';
   } catch { $('i-status').textContent = 'Je instellingen worden in deze browser bewaard.'; }
 })();

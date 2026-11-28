@@ -21,7 +21,7 @@ export function prijsDocument(h, inst) {
       { c: ['Kostprijs', '', eur(kp.kostprijs), ''], soort: 'tot', id: 'kostprijs' }] });
   // 2. per deel: de toeslagen (hoeken, trap, glas, buiten, plaatsen) met de prijs per meter
   delen.push({ id: 'delen', titel: 'Per deel', sub: `toeslagen op ${g(kp.meter, 2)} m, met ${kp.marge} % marge`, kol: [{ t: 'Deel', w: 3.6 }, { t: 'Materiaal', w: 1.4, n: 1 }, { t: 'Uren', w: 0.9, n: 1 }, { t: 'Kost', w: 1.4, n: 1 }, { t: 'Verkoop', w: 1.4, n: 1 }, { t: 'Per meter', w: 1.3, n: 1 }],
-    rijen: Object.entries(kp.perCat).filter(([, x]) => x.kost > 0.5).map(([c, x]) => ({ c: [`${CAT[c]}${c === 'plaatsen' && !pl.inbegrepen ? ' (apart)' : ''}`, eur(x.materiaal), g(x.uren, 2), eur(x.kost), eur(x.verkoop), `${eur0(x.verkoop / kp.meter)}/m`], soort: c === 'plaatsen' && !pl.inbegrepen ? 'apart' : '' })) });
+    rijen: Object.entries(kp.perCat).filter(([, x]) => x.kost > 0.5).map(([c, x]) => ({ c: [`${CAT[c]}${c === 'plaatsen' && !pl.inbegrepen ? ' (apart)' : ''}`, x.materiaal > 0.005 ? eur(x.materiaal) : '–', g(x.uren, 2), eur(x.kost), eur(x.verkoop), `${eur0(x.verkoop / kp.meter)}/m`], soort: c === 'plaatsen' && !pl.inbegrepen ? 'apart' : '' })) });
   // 3. kooponderdelen met prijs per stuk (de bestellijst)
   const koop = kp.stuklijst.koop;
   delen.push({ id: 'koop', titel: 'Kooponderdelen', sub: 'bestellijst met prijs per eenheid', kol: [{ t: 'Artikel', w: 1.8 }, { t: 'Benaming', w: 4 }, { t: 'Aantal', w: 1.3, n: 1 }, { t: 'Prijs', w: 1.2, n: 1 }, { t: 'Bedrag', w: 1.3, n: 1 }, { t: 'Winkel en bron', w: 3, k: 1 }],

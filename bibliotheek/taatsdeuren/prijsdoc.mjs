@@ -18,7 +18,7 @@ export function prijsDocument(h, mat, inst, std = {}) {
   const delen = [];
   // 1. kostprijs: dezelfde regels en totalen als de vroegere tabel Kostprijs
   delen.push({ id: 'kostprijs', titel: 'Kostprijs', sub: 'materiaal per regel met de bron, arbeid en het totaal (excl. btw)', kol: [{ t: 'Wat', w: 5 }, { t: 'Bedrag', w: 1.4, n: 1 }, { t: 'Bron', w: 4, k: 1 }],
-    rijen: [...k.regels.map((r) => [r.wat, eur(r.bedrag), r.bron]),
+    rijen: [...k.regels.map((r) => [r.wat, r.bedrag ? eur(r.bedrag) : 'inbegrepen', r.bron]), // een regel van € 0 (bv. coat in de profielprijs) toont waarom
       { c: ['Materiaal', eur(k.materiaal), ''], soort: 'tot', id: 'materiaal' },
       { c: [`Arbeid ${g(k.uren, 2)} u x ${eur(uurloon)}${pl.inbegrepen ? ' (met plaatsen)' : ''}`, eur(k.arbeid), 'standaarduren uit de instellingen'], soort: 'tot', id: 'arbeid' },
       { c: ['Kostprijs', eur(k.kostprijs), ''], soort: 'tot', id: 'kostprijs' }] });

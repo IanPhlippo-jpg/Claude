@@ -520,7 +520,7 @@ describe('Fable 5.2 v1: P2', () => {
     expect(bron('presentatie/sjabloon.html')).toMatch(/id="ianDeel" hidden/);
     expect(bron('presentatie/app.mjs')).toMatch(/codeHash/);
     expect(bron('maak-web.mjs')).toContain('klant.html');
-    expect(bron('web/index.html')).toContain('KLANT');
+    expect(bron('web/index.html')).toContain('const klant = () => !!CTX.klant;'); // klantweergave, ook met één tik in de werkplaats (2026-11-28)
   });
 });
 
