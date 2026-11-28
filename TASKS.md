@@ -1776,8 +1776,8 @@ elease; README en docs/04 bijgewerkt
 - [x] Model: begin/einde (paal, kap, muurplaat, muurflens, terug, krul, afgerond, uitloop), hoek verstek of gebogen (binnen/buiten), trap-bordes knik/boog/zwanenhals
 - [x] Berekening: haakpunten, opening tot de muur, uitloop langs de trap, grijpbaar profiel, buigradius, niet beklimbaar
 - [x] Stuklijst, buiglijst, bestellijst, uren (buigen, krul smeden) en prijs volgen de opties
-- [~] Tekeningen (detailblad, gebogen stukken), montage per verbinding en de 3D
-- [ ] Fototjes: 3D-duim (licht en donker) en lijnschets per optie, deterministisch en gecachet
-- [ ] Configurator: tegels Begin/Einde (zelfde als begin), Hoeken, Overgang, Leuning; ongeldig grijs met reden
-- [ ] Tests (rooster van alle combinaties, normmeldingen) + e2e van de tegels + typecheck
-- [ ] EISEN, README, Normen-en-bronnen bijwerken; schermafbeeldingen gsm en tablet
+- [x] Tekeningen (detailblad, gebogen stukken), montage per verbinding en de 3D
+- [x] Fototjes: 3D-duim (licht en donker) en lijnschets per optie, deterministisch en gecachet
+- [x] Configurator: tegels Begin/Einde (zelfde als begin), Hoeken, Overgang, Leuning; ongeldig grijs met reden
+- [x] Tests (rooster van alle combinaties, normmeldingen) + e2e van de tegels + typecheck
+- [x] EISEN, README, Normen-en-bronnen bijwerken; schermafbeeldingen gsm en tablet

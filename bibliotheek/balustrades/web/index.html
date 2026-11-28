@@ -331,7 +331,7 @@ import { montageBladen } from './js/montage.mjs';
 import { dossierHtml, lijstenCsv, dossierBladen, btwFactor } from './js/dossier.mjs';
 import { prijsDocument } from './js/prijsdoc.mjs';
 import { zetWerkStijl, werkTabs, prijsDocHtml, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
-import { toonOpties } from './js/opties-ui.mjs'; // detailopties als tegels (2026-11-28)
+import { toonOpties } from './js/opties-ui.mjs';
 import { LEUNINGEN } from './js/opties-catalogus.mjs';
 const ROOT = document, HOST = document.body, CTX = { klant: document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant'), use: (n) => window.claude?.use?.(n), hash: () => location.hash.slice(1), opRoute: (f) => addEventListener('hashchange', f) }; // @wortel: in de werkplaats-app geeft mount(ROOT, HOST, CTX) deze drie (bibliotheek/werkplaats/maak-werkplaats.mjs)
 zetWerkStijl(ROOT);

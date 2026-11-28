@@ -211,7 +211,10 @@ export function overgangPad(o, ctx) {
     const dip = (t) => (t >= 0 && t <= T ? Math.max(0, zv - (zv - R0 + Math.sqrt(Math.max(0, R0 * R0 - (t - T) ** 2)))) : 0);
     return { soort: 'boog', r, R: R0, trapTot: s0.Lh - T * Math.cos(a), videVan: T, dip, t0: 0, t1: T, sagitta: R0 * (1 / Math.cos(a / 2) - 1) };
   }
-  const tp = ctx.knikT, C1 = P0(tp), C2 = add(C1, Z, (hV.H - hV.hrH / 2 + s1.p0[2]) - C1[2]), rise = C2[2] - C1[2], b = Math.PI / 2 - a;
+  // de S-bocht staat op de knikpaal; is het hoogteverschil te klein voor twee bochten, dan schuift de bocht wat
+  // terug langs de trap (de trapleuning ligt daar lager), tot ten hoogste 60 mm
+  const b = Math.PI / 2 - a, nodig = R0 * (Math.tan(b / 2) + 1) + 1, verschil = hV.H - hT.H + (hT.hrH - hV.hrH) / 2;
+  const tp = Math.min(ctx.knikT, s0.Lh - Math.min(60, Math.max(0, (nodig - verschil) / Math.tan(a)))), C1 = P0(tp), C2 = add(C1, Z, (hV.H - hV.hrH / 2 + s1.p0[2]) - C1[2]), rise = C2[2] - C1[2];
   let R = R0; if (rise < R * (Math.tan(b / 2) + 1) + 1) R = Math.max(0, (rise - 1) / (Math.tan(b / 2) + 1));
   const T1 = R * Math.tan(b / 2), T2 = R, r = afronden([P0(tp - T1 * Math.cos(a)), C1, C2, add(C2, s1.d, T2)], R);
   const x0 = tp - s0.Lh, cx = x0 + T2, zv = hV.H - hV.hrH / 2;

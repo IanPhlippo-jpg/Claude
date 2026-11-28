@@ -82,6 +82,45 @@ Wat er verandert:
 De regels onder het dak zijn **AANNAMES**: Buildwise en de Nederlandse Bbl zeggen er niets over (zie
 `docs/Normen-en-bronnen.md`).
 
+## Uiteinden, hoeken, overgang trap-bordes en leuning (2026-11-28)
+
+Onder de grote 3D staan grote tegels om samen met de klant te kiezen:
+- **Begin en einde**, met "einde zelfde als begin", de doorloop voorbij de paal en de muur in het verlengde;
+- **Hoek 1 en 2**, alleen bij een hoek of U: verstek of gebogen met een straal, en binnenhoek of buitenhoek;
+- **Overgang trap-bordes**, alleen bij een trap met een bordes: knik, boog of zwanenhals;
+- **Leuning**: het profiel.
+
+Elke tegel toont een 3D-fototje uit het echte model en een technische lijnschets, met de titel en één zin uitleg. Een
+tegel die niet past, is grijs en zegt waarom. Een klik tekent alles opnieuw: de grote 3D, de prijs en de werkplaats.
+
+Alles volgt de keuze:
+- **3D:** gebogen stukken, kappen, flenzen, muren.
+- **Stuklijst:** gebogen stukken met hun bochten; zaaglengte met klemlengte.
+- **Bestellijst:** ankers in de muur, kappen, dragers, eik, schroeven.
+- **Werkwijze:** buigen, krul smeden, kappen, flenzen, ankers in de muur.
+- **Prijs:** categorie "Uiteinden, bochten en overgang".
+- **Berekening:** haakpunt, doorloop langs de trap, opening tot de muur, beklimbaarheid, buigstraal, boog, zwanenhals, grijpbare leuning.
+- **Bladen:** het detailblad met de schetsen en de buiglijst, een buigtekening per gebogen stuk, en een montageblad per uiteinde, per boog en voor de overgang.
+
+| Bestand | Wat |
+|---|---|
+| `opties-catalogus.mjs` | de opties met titel, uitleg, beperking en `geldig()` (waarom niet) |
+| `details.mjs` | de geometrie: afronden (bochten), uiteinden, gebogen hoek, overgang |
+| `opties-schets.mjs` | de lijnschetsen (SVG 240 x 180, currentColor, gecachet) |
+| `opties-duim.mjs` | de 3D-fototjes (browser; één verborgen scene3d, licht en donker, gecachet) |
+| `opties-tegels.mjs` | de losse tegelcomponent: `tegelSectie({ titel, uitleg, naam, opties, onKies, extra }, wortel)` |
+| `opties-ui.mjs` | de secties in de configurator: `toonOpties(vak, o, wijzig)` |
+| `opties-blad.mjs` | het detailblad (A3) met de buiglijst, en de buigtekening per stuk |
+
+De tests staan in:
+- `bibliotheek/tests/qaBalustrades.test.ts`, in de blokken `detailopties`. Het rooster telt 337 combinaties. Daarnaast zijn er normmeldingen met hun negatieve gevallen, de catalogus en de schetsen.
+- `e2e/balustrade-opties.mjs`: het e2e-script dat de tegels doorklikt.
+
+Draaien met:
+```
+node e2e/balustrade-opties.mjs [gebouwde map] [map voor de schermafbeeldingen]
+```
+
 ## Gebruiken
 
 **Sinds 2026-11-28 in de werkplaats-app** ([../werkplaats/README.md](../werkplaats/README.md)): de configurator draait samen

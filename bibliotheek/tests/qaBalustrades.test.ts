@@ -12,7 +12,10 @@ import { stuklijst, zaagplan } from '../balustrades/stuklijst.mjs';
 import { alleBladen, stukBladen } from '../balustrades/tekeningen.mjs';
 import { montageBladen } from '../balustrades/montage.mjs';
 import { dossierHtml, lijstenCsv, dossierBladen, btwFactor } from '../balustrades/dossier.mjs';
-import { SOORTEN, PROFIEL, ANKER, GLASOPBOUW } from '../balustrades/onderdelen.mjs';
+import { SOORTEN, PROFIEL, ANKER, GLASOPBOUW, KOOP } from '../balustrades/onderdelen.mjs';
+import { EINDEN, LEUNINGEN, OVERGANGEN, HOEKTYPES, BEPERKINGEN, geldig, catalogus } from '../balustrades/opties-catalogus.mjs';
+import { schets } from '../balustrades/opties-schets.mjs';
+import { afronden, EINDMAAT } from '../balustrades/details.mjs';
 import { NORM, piekstuwdruk, cpNet, trapDriehoek } from '../balustrades/normen.mjs';
 import { readFileSync } from 'node:fs';
 // @ts-expect-error: de taatsdeuren zijn plain JavaScript
@@ -550,5 +553,189 @@ describe('Fable 5.2 v1: P3', () => {
       if (soort === 'spijlen' || soort === 'staven') expect(g.has('Vulling'), `${soort}: Vulling`).toBe(true);
       if (soort.startsWith('glas')) expect(g.has('Glas'), `${soort}: Glas`).toBe(true);
     }
+  });
+});
+
+// ==================================================================================================================
+// Detailopties (keuze van Ian 2026-11-28): begin en einde, hoeken (verstek of gebogen, binnen of buiten), overgang
+// trap-bordes, leuningprofiel. Een rooster waarin elke soort x bevestiging x plaats elk uiteinde, elke hoek- en
+// overgangsvariant en elk leuningprofiel krijgt (de andere keuzes schuiven mee), plus de normmeldingen met hun
+// negatieve gevallen, de catalogus en de schetsen.
+// ==================================================================================================================
+const EIND_IDS = Object.keys(EINDEN), VARIANTEN: Record<string, unknown>[] = [
+  { vorm: 'hoek', L1: 3000, L2: 2400, hoek: 90, hoekAType: 'verstek', hoekAZijde: 'vide' },
+  { vorm: 'hoek', L1: 3000, L2: 2400, hoek: 90, hoekAType: 'gebogen', hoekAR: 300, hoekAZijde: 'vide' },
+  { vorm: 'hoek', L1: 3000, L2: 2400, hoek: 90, hoekAType: 'gebogen', hoekAR: 500, hoekAZijde: 'balkon' },
+  { vorm: 'u', L1: 2000, L2: 3200, L3: 2000, hoek: 90, hoekAType: 'gebogen', hoekAR: 300, hoekBType: 'verstek', hoekBZijde: 'balkon' },
+  { vorm: 'trap', L1: 3000, L2: 1500, H: 1100, overgang: 'knik' },
+  { vorm: 'trap', L1: 3000, L2: 1500, H: 1100, overgang: 'boog' },
+  { vorm: 'trap', L1: 3000, L2: 1500, H: 1100, overgang: 'zwanenhals', Htrap: 900 },
+];
+const optRooster: { naam: string; k: Record<string, unknown>; stuk: boolean }[] = [];
+for (const [soort, S] of Object.entries(SOORTEN)) for (const plaats of ['binnen', 'buiten']) for (const bevestiging of ['boven', 'zij']) {
+  const prof = S.handregels.filter((h) => geldig('leuning', h, { soort, plaats }).ok), basis = { soort, stijl: S.stijlen[0].id, plaats, bevestiging, vloerdikte: 300 };
+  let i = 0;
+  const voeg = (k: Record<string, unknown>, wat: string) => { optRooster.push({ naam: `${soort} ${plaats} ${bevestiging} ${wat}`, k: { ...basis, ...k }, stuk: i % 4 === 0 }); i++; };
+  // elk uiteinde (begin), met een ander einde, een doorloop en soms een muur in het verlengde
+  EIND_IDS.forEach((e, j) => voeg({ vorm: 'recht', L1: 3500, handregel: prof[j % prof.length], begin: e, eindZelfde: false, eind: EIND_IDS[(j + 3) % EIND_IDS.length], beginUitloop: j % 3 === 1 ? 300 : 0, eindWand: j % 2 ? 80 : -1 }, `begin ${e}`));
+  // elke hoek en overgang, met een wisselend uiteinde en profiel
+  VARIANTEN.forEach((v, j) => voeg({ ...v, handregel: prof[(j + 1) % prof.length], begin: EIND_IDS[(j * 3) % EIND_IDS.length] }, `${v.vorm} ${v.hoekAType ?? v.overgang} ${v.hoekAZijde ?? ''}`));
+  // elk profiel
+  prof.forEach((h, j) => voeg({ vorm: 'recht', L1: 3000, handregel: h, begin: EIND_IDS[(j * 7 + 2) % EIND_IDS.length] }, `leuning ${h}`));
+}
+const afst = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+describe('detailopties: rooster van soort x bevestiging x plaats x uiteinde x hoek x overgang x profiel', () => {
+  it(`${optRooster.length} combinaties, elke optie komt voor`, () => {
+    expect(optRooster.length).toBeGreaterThan(300);
+    const gekozen = optRooster.map((r) => ontwerp(r.k).k);
+    for (const e of EIND_IDS) expect(gekozen.some((k) => k.begin === e), `uiteinde ${e}`).toBe(true);
+    for (const h of Object.keys(LEUNINGEN)) expect(gekozen.some((k) => k.hr === h), `leuning ${h}`).toBe(true);
+    for (const t of ['gebogen', 'verstek']) expect(gekozen.some((k) => k.vorm !== 'recht' && k.vorm !== 'trap' && k.hoekAType === t), `hoek ${t}`).toBe(true);
+    for (const t of Object.keys(OVERGANGEN)) expect(gekozen.some((k) => k.vorm === 'trap' && k.overgang === t), `overgang ${t}`).toBe(true);
+  });
+  for (const { naam, k, stuk } of optRooster) it(naam, () => {
+    const o = ontwerp(k);
+    // de geometrie, ook de gebogen stukken
+    expect(eindig(o), 'NaN in de geometrie').toBe(true);
+    expect(o.delen.filter((d) => d.pad).every((d) => d.pad!.flat().every(Number.isFinite) && d.L! > 0), 'NaN of lengte 0 in een gebogen stuk').toBe(true);
+    // openingen ≤ 110 mm, ook aan de uiteinden (muur in het verlengde) en in de gebogen hoek
+    const uTrap = o.k.soort === 'glasU' && o.k.vorm === 'trap' && o.k.bevestiging === 'boven';
+    for (const op of o.openingen) if (!op.klim && !(uTrap && /driehoek/.test(op.wat))) expect(op.mm, op.wat).toBeLessThanOrEqual(op.max);
+    const B = berekening(o), C = B.controles;
+    // elk uiteinde is dicht: terugstuk, lus, krul en uitloop eindigen waar ze moeten
+    for (const kant of ['begin', 'eind'] as const) {
+      const e = o.einden[kant], pad = o.delen.find((d) => d.rol === 'leuningeinde' && d.kant === kant)?.pad;
+      expect(e, kant).toBeTruthy();
+      if (o.k.soort !== 'glasU' && ['terug-muur', 'terug-paal', 'krul', 'rond'].includes(e.type)) expect(pad, `${kant}: ${e.type} heeft een gebogen stuk`).toBeTruthy();
+      if (pad && e.type === 'terug-paal') { const s = o.segs[kant === 'begin' ? 0 : o.segs.length - 1], p = o.staanders.filter((x) => x.seg === s.i).sort((a, b) => a.t - b.t).at(kant === 'begin' ? 0 : -1)!, end = pad.at(-1)!; expect(Math.abs((end[0] - p.p[0]) * s.d[0] + (end[1] - p.p[1]) * s.d[1]), 'de lus eindigt op de paal').toBeLessThanOrEqual(PROFIEL[o.staander!.prof].b / 2 + 1); }
+      if (pad && e.type === 'krul') { const mid = pad.slice(-49).reduce<number[]>((t, q) => t.map((v, i) => v + q[i] / 49), [0, 0, 0]); expect(afst(pad.at(-1)!, mid), 'de krul draait naar binnen').toBeLessThan(EINDMAAT.krulR.v!); }
+      if (pad && e.type === 'rond') expect(pad[0][2] - pad.at(-1)![2], 'de uitloop gaat naar beneden').toBeGreaterThan(100);
+      if (pad && e.type === 'terug-muur') expect(Math.hypot(pad.at(-1)![0] - pad[0][0], pad.at(-1)![1] - pad[0][1]), 'het terugstuk reikt tot de muur').toBeGreaterThanOrEqual(e.terug! - 1);
+      if (e.type === 'paal' && e.uitloop > 0) expect(C.find((c) => c.wat.startsWith(`${kant === 'begin' ? 'Begin' : 'Einde'}: geen haakpunt`))!.oordeel).not.toBe('groen');
+      else if (o.k.soort !== 'glasU') expect(C.find((c) => c.wat.startsWith(`${kant === 'begin' ? 'Begin' : 'Einde'}: geen haakpunt`))?.oordeel, `${kant}: haakpunt`).toBe('groen');
+      if (e.laagste != null) expect(e.laagste, 'geen opstap in de klimzone').toBeGreaterThanOrEqual(NORM.klimZone.tot);
+    }
+    // buigstralen ≥ de kleinste buigstraal (in het rooster altijd haalbaar)
+    for (const c of C.filter((x) => x.groep === 'Bochten')) expect(c.oordeel, c.wat).toBe('groen');
+    // de handregel sluit: de rechte stukken + de bogen = de lijn tussen de inkortingen
+    if (o.k.soort !== 'glasU' && !o.dak.some((x) => x.nodig)) for (const s of o.segs) {
+      const recht = o.delen.filter((d) => d.rol === 'handregel' && d.seg === s.i).reduce((t, d) => t + lengtes(d).hart, 0);
+      expect(recht, `lijn ${s.i}: rechte handregel`).toBeCloseTo(((s.hrTot ?? s.Lh) - (s.hrVan ?? 0)) / Math.cos(s.alfa), 0);
+    }
+    for (const b of o.bogen) { const hb = o.delen.find((d) => d.rol === 'handregelboog' && d.seg === b.seg - 1)!; expect(hb.L!, 'boog = straal x hoek').toBeCloseTo((b.Rv * b.hoek * Math.PI) / 180, -1); expect(b.veld).toBeLessThanOrEqual(Math.min(o.staander!.aMax, o.S.maxAfstand) + 1); }
+    // stuklijst, bestellijst en prijs: positief en sluitend
+    const sl = stuklijst(o);
+    for (const p of sl.posities) { expect(p.n).toBeGreaterThan(0); expect(Number.isFinite(p.kg) && p.kg > 0, `${p.naam} kg`).toBe(true); }
+    for (const rol of ['leuningeinde', 'handregelboog', 'regelboog']) expect(sl.posities.filter((p) => p.rol === rol).reduce((t, p) => t + p.n, 0), rol).toBe(o.delen.filter((d) => d.rol === rol).length);
+    for (const x of sl.koop) { expect(KOOP[x.key], `artikel ${x.key}`).toBeTruthy(); expect(x.n).toBeGreaterThan(0); expect(x.bedrag).toBeGreaterThan(0); }
+    const mE = o.muurAnkers.filter((m) => m.cat === 'eind').length;
+    if (mE) expect(sl.koop.filter((x) => x.cat === 'eind' && /^(fisa|faz)/.test(x.key)).reduce((t, x) => t + x.n, 0), 'ankers in de muur besteld').toBe(mE);
+    const kp = kostprijs(o);
+    expect(Number.isFinite(kp.perMeter) && kp.perMeter > 0).toBe(true);
+    expect(kp.kostprijs).toBeCloseTo(kp.materiaal + kp.uren * kp.instellingen.uurloon, 0);
+    const pc = (kp as unknown as { perCat: Record<string, { kost: number }> }).perCat;
+    if (o.delen.some((d) => d.cat === 'eind') || o.platen.some((p) => (p as { cat?: string }).cat === 'eind') || o.eindKoop.length) expect(pc.eind.kost, 'uiteinden in de prijs').toBeGreaterThan(0);
+    for (const c of C) expect(Number.isFinite(c.benut), c.wat).toBe(true);
+    // bladen zonder NaN
+    for (const b of alleBladen(o, { nr: 'BA-T', datum: '2026-11-28' })) expect(geenNaN(b.svg), `blad ${b.id}`).toBe(true);
+    for (const b of montageBladen(o, { nr: 'BA-T' })) { expect(geenNaN(b.svg), `montage ${b.id}`).toBe(true); for (const d of b.scène.delen) for (const s of d.solids) for (const v of vlakken(s) as { pts: number[][] }[]) expect(v.pts.flat().every(Number.isFinite)).toBe(true); }
+    if (stuk) for (const b of stukBladen(o, { nr: 'BA-T' })) expect(geenNaN(b.svg), `stuk ${b.pos}`).toBe(true);
+  });
+});
+
+describe('detailopties: normmeldingen (positief en negatief)', () => {
+  const c = (k: Record<string, unknown>, re: RegExp) => berekening(ontwerp(k)).controles.find((x) => re.test(`${x.groep}: ${x.wat}`));
+  it('een leuning die in het ijle stopt: rood publiek, oranje in een woning, groen met een afgeronde uitloop', () => {
+    expect(c({ begin: 'paal', beginUitloop: 300, cat: 'B' }, /Begin: geen haakpunt/)!.oordeel).toBe('rood');
+    expect(c({ begin: 'paal', beginUitloop: 300, cat: 'A' }, /Begin: geen haakpunt/)!.oordeel).toBe('oranje');
+    expect(c({ begin: 'rond', handregel: 'rond', beginUitloop: 300, cat: 'B' }, /Begin: geen haakpunt/)!.oordeel).toBe('groen');
+  });
+  it('trap in een publiek gebouw: 40 cm doorloop onderaan, anders rood', () => {
+    const t = { vorm: 'trap', L1: 3000, L2: 1500, H: 1100, cat: 'B', handregel: 'rond' };
+    expect(c({ ...t, begin: 'paal' }, /Begin van de trap/)!.oordeel).toBe('rood');
+    expect(c({ ...t, begin: 'rond', beginUitloop: 400 }, /Begin van de trap/)!.oordeel).toBe('groen');
+    expect(c({ ...t, cat: 'A', begin: 'paal' }, /Begin van de trap/)!.oordeel).toBe('info');
+    expect(c({ ...t, begin: 'paal', L2: 0, H: 1000 }, /Einde van de trap/)!.oordeel).toBe('rood');
+  });
+  it('het uiteinde past tot de muur, en de opening tot de muur is ≤ 110 mm', () => {
+    expect(c({ begin: 'krul', beginWand: 50 }, /Begin: het uiteinde past/)!.oordeel).toBe('rood');
+    expect(c({ begin: 'krul', beginWand: 250 }, /Begin: het uiteinde past/)!.oordeel).toBe('groen');
+    expect(c({ beginWand: 150 }, /Opening begin: tussen de balustrade en de muur/)!.oordeel).toBe('rood');
+    expect(c({ beginWand: 100 }, /Opening begin: tussen de balustrade en de muur/)!.oordeel).toBe('groen');
+  });
+  it('buigstraal: plat 50x8 op kant onder R 200 is rood, R 300 groen', () => {
+    const k = { vorm: 'hoek', L1: 3000, L2: 2500, hoek: 90, hoekAType: 'gebogen', handregel: 'plat' };
+    expect(c({ ...k, hoekAR: 150 }, /Bochten: Buigstraal platstaal 50x8: leuning/)!.oordeel).toBe('rood');
+    expect(c({ ...k, hoekAR: 300 }, /Bochten: Buigstraal platstaal 50x8: leuning/)!.oordeel).toBe('groen');
+  });
+  it('een te lange boog wordt ingekort met een melding', () => {
+    const o = ontwerp({ vorm: 'hoek', L1: 3000, L2: 2500, hoek: 90, hoekAType: 'gebogen', hoekAR: 2000, handregel: 'rond' });
+    expect(o.k.hoekAR).toBeLessThan(2000); expect(o.meldingen.join(' ')).toMatch(/Hoek 1: straal 2000 mm past niet/);
+  });
+  it('zwanenhals: 900 langs de trap groen; zonder hoogteverschil past de S-bocht niet (rood)', () => {
+    const t = { vorm: 'trap', L1: 3000, L2: 1500, handregel: 'rond', overgang: 'zwanenhals' };
+    expect(c({ ...t, H: 1100, Htrap: 900 }, /Zwanenhals: hoogte langs de trap/)!.oordeel).toBe('groen');
+    expect(c({ ...t, H: 1100, Htrap: 900 }, /S-bocht past/)).toBeUndefined();
+    expect(c({ ...t, H: 1000, Htrap: 1000 }, /S-bocht past/)!.oordeel).toBe('rood');
+  });
+  it('een plat profiel langs een trap is niet grijpbaar (oranje), een buis Ø42,4 wel', () => {
+    const t = { vorm: 'trap', L1: 3000, L2: 1500, H: 1100 };
+    expect(c({ ...t, handregel: 'plat' }, /grijpbaar/)!.oordeel).toBe('oranje');
+    expect(c({ ...t, handregel: 'rond' }, /grijpbaar/)!.oordeel).toBe('groen');
+  });
+  it('wat niet past valt terug met een melding', () => {
+    const val = (k: Record<string, unknown>, veld: string, terug: unknown, re: RegExp) => { const o = ontwerp(k); expect(o.k[veld], JSON.stringify(k)).toBe(terug); expect(o.meldingen.join(' '), JSON.stringify(k)).toMatch(re); };
+    val({ begin: 'krul', handregel: 'rond' }, 'begin', 'paal', /Krul kan hier niet/);
+    val({ handregel: 'hout', plaats: 'buiten' }, 'hr', 'plat', /alleen binnen/);
+    val({ soort: 'glasstaal', vorm: 'hoek', hoekAType: 'gebogen' }, 'hoekAType', 'verstek', /Gebogen glas/);
+    val({ soort: 'staven', vorm: 'trap', L2: 1500, overgang: 'zwanenhals' }, 'overgang', 'knik', /Alleen bij spijlen/);
+    val({ soort: 'glasstaal', begin: 'muur-flens' }, 'begin', 'paal', /muurplaat/i);
+    val({ soort: 'glasU', begin: 'krul' }, 'begin', 'paal', /U-profiel/);
+    val({ dakBegin: true, dakBeginMuur: 600, begin: 'terug-muur' }, 'begin', 'paal', /knieschot/);
+    val({ handregel: 'hout', begin: 'rond' }, 'begin', 'paal', /eiken leuning buig je niet/);
+  });
+  it('onder het dak: muurplaat of flenzen aan het knieschot', () => {
+    const o = ontwerp({ dakBegin: true, dakBeginMuur: 900, begin: 'muur-plaat' });
+    expect(o.platen.some((p) => p.rol === 'muurplaat')).toBe(true);
+    const f = ontwerp({ dakBegin: true, dakBeginMuur: 400, begin: 'muur-flens' });
+    expect(f.platen.some((p) => p.rol === 'flens')).toBe(true); expect(f.platen.some((p) => p.rol === 'muurplaat')).toBe(false);
+  });
+  it('prijs en uren volgen de opties: een krul kost smeedwerk, een muurplaat ankers', () => {
+    const basis = kostprijs(ontwerp({})), krul = kostprijs(ontwerp({ begin: 'krul' }));
+    expect(krul.verkoop).toBeGreaterThan(basis.verkoop);
+    expect((krul as unknown as { stappen: { titel: string; tekst: string }[] }).stappen.find((s) => /Uiteinden/.test(s.titel))!.tekst).toMatch(/krul.*smeden/);
+    expect(stuklijst(ontwerp({ begin: 'muur-plaat' })).koop.some((x) => x.cat === 'eind' && /^fisa10/.test(x.key))).toBe(true);
+    expect(stuklijst(ontwerp({ begin: 'paal-bol' })).koop.find((x) => x.key === 'bolkap40')!.n).toBe(2);
+  });
+});
+
+describe('detailopties: catalogus en schetsen', () => {
+  it('elke optie heeft een titel, uitleg en beperking', () => {
+    for (const [wat, lijst] of [['einde', EINDEN], ['hoek', HOEKTYPES], ['overgang', OVERGANGEN], ['leuning', LEUNINGEN]] as const) for (const [id, x] of Object.entries(lijst)) {
+      expect(x.titel.length, `${wat} ${id}`).toBeGreaterThan(3); expect(x.uitleg.length, `${wat} ${id}`).toBeGreaterThan(20); expect(BEPERKINGEN[wat][id], `${wat} ${id} beperking`).toBeTruthy();
+    }
+  });
+  it('een optie die niet past heeft altijd een reden', () => {
+    for (const soort of Object.keys(SOORTEN)) for (const plaats of ['binnen', 'buiten']) {
+      const k = ontwerp({ soort, plaats, vorm: 'trap', L2: 1500 }).k, C = catalogus(k);
+      for (const x of Object.values(C).flat() as { ok: boolean; reden: string; id: string }[]) if (!x.ok) expect(x.reden.length, `${soort} ${x.id}`).toBeGreaterThan(10);
+    }
+  });
+  it('schetsen: geldige SVG, deterministisch, zonder NaN', () => {
+    for (const [wat, lijst] of [['einde', EINDEN], ['hoek', HOEKTYPES], ['overgang', OVERGANGEN], ['leuning', LEUNINGEN]] as const) for (const id of Object.keys(lijst)) {
+      const a = schets(wat, id, { R: 140, uitloop: 300, H: 1100, Htrap: 900, zijde: 'balkon' });
+      expect(a).toMatch(/^<svg [^>]*viewBox="0 0 240 180"/); expect(geenNaN(a), `${wat} ${id}`).toBe(true); expect(schets(wat, id, { R: 140, uitloop: 300, H: 1100, Htrap: 900, zijde: 'balkon' })).toBe(a);
+    }
+  });
+  it('afronden: de boog raakt beide lijnen en heeft de straal', () => {
+    const r = afronden([[0, 0, 0], [1000, 0, 0], [1000, 1000, 0]], 200);
+    expect(r.bochten).toEqual([{ R: 200, hoek: 90 }]);
+    expect(r.L).toBeCloseTo(2 * 800 + (Math.PI / 2) * 200, 0);
+  });
+  it('de pagina heeft de tegels in een afgebakend blok', () => {
+    const s = readFileSync(BAL + 'web/index.html', 'utf8');
+    expect(s).toMatch(/===== detailopties[\s\S]*id="opties-vak"[\s\S]*===== einde detailopties =====/);
+    expect(s).toContain("toonOpties($('opties-vak')");
   });
 });
