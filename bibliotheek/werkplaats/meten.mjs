@@ -24,7 +24,7 @@ function maat(x1, y1, x2, y2, t, aan = true, zij = 1, pos = 0.5) {
   let hoek = (Math.atan2(dy, dx) * 180) / Math.PI; if (hoek >= 90) hoek -= 180; if (hoek < -90) hoek += 180;
   const hr = (hoek * Math.PI) / 180, opx = Math.sin(hr), opy = -Math.cos(hr), d = zij > 0 ? 6 : -16;
   const mx = x1 + dx * pos + opx * d, my = y1 + dy * pos + opy * d;
-  return P(`M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}${streep(x1, y1)}${streep(x2, y2)}`, aan ? 'maat' : 'dun') + (t ? T(mx, my, t, { c: aan ? 'mt' : '', r: Math.abs(hoek) < 0.1 ? 0 : hoek }) : '');
+  return P(`M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}${streep(x1, y1)}${streep(x2, y2)}`, aan ? 'maat' : 'dun') + (t && aan ? T(mx, my, t, { c: 'mt', r: Math.abs(hoek) < 0.1 ? 0 : hoek }) : '');
 }
 const boog = (cx, cy, r, a0, a1, c = 'maat') => { const p = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)]; const [xa, ya] = p(a0), [xb, yb] = p(a1); return P(`M${r1(xa)} ${r1(ya)}A${r} ${r} 0 0 0 ${r1(xb)} ${r1(yb)}`, c); };
 
@@ -125,7 +125,7 @@ function balWind() {
 function balUitloop() {
   return svg(R(16, 200, 300, 14, 'bouw2') + P('M16 200H316', 'lijn') + R(316, 30, 28, 184)
     + P('M40 70H300', 'lijn dik') + P('M60 70V200M130 70V200M200 70V200', 'lijn') + P('M40 120H200', 'dun')
-    + P('M200 70V34M316 34V30', 'hulp') + maat(200, 40, 316, 40, 'vrije ruimte', true) + maat(200, 92, 300, 92, 'uitloop', false, -1)
+    + P('M200 70V44M316 44V40', 'hulp') + maat(200, 50, 316, 50, 'vrije ruimte', true) + maat(200, 92, 300, 92, 'uitloop', false, -1)
     + T(200, 230, 'laatste paal', { c: 'nm' }) + T(330, 24, 'muur, deur of looplijn', { a: 'end' }) + T(100, 190, 'vloer'), 'Uitloop van de leuning voorbij de laatste paal');
 }
 function balWand() {
@@ -138,7 +138,7 @@ function balStraal() {
   const [x1, y1] = pt(12), [x2, y2] = pt(78), [xm, ym] = pt(45), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   return svg(`<path class="bouw2" d="M${cx} ${cy}L${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}Z"/>` + P(`M${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}`, 'lijn dik')
     + maat(x1, y1, x2, y2, 'koord c', false, -1, 0.3) + maat(mx, my, xm, ym, 'pijl h', true, 1) + P(`M${cx} ${cy}L${r1(mx)} ${r1(my)}`, 'hulp')
-    + T(cx + 6, cy - 8, 'middelpunt', { a: 'start' }) + T(130, 196, 'vloer') + T(270, 70, 'vide') + T(250, 228, 'R = c² / (8 h) + h / 2', { c: 'nm' }), 'Straal van een gebogen hoek (bovenaanzicht)');
+    + T(cx + 6, cy - 8, 'middelpunt', { a: 'start' }) + T(150, 150, 'vloer') + T(270, 70, 'vide') + T(250, 228, 'R = c² / (8 h) + h / 2', { c: 'nm' }), 'Straal van een gebogen hoek (bovenaanzicht)');
 }
 // ---------------------------------------------------------------- fitness
 function fitPlafond() {
@@ -161,7 +161,7 @@ export const SCHETS = { deurOpening, deurHaaks, deurMuur, deurVloer, deurPivot, 
 /** per maatveld: titel, één regel uitleg (en eventueel een tweede, kleiner) en de schets */
 export const MEETHULP = {
   'deur-B': { titel: 'Breedte van de opening', regel: 'Meet tussen de afgewerkte zijkanten (pleister of tegels inbegrepen), boven, in het midden en onder. Neem de kleinste.', s: () => deurOpening('B') },
-  'deur-H': { titel: 'Hoogte van de opening', regel: 'Van de afgewerkte vloer tot onder de bovendorpel, links en rechts. Neem de kleinste.', sub: 'Ligt de vloer er nog niet, meet vanaf de ruwe vloer en tel de vloeropbouw erbij.', s: () => deurOpening('H') },
+  'deur-H': { titel: 'Hoogte van de opening', regel: 'Van de afgewerkte vloer tot onder de bovendorpel, links en rechts. Neem de kleinste.', sub: 'Ligt de vloer er nog niet, meet vanaf de ruwe vloer en trek de vloeropbouw ervan af.', s: () => deurOpening('H') },
   'deur-haaks-b': { titel: 'Breedte boven, midden en onder', regel: 'Drie keer de breedte, op 10 cm onder de latei, halfweg en op 10 cm boven de vloer. Gebruik de kleinste.', s: () => deurHaaks('b') },
   'deur-haaks-h': { titel: 'Hoogte links en rechts', regel: 'Van de afgewerkte vloer tot onder de latei, tegen elke zijkant. Gebruik de kleinste.', s: () => deurHaaks('h') },
   'deur-haaks-d': { titel: 'De twee diagonalen', regel: 'Van hoek tot hoek, kruiselings. Verschillen ze meer dan 5 mm, dan is de opening scheef: maak de deur op de kleinste maat.', s: () => deurHaaks('d') },
@@ -173,7 +173,7 @@ export const MEETHULP = {
   'bal-hoek': { titel: 'Hoek tussen de vloerranden', regel: 'De hoek binnenin, tussen de twee vloerranden. Zonder hoekmeter: zet op elke rand 600 mm uit vanaf de hoek en meet de afstand ertussen (849 mm = 90°).', s: () => balHoek('hoek') },
   'bal-H': { titel: 'Hoogte van de balustrade', regel: 'Van de afgewerkte vloer tot de bovenkant van de handregel. Langs een trap: verticaal boven de neus van een trede.', s: balHoogte },
   'bal-opbouw': { titel: 'Opbouw van de vloer', regel: 'Van de bovenkant van de draagvloer tot de afgewerkte vloer: chape en isolatie samen. Zichtbaar aan de rand van de vide, of vraag het aan de aannemer.', s: vloerOpbouw },
-  'bal-trap-L': { titel: 'Lengte langs de trap', regel: 'Horizontaal gemeten, van de neus van de onderste tot de neus van de bovenste trede. Lukt dat niet: aantrede x het aantal treden.', s: () => balTrap('lengte') },
+  'bal-trap-L': { titel: 'Lengte langs de trap', regel: 'Horizontaal gemeten, van de neus van de onderste tot de neus van de bovenste trede. Lukt dat niet: de aantrede x het aantal aantreden (één minder dan het aantal optreden).', s: () => balTrap('lengte') },
   'bal-trap-H': { titel: 'Hoogte langs de trap', regel: 'Verticaal, van de neus van een trede tot de bovenkant van de handregel.', s: () => balTrap('hoogte') },
   'bal-optrede': { titel: 'Optrede', regel: 'De hoogte van één trede: van de bovenkant van een trede tot de bovenkant van de volgende. Meet over vijf treden en deel door vijf.', s: () => balTrap('optrede') },
   'bal-aantrede': { titel: 'Aantrede', regel: 'Horizontaal, van de neus van een trede tot de neus van de volgende.', s: () => balTrap('aantrede') },
@@ -276,7 +276,8 @@ export function veldFout(inp, fout) {
 }
 /** de melding voor een maat buiten [min, max]; reden = { min, max } met de uitleg per kant; eenheid standaard mm */
 export function grensFout(v, [min, max], reden = {}, eenheid = 'mm') {
-  const g = (x) => Math.round(x).toLocaleString('nl-BE');
+  // maten zonder duizendtal-punt, zoals op de tekeningen (1100 mm)
+  const g = (x) => String(Math.round(x));
   if (v === '' || v == null || !Number.isFinite(Number(v))) return { tekst: 'Vul een maat in.' };
   if (Number(v) < min) return { tekst: `Min. ${g(min)} ${eenheid}${reden.min ? `: ${reden.min}` : ''}.`, sub: reden.sub };
   if (Number(v) > max) return { tekst: `Max. ${g(max)} ${eenheid}${reden.max ? `: ${reden.max}` : ''}.`, sub: reden.sub };

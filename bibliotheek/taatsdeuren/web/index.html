@@ -313,7 +313,7 @@ dialog { max-width: 100% }
     </div></section>
   </div>
   <div data-wpaneel="prijzen" role="tabpanel" hidden>
-    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">Download PDF</button><span class="status">Kostprijs, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
+    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">PDF downloaden</button><span class="status">Kostprijs, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
     <div id="prijsdoc"></div>
   </div>
 </div></div>
@@ -441,7 +441,7 @@ $('k-glas').innerHTML = Object.entries(GLAS).map(([v, x]) => `<label title="${es
 $('k-lak').innerHTML = Object.entries(AFWERKINGEN).map(([v, a]) => `<label title="${esc(a.uitleg)}"><input type="radio" name="lak" value="${v}" id="lak-${v}"><span class="proef lak-${v}"></span><span>${esc(a.naam)}</span></label>`).join('');
 $('k-gebruik').innerHTML = radio('gebruik', [['binnen', 'Binnen'], ['buiten', 'Buiten (geïsoleerd)']]);
 $('k-opbouw').innerHTML = radio('opbouw', [['enkel', 'Enkel glas'], ['dubbel', 'Dubbel glas']]);
-$('k-afwerking').innerHTML = radio('afwerking', [['poedercoat', 'Poedercoat'], ['natlak', 'Natlak (zelf)']]);
+$('k-afwerking').innerHTML = radio('afwerking', [['poedercoat', 'Poedercoat'], ['natlak', 'Natlak']]);
 $('k-muur').innerHTML = radio('muur', Object.entries(MUREN).map(([v, [t]]) => [v, t])); $('k-vloer').innerHTML = radio('vloer', Object.entries(VLOEREN).map(([v, [t]]) => [v, t]));
 $('k-toon').innerHTML = radio('toon', TOON);
 $('i-uren').innerHTML = `<thead><tr><th>Handeling</th><th>Per</th><th>Uur</th></tr></thead><tbody>${Object.keys(UREN).map((k) => `<tr><td>${esc(UUR_LABEL[k]?.[0] ?? k)}</td><td class="uitl">${esc(UUR_LABEL[k]?.[1] ?? '')}</td><td class="n"><input type="number" step="0.01" min="0" id="u-${k}" data-u="${k}"></td></tr>`).join('')}</tbody>`;
@@ -476,7 +476,7 @@ $('filter').addEventListener('click', (e) => { const b = e.target.closest('[data
 $('stijlen').addEventListener('click', (e) => { const b = e.target.closest('[data-stijl]'); if (!b) return; const s = STIJLEN.find((x) => x.id === b.dataset.stijl), st = staten[mat]; st.stijl = s.id; if (!st.gemeten) { st.B = s.std.B; st.H = s.std.H; } ruw = {}; teken(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 for (const id of ['B', 'H', 'Z']) $(id).addEventListener('change', () => { const v = $(id).value.trim(); if (id !== 'Z') { ruw[id] = v === '' ? '' : +v; staten[mat].gemeten = true; } if (v !== '' && Number.isFinite(+v)) staten[mat][id] = +v; teken(); });
 ROOT.querySelectorAll('[data-opm]').forEach((el) => el.addEventListener('change', () => { const k = el.dataset.opm, v = el.value.trim(); if (v === '') delete opm[k]; else opm[k] = el.type === 'number' ? +v : v; schrijf('taatsdeuren-opmeting', opm); teken(); }));
-$('haaks-uit').addEventListener('click', (e) => { if (!e.target.closest('[data-haaks]')) return; const h = haaksheid(); if (h.B) { staten[mat].B = h.B; delete ruw.B; } if (h.H) { staten[mat].H = h.H; delete ruw.H; } teken(); });
+$('haaks-uit').addEventListener('click', (e) => { if (!e.target.closest('[data-haaks]')) return; const h = haaksheid(); staten[mat].gemeten = true; if (h.B) { staten[mat].B = h.B; delete ruw.B; } if (h.H) { staten[mat].H = h.H; delete ruw.H; } teken(); });
 for (const k of ['gebruik', 'systeem', 'opbouw', 'glas', 'scharnier', 'afwerking', 'kleur', 'lak']) $(`k-${k}`).addEventListener('change', (e) => { staten[mat][k] = e.target.value; if (k === 'gebruik') staten[mat].systeem = 'auto'; teken(); });
 $('plaatsen').addEventListener('change', () => { staten[mat].plaatsen = $('plaatsen').checked; teken(); });
 ROOT.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('change', () => { inst[el.dataset.i] = +el.value; bewaar(); teken(); }));
@@ -508,13 +508,19 @@ function teken() {
   if (mat === 'alu') { st.gebruik = 'binnen'; st.opbouw = 'enkel'; st.scharnier = 'budget'; st.afwerking = 'poedercoat'; }
   ROOT.querySelectorAll('[data-stijl]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.stijl === s.id));
   $('nr').textContent = `${nrVan(s)} · ${s.groep}`; $('naam').textContent = s.naam; $('uitleg').textContent = s.uitleg;
-  $('B').value = ruw.B ?? B; $('H').value = ruw.H ?? H; $('Z').value = st.Z; vulOpmeting(B, fouten); $('zijlichtVeld').hidden = !s.zijlicht; $('plaatsen').checked = !!st.plaatsen;
+  $('B').value = ruw.B ?? B; $('H').value = ruw.H ?? H; $('Z').value = st.Z; vulOpmeting(B, H, fouten);
+  // zolang breedte en hoogte niet ingevuld zijn, is het de standaardmaat van de stijl: geen opmeting voor de klant
+  for (const id of ['B', 'H']) { const v = $(id).closest('.veld'); let h = v.querySelector('.veldhint'); if (!st.gemeten && !v.querySelector('.veldmelding')) { if (!h) { h = document.createElement('p'); h.className = 'veldhint'; v.append(h); } h.textContent = 'Standaardmaat van de stijl, nog niet opgemeten.'; } else h?.remove(); }
+  if (!st.gemeten) fouten.push('De opening is nog niet opgemeten: vul breedte en hoogte in.'); $('zijlichtVeld').hidden = !s.zijlicht; $('plaatsen').checked = !!st.plaatsen;
   for (const k of ['gebruik', 'systeem', 'opbouw', 'glas', 'scharnier', 'afwerking', 'kleur', 'lak']) { const r = $(`${k}-${st[k]}`); if (r) r.checked = true; }
   const kleur = RAL.find((c) => c.code === st.kleur) ?? RAL[0];
   $('k-lak').style.setProperty('--kleur', kleur.hex);
   $('g-kleur').innerHTML = `<i style="--kleur:${kleur.hex}"></i><span><b>${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`}</b> ${esc(kleur.naam)}${kleur.metallic ? ' · metallic (+ 20 %)' : ''}</span>`;
   let o;
-  try { o = ontwerp(s.id, B, H, { gebruik: st.gebruik, systeem: st.systeem, opbouw: st.opbouw, scharnier: st.scharnier, zijlicht: st.Z }); } catch (e) { $('melding').hidden = false; $('melding').textContent = `Deze maat lukt niet: ${e.message}`; return; }
+  // zijlicht: minstens 200 mm glas, en de vleugel blijft minstens 700 mm breed (de smalste deur)
+  const zMax = Math.max(200, Math.floor((B - 700) / (s.zijlicht === 'beide' ? 2 : 1))), Zg = Math.min(zMax, Math.max(200, st.Z || 400));
+  if (s.zijlicht) { const fz = grensFout(st.Z, [200, zMax], { min: 'smalste zijlicht met glas', max: `de deur zelf blijft minstens 700 mm breed bij een opening van ${B} mm` }); veldFout($('Z'), fz); if (fz) fouten.push(`Zijlicht: ${fz.tekst}`); } else veldFout($('Z'), null);
+  try { o = ontwerp(s.id, B, H, { gebruik: st.gebruik, systeem: st.systeem, opbouw: st.opbouw, scharnier: st.scharnier, zijlicht: Zg }); } catch (e) { $('melding').hidden = false; $('melding').textContent = `Deze maat lukt niet: ${e.message}`; if (huidig) huidig = { ...huidig, fouten: [...fouten, `Deze maat lukt niet: ${e.message}`] }; return; }
   const marge = mat === 'alu' ? inst.margeAlu : inst.marge;
   const keuzes = { gebruik: st.gebruik, systeem: st.systeem, opbouw: o.opbouw, glas: st.glas, scharnier: st.scharnier, afwerking: st.afwerking, ral: st.kleur, lak: st.lak, uurloon: inst.uurloon, marge, uren: inst.uren, plaatsen: !!st.plaatsen };
   const k = kostprijs(o, keuzes), L = lijsten(o), maxKg = k.maxKg;
@@ -529,7 +535,7 @@ function teken() {
   $('i-scharnier').textContent = o.scharnier === 'verdekt' ? `${SCHARNIEREN[k.scharnier].naam.replace(/^Verdekt: /, '')}: de deur draait naar één kant.` : `${SCHARNIEREN[k.scharnier].naam.replace(/^Pivot: /, '')}, tot ${SCHARNIEREN[k.scharnier].maxKg} kg (vleugel ${k.gewicht.vleugels.map(Math.round).join(' + ')} kg). Draait naar beide kanten.`;
   // prijs en marktmeter (vergelijken zonder plaatsen)
   const pl = k.plaatsen, zonder = k.verkoop - (pl.inbegrepen ? pl.verkoop : 0);
-  const toon = { kostprijs: ['Kostprijs om te maken', k.kostprijs, `excl. btw${pl.inbegrepen ? ', met plaatsen' : ', zonder plaatsen'}`], verkoop: ['Prijs excl. btw', k.verkoop, `${pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen'} · incl. 21 % btw ${eur0(k.verkoop * 1.21)}`], verkoopBtw: ['Prijs incl. btw', k.verkoop * 1.21, `${pl.inbegrepen ? 'geplaatst' : 'zonder plaatsen'} · excl. btw ${eur0(k.verkoop)}`] }[klant() && inst.toon === 'kostprijs' ? 'verkoop' : inst.toon] ?? ['Prijs excl. btw', k.verkoop, ''];
+  const toon = { kostprijs: ['Kostprijs om te maken', k.kostprijs, `excl. btw${pl.inbegrepen ? ', met plaatsen' : ', zonder plaatsen'}`], verkoop: ['Prijs excl. btw', k.verkoop, `${pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen'} · incl. 21 % btw ${eur0(k.verkoop * 1.21)}`], verkoopBtw: ['Prijs incl. btw', k.verkoop * 1.21, `${pl.inbegrepen ? 'geplaatst' : 'zonder plaatsen'} · excl. btw ${eur0(k.verkoop)}`] }[klant() ? 'verkoopBtw' : inst.toon] ?? ['Prijs excl. btw', k.verkoop, ''];
   $('p-label').textContent = toon[0]; $('p-bedrag').textContent = eur0(toon[1]); $('p-sub').textContent = toon[2];
   const mb = MARKTBAND[mat], top = Math.max(mb.hoog * 1.45, zonder * 1.08), pct = (v) => `${Math.min(100, (v / top) * 100)}%`;
   $('m-band').style.left = pct(mb.laag); $('m-band').style.width = `calc(${pct(mb.hoog)} - ${pct(mb.laag)})`; $('m-pin').style.left = pct(zonder); $('m-max').textContent = eur0(top);
@@ -558,11 +564,14 @@ function haaksheid() {
   const b = ['b1', 'b2', 'b3'].map((k) => opm[k]).filter((v) => v > 0), h = ['h1', 'h2'].map((k) => opm[k]).filter((v) => v > 0);
   return { B: b.length ? Math.min(...b) : 0, H: h.length ? Math.min(...h) : 0, nb: b.length, nh: h.length, dd: opm.d1 > 0 && opm.d2 > 0 ? Math.abs(opm.d1 - opm.d2) : null };
 }
-function vulOpmeting(B, fouten) {
+function vulOpmeting(B, H, fouten) {
   ROOT.querySelectorAll('[data-opm]').forEach((el) => { if (ROOT.activeElement !== el) el.value = opm[el.dataset.opm] ?? ''; });
   const grens = { muur: [[60, 800], { min: 'dunner dan een gipsblokwand, nakijken', max: 'dikker dan een buitenmuur, nakijken' }], vloer: [[0, 300], { max: 'meer dan 30 cm chape en isolatie, nakijken' }], pivot: [[30, Math.round(B / 2)], { min: 'de pivot heeft minstens 30 mm profiel nodig', max: 'de as ligt voorbij het midden van de deur' }] };
   for (const [k, [gr, reden]] of Object.entries(grens)) { const v = opm[k], f = v == null ? null : grensFout(v, gr, reden); veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ muur: 'Muurdikte', vloer: 'Vloeropbouw', pivot: 'Pivot-as' }[k]}: ${f.tekst}`); }
   const h = haaksheid(), uit = $('haaks-uit');
+  // de haaksheid telt mee: een kleinere gemeten maat dan de opening is een fout, scheve diagonalen staan in de samenvatting
+  if (h.B && h.B < B) fouten.push(`De kleinste gemeten breedte (${mmT(h.B)}) is kleiner dan de breedte van de opening (${mmT(B)}).`);
+  if (h.H && h.H < H) fouten.push(`De kleinste gemeten hoogte (${mmT(h.H)}) is kleiner dan de hoogte van de opening (${mmT(H)}).`);
   if (!h.nb && !h.nh && h.dd == null) { uit.innerHTML = '<span class="info">Vul in wat je meet; de kleinste breedte en hoogte komen hier.</span>'; return; }
   uit.innerHTML = `<span>Kleinste maat: <b class="num">${h.B ? mmT(h.B) : '–'} × ${h.H ? mmT(h.H) : '–'}</b></span>${h.dd != null ? `<span class="${h.dd > 5 ? 'let' : 'info'}">De diagonalen verschillen ${mmT(h.dd)}${h.dd > 5 ? ': de opening is scheef, maak de deur op de kleinste maat' : ': haaks genoeg'}</span>` : ''}${h.B || h.H ? '<button class="knop" type="button" data-haaks>Kleinste maat gebruiken</button>' : ''}`;
 }
@@ -575,7 +584,7 @@ function samenvatting() {
     titel: `${nrVan(s)} ${s.naam}`, sub: `${MAT[mat].naam}, ${o.sys.naam}`, plaats: opm.plaats ?? '', notities: opm.notities ?? '',
     beeld: losseTekening(o, 200, 300, { maten: true, assen: false }).replace(/width="200mm" height="300mm"/, 'width="400" height="600"'),
     foto: () => { if (foto == null) { try { foto = kamerApi && pagina === 'deur' ? kamerApi.beeld() : ''; } catch { foto = ''; } } return foto; },
-    maten: [['Opening (b × h)', `${B} × ${H} mm`], ['Vleugel', o.vleugels.map((v) => `${Math.round(v.B)} × ${Math.round(v.H)} mm`).join(' + ')], ...(s.zijlicht ? [['Zijlicht', `${st.Z} mm`]] : []), ['Muurdikte', opm.muur ? mmT(opm.muur) : ''], ['Vloeropbouw', opm.vloer != null ? mmT(opm.vloer) : ''], ['Pivot-as vanaf de zijkant', o.scharnier === 'verdekt' ? '' : opm.pivot ? mmT(opm.pivot) : '100 mm (standaard)']],
+    maten: [['Opening (b × h)', `${B} × ${H} mm`], ['Vleugel', o.vleugels.map((v) => `${Math.round(v.B)} × ${Math.round(v.H)} mm`).join(' + ')], ...(s.zijlicht ? [['Zijlicht', mmT(Math.min(Math.max(200, st.Z || 400), Math.max(200, Math.floor((B - 700) / (s.zijlicht === 'beide' ? 2 : 1)))))]] : []), ['Muurdikte', opm.muur ? mmT(opm.muur) : ''], ['Vloeropbouw', opm.vloer != null ? mmT(opm.vloer) : ''], ['Pivot-as vanaf de zijkant', o.scharnier === 'verdekt' ? '' : opm.pivot ? mmT(opm.pivot) : '100 mm (standaard)'], ['Haaksheid', haaksheid().dd != null ? `diagonalen verschillen ${mmT(haaksheid().dd)}${haaksheid().dd > 5 ? ', deur op de kleinste maat' : ''}` : '']],
     keuzes: [['Stijl', `${nrVan(s)} ${s.naam} (${s.groep.toLowerCase()})`], ['Materiaal', MAT[mat].eyebrow], ['Profiel', o.sys.naam], ['Gebruik', st.gebruik === 'buiten' ? 'buiten, geïsoleerd' : 'binnen'], ['Glas', `${GLAS[st.glas]?.naam ?? st.glas}, ${o.opbouw === 'dubbel' ? 'dubbel' : 'enkel'}`], ['Scharnier', SCHARNIEREN[k.scharnier].naam.replace(/^Pivot: |^Verdekt: /, '')], ['Kleur', `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${AFWERKINGEN[st.lak] ? `, ${AFWERKINGEN[st.lak].naam.toLowerCase()}` : ''}`], ['Afwerking', st.afwerking === 'natlak' ? 'natlak' : 'poedercoat'], ['Plaatsen', pl.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
     prijs: { excl: k.verkoop, incl: k.verkoop * 1.21, btw: 21, wat: pl.inbegrepen ? 'geplaatst' : 'geleverd, zonder plaatsen' },
     fouten: [...fouten],

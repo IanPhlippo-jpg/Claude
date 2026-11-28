@@ -65,8 +65,8 @@ const elke = (l, n) => (SNEL ? l.filter((_, i) => i % n === 0) : l);
 const DEUR_STAAL = elke(D.STIJLEN, 5), DEUR_ALU = elke(D.STIJLEN.filter((s) => !D.heeftBoog(s)), 5);
 const BAL = Object.entries(BO.SOORTEN).flatMap(([soort, S]) => S.stijlen.map((x) => ({ soort, stijl: x.id })));
 const FIT = elke(FC.TOESTELLEN, 5);
-const deurConf = (mat, s, extra = {}, naam = '') => ({ app: 'deuren', route: mat, werk: `${mat}-werkplaats`, naam: `deur ${mat} ${s.id}${naam}`, staat: { mat, staat: { ...MAT[mat], stijl: s.id, B: s.std.B, H: s.std.H, ...extra }, opm: {} }, verwacht: () => deurKost(mat, { ...MAT[mat], stijl: s.id, B: s.std.B, H: s.std.H, ...extra }) });
-const balConf = (x, extra = {}, naam = '') => ({ app: 'balustrades', route: 'balustrade', werk: 'werkplaats', naam: `balustrade ${x.soort} ${x.stijl}${naam}`, staat: { st: { ...BM.STD, soort: x.soort, stijl: x.stijl, ...extra }, opm: {} }, verwacht: () => balKost({ ...BM.STD, soort: x.soort, stijl: x.stijl, ...extra }) });
+const deurConf = (mat, s, extra = {}, naam = '') => ({ app: 'deuren', route: mat, werk: `${mat}-werkplaats`, naam: `deur ${mat} ${s.id}${naam}`, staat: { mat, staat: { ...MAT[mat], stijl: s.id, B: s.std.B, H: s.std.H, gemeten: true, ...extra }, opm: {} }, verwacht: () => deurKost(mat, { ...MAT[mat], stijl: s.id, B: s.std.B, H: s.std.H, ...extra }) });
+const balConf = (x, extra = {}, naam = '') => ({ app: 'balustrades', route: 'balustrade', werk: 'werkplaats', naam: `balustrade ${x.soort} ${x.stijl}${naam}`, staat: { st: { ...BM.STD, soort: x.soort, stijl: x.stijl, gemeten: true, ...extra }, opm: {} }, verwacht: () => balKost({ ...BM.STD, soort: x.soort, stijl: x.stijl, ...extra }) });
 const fitConf = (t, versie = 'thuis', v = {}, naam = '') => ({ app: 'fitness', route: `toestel/${t.id}`, werk: `werkplaats/${t.id}`, naam: `fitness ${t.id} ${versie}${naam}`, staat: { id: t.id, versie, var: { [t.id]: v }, opm: {} }, verwacht: () => fitKost(t.id, versie, v) });
 const FASE_A = [...DEUR_STAAL.map((s) => deurConf('staal', s)), ...DEUR_ALU.map((s) => deurConf('alu', s)), ...BAL.map((x) => balConf(x)), ...FIT.map((t) => fitConf(t))];
 

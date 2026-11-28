@@ -139,8 +139,8 @@ describe('opmeting bij de klant: meethulp, grenzen, db-paden, geen naam (2026-11
   });
   it('grensFout geeft de grens en de reden', async () => {
     const { grensFout } = await laad('werkplaats/meten.mjs');
-    expect(grensFout(1000, [1100, 1300], { min: 'NBN B 03-004' })?.tekst).toBe('Min. 1.100 mm: NBN B 03-004.');
-    expect(grensFout(3000, [700, 2400], { max: 'grootste opening' })?.tekst).toBe('Max. 2.400 mm: grootste opening.');
+    expect(grensFout(1000, [1100, 1300], { min: 'NBN B 03-004' })?.tekst).toBe('Min. 1100 mm: NBN B 03-004.');
+    expect(grensFout(3000, [700, 2400], { max: 'grootste opening' })?.tekst).toBe('Max. 2400 mm: grootste opening.');
     expect(grensFout(1200, [1100, 1300])).toBeNull();
     expect(grensFout('', [1, 2])?.tekst).toBe('Vul een maat in.');
   });

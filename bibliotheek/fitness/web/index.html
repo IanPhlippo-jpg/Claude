@@ -227,7 +227,7 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
     <section class="deel" id="v-werkwijze"><h2>Werkwijze en uren</h2><ol class="stappen" id="w-stappen"></ol></section>
   </div>
   <div data-wpaneel="prijzen" role="tabpanel" hidden>
-    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">Download PDF</button><span class="status">Kostprijs, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
+    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">PDF downloaden</button><span class="status">Kostprijs, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
     <div id="prijsdoc"></div>
   </div>
 </div></div>
@@ -393,7 +393,7 @@ function tekenToestel() {
   ROOT.querySelectorAll('[data-opm]').forEach((el) => { if (ROOT.activeElement !== el) el.value = opm[el.dataset.opm] ?? ''; });
   const rm = ruimte(o), grens = { plafond: [1800, 6000], vloerB: [500, 20000], vloerD: [500, 20000] };
   const fouten = [];
-  for (const k of ['plafond', 'vloerB', 'vloerD']) { const v = opm[k], f = v == null ? null : grensFout(v, grens[k], { min: 'nakijken', max: 'nakijken' }) ?? rm.fout[k] ?? null; veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ plafond: 'Plafondhoogte', vloerB: 'Vrije vloer, breedte', vloerD: 'Vrije vloer, diepte' }[k]}: ${f.tekst}`); }
+  for (const k of ['plafond', 'vloerB', 'vloerD']) { const v = opm[k], f = v == null ? null : grensFout(v, grens[k], { min: 'kleiner dan een gewone ruimte, meet opnieuw', max: 'groter dan een gewone ruimte, meet opnieuw' }) ?? rm.fout[k] ?? null; veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ plafond: 'Plafondhoogte', vloerB: 'Vrije vloer, breedte', vloerD: 'Vrije vloer, diepte' }[k]}: ${f.tekst}`); }
   $('i-ruimte').textContent = rm.let.join(' ') || (opm.plafond || opm.vloerB || opm.vloerD ? `Het toestel staat op ${g(o.maten.B)} × ${g(o.maten.D)} mm en is ${g(o.maten.H)} mm hoog.` : '');
   huidigToestel = { t, o, k, fouten };
   $('t-oef').innerHTML = `<span><b>Spieren:</b> ${esc(t.spieren)}</span>${t.oefeningen.map((x) => `<span>${esc(x)}</span>`).join('')}`;
@@ -433,7 +433,7 @@ function samenvatting() {
     titel: `${t.id} ${t.naam}`, sub: `${S.naam}, ${VERSIE[st.versie].naam.toLowerCase()}`, plaats: opm.plaats ?? '', notities: opm.notities ?? '',
     beeld: miniatuur(o, { w: 640, h: 480, kleur: { frame: '#3a3f45', leer: '#1d1e20' } }),
     foto: () => { if (foto == null) { try { foto = s3d && pagina === 'toestel' && tab === '3d' ? s3d.beeld?.() ?? '' : ''; } catch { foto = ''; } } return foto; },
-    maten: [['Buitenmaten (b × d × h)', `${g(o.maten.B)} × ${g(o.maten.D)} × ${g(o.maten.H)} mm`], ['Vloeroppervlak', `${g(o.vloer, 2)} m²`], ['Gewicht', `± ${g(o.massa)} kg`], ['Plafondhoogte', opm.plafond ? `${g(opm.plafond)} mm` : ''], ['Vrije vloer', opm.vloerB || opm.vloerD ? `${opm.vloerB ? g(opm.vloerB) : '–'} × ${opm.vloerD ? g(opm.vloerD) : '–'} mm` : '']],
+    maten: [['Buitenmaten (b × d × h)', `${o.maten.B} × ${o.maten.D} × ${o.maten.H} mm`], ['Vloeroppervlak', `${g(o.vloer, 2)} m²`], ['Gewicht', `± ${g(o.massa)} kg`], ['Plafondhoogte', opm.plafond ? `${opm.plafond} mm` : ''], ['Vrije vloer', opm.vloerB || opm.vloerD ? `${opm.vloerB || '–'} × ${opm.vloerD || '–'} mm` : '']],
     keuzes: [['Versie', `${VERSIE[st.versie].naam}, klasse ${VERSIE[st.versie].klasse}, tot ${o.V.gebruiker} kg gebruiker`], ['Maat', o.maat], ['Kleur frame', `RAL ${ral.code} ${ral.naam}`], ...(o.kussens.length ? [['Bekleding', leer?.naam ?? o.afwerking?.leer ?? '']] : []), ['Opties', o.gekozenOpties.filter((x) => x.gelukt).map((x) => x.naam).join(', ') || 'geen']],
     prijs: { excl: k.verkoop, incl: k.incl, btw: 21, wat: 'geleverd' },
     noot: 'Prototype: de proeflast gebeurt op het eerste toestel; levertermijn op aanvraag.',

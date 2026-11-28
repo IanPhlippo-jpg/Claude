@@ -26,7 +26,7 @@ a { color: var(--acc) }
 .merk { display: flex; align-items: center; gap: 12px; color: var(--inkt); text-decoration: none; min-width: 0; min-height: var(--doel) }
 .merk img { max-height: 36px; max-width: 120px; object-fit: contain }
 .merk .zonderlogo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); background: var(--acc); color: var(--acc-op) }
-.merk b { display: block; font-size: var(--f-l); font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px }
+.merk b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--f-l); font-weight: 600; line-height: 1.2; overflow: hidden; max-width: 260px }
 .merk small { display: block; font-size: var(--f-xs); color: var(--zacht) }
 .hoofdnav { display: flex; gap: 0; align-self: stretch; margin-right: auto }
 .hoofdnav a { display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; min-height: var(--doel); text-decoration: none; color: var(--zacht); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -9px }
@@ -86,7 +86,7 @@ td { padding: 8px 12px; border-bottom: 1px solid var(--lijn2); vertical-align: m
 tr:last-child td { border-bottom: 0 }
 td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
 td.acties { white-space: nowrap; text-align: right }
-td.acties .knop { min-height: 40px; padding: 6px 12px }
+td.acties .knop { min-height: var(--doel); padding: 6px 12px }
 .leeg { padding: 24px; color: var(--zacht); text-align: center; margin: 0 }
 .paginakop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px }
 .paginakop p { margin: 4px 0 0; color: var(--zacht) }
@@ -123,7 +123,7 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
 .instkeuze .wrap { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none }
 .instkeuze a { display: inline-flex; align-items: center; min-height: var(--doel); padding: 0 16px; color: var(--zacht); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap }
 .instkeuze a[aria-current] { color: var(--inkt); border-bottom-color: var(--acc) }
-.bedrijf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; max-width: 920px }
+.bedrijf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; max-width: 920px; align-items: start }
 .bedrijf .veld { display: grid; gap: 4px; min-width: 0 } .bedrijf .veld.breed { grid-column: 1 / -1 }
 .bedrijf .veld > label { font-size: var(--f-s); font-weight: 500 }
 .bedrijf .veld small { font-size: var(--f-xs); color: var(--zacht) }
@@ -138,14 +138,14 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
 
 .laden { padding: 48px 0; color: var(--zacht); text-align: center }
 .app { display: block } .app[hidden] { display: none !important }
-@media (max-width: 1100px) { .merk small { display: none } .hoofdnav a { padding: 0 12px } .ik .tekst { display: none } .ik { padding: 0 } }
-@media (max-width: 980px) { .producten { grid-template-columns: 1fr } .vs-grid { grid-template-columns: 1fr } .merk b { max-width: 180px } }
+@media (max-width: 1100px) { .merk small { display: none } .hoofdnav a { padding: 0 12px } .ik:not(#klantknop) .tekst { display: none } .ik:not(#klantknop) { padding: 0 } }
+@media (max-width: 980px) { .producten { grid-template-columns: 1fr } .vs-grid { grid-template-columns: 1fr } .merk b { max-width: 220px; font-size: var(--f-m) } }
 @media (max-width: 760px) {
   .kop .wrap { flex-wrap: wrap; gap: 8px; padding-block: 8px 0 }
   .merk { margin-right: auto; flex: 1 1 0; min-width: 0 } .merk > span:last-child { min-width: 0 } .merk small { display: none } .merk b { max-width: none }
   .hoofdnav { order: 3; width: calc(100% + 32px); margin: 0 -16px; padding: 0 8px; border-top: 1px solid var(--lijn2); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .hoofdnav a { justify-content: center; padding: 0 4px; margin-bottom: 0 }
-  .ik .tekst { display: none } .ik { padding: 0 }
+  .ik .tekst { display: none } .ik, #klantknop { padding: 0 }
   .opmeet .velden { grid-template-columns: 1fr; flex-basis: 100% }
   .opmeet .knoppen { width: 100% } .opmeet .knoppen .knop { flex: 1 1 auto }
   .bedrijf { grid-template-columns: 1fr }
@@ -165,7 +165,7 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
   </nav>
   <div class="acties">
     <a class="ik" href="#opmetingen" id="nav-opmetingen" data-intern title="Opmetingen"><span data-icoon="lijst"></span><span class="tekst">Opmetingen</span></a>
-    <button class="ik" type="button" id="klantknop" aria-pressed="false" title="Klantweergave: zonder kostprijs, marges en werkplaats"><span data-icoon="oog"></span><span class="tekst">Klantweergave</span></button>
+    <button class="ik" type="button" id="klantknop" aria-pressed="false" title="Klantweergave"><span data-icoon="oog"></span><span class="tekst">Klantweergave</span></button>
     <a class="ik" href="#instellingen/bedrijf" id="nav-instellingen" data-intern title="Instellingen"><span data-icoon="instellingen"></span><span class="tekst">Instellingen</span></a>
   </div>
 </div></header>
@@ -208,7 +208,7 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
 </div></main>
 
 <main class="pagina" id="pg-samenvatting" hidden><div class="wrap">
-  <div class="vs-knoppen"><a class="knop" id="vs-terug" href="#deuren/staal"><span data-icoon="terug"></span>Terug naar de configurator</a><button class="knop vol" type="button" id="vs-pdf"><span data-icoon="download"></span>Download PDF</button><button class="knop" type="button" id="vs-bewaar"><span data-icoon="bewaar"></span>Bewaar opmeting</button></div>
+  <div class="vs-knoppen"><a class="knop" id="vs-terug" href="#deuren/staal"><span data-icoon="terug"></span>Terug naar de configurator</a><button class="knop vol" type="button" id="vs-pdf"><span data-icoon="download"></span>PDF downloaden</button><button class="knop" type="button" id="vs-bewaar"><span data-icoon="bewaar"></span>Bewaar opmeting</button></div>
   <article class="voorstel" id="voorstel" aria-label="Klantsamenvatting"></article>
 </div></main>
 
@@ -249,7 +249,7 @@ const schrijf = (k, v, opslag = localStorage) => { try { opslag.setItem(k, JSON.
 for (const el of document.querySelectorAll('[data-icoon]')) el.outerHTML = ICOON[el.dataset.icoon] ?? '';
 
 const VAST = document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant');
-let klantNu = VAST || lees('werkplaats-klantweergave', false, sessionStorage);
+let klantNu = VAST || lees('werkplaats-klantweergave', false);
 const APPS = { deuren: { start: 'staal', naam: 'Deuren' }, balustrades: { start: 'balustrade', naam: 'Balustrades' }, fitness: { start: 'catalogus', naam: 'Fitness' } };
 const WERK = { deuren: /werkplaats/, balustrades: /^werkplaats/, fitness: /^werkplaats/ };
 /** een werkplaatsroute in klantweergave wordt de klantpagina van hetzelfde product */
@@ -389,13 +389,13 @@ function pasKlantweergaveToe() {
   $('intro').textContent = klantNu ? 'Kies een product en stel het samen: model, maten, kleur en prijs.' : 'Kies het product. Vul eerst de maten in, kies samen met de klant, en toon dan de klantsamenvatting met de prijs.';
 }
 function zetKlant(aan) {
-  klantNu = VAST || aan; schrijf('werkplaats-klantweergave', klantNu, sessionStorage); pasKlantweergaveToe();
+  klantNu = VAST || aan; schrijf('werkplaats-klantweergave', klantNu); pasKlantweergaveToe();
   for (const f of Object.values(luisterVernieuw)) f?.();
   toon();
 }
 $('klantknop').addEventListener('click', () => {
-  if (!klantNu) { zetKlant(true); toast('Klantweergave: geen kostprijs, marges of werkplaats.'); return; }
-  vraag('Klantweergave uitzetten? Kostprijs, marges en de werkplaats worden weer zichtbaar.', 'Uitzetten', () => zetKlant(false));
+  if (!klantNu) { zetKlant(true); toast('Klantweergave aan.'); return; }
+  vraag('Werkplaatsweergave tonen?', 'Werkplaatsweergave', () => zetKlant(false));
 });
 
 // ---------------------------------------------------------------- routes
@@ -457,7 +457,8 @@ function laad(id) {
 }
 
 // ---------------------------------------------------------------- klantsamenvatting
-const geldigTot = () => { const d = new Date(opmeting.datum); d.setDate(d.getDate() + (bedrijf.geldig || 30)); return d; };
+/** geldig vanaf vandaag (de dag van de samenvatting), niet vanaf de opmeting: een oude opmeting krijgt geen verlopen datum */
+const geldigTot = () => { const d = new Date(); d.setDate(d.getDate() + (bedrijf.geldig || 30)); return d; };
 async function tekenSamenvatting(app) {
   await laad(app); const api = apis[app]; if (!api) return;
   const s = api.samenvatting(), b = bedrijf, fout = s.fouten?.length;
@@ -501,7 +502,7 @@ async function toon() {
   $('opmeet').hidden = !(r.app && !r.inst);
   $('klantvelden').hidden = false; $('klantvast').hidden = true;
   if (r.app) $('naar-samenvatting').href = `#samenvatting/${r.app}`;
-  $('naar-samenvatting').hidden = r.pagina === 'samenvatting';
+  $('naar-samenvatting').hidden = r.pagina === 'samenvatting'; $('bewaar').hidden = r.pagina === 'samenvatting';
   const pg = r.pagina === 'opmetingen' ? 'pg-opmetingen' : r.pagina === 'samenvatting' ? 'pg-samenvatting' : r.pagina === 'bedrijf' ? 'pg-bedrijf' : !r.app ? 'thuis' : null;
   for (const p of PAGINAS) $(p).hidden = p !== pg;
   if (pg) {

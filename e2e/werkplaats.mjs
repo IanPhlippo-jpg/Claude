@@ -144,7 +144,7 @@ const NEPDB = () => {
   await page.fill('#klant-naam', 'Klant Proef'); await page.fill('#klant-adres', 'Kerkstraat 2, 9000 Gent');
   await app('#B').fill('3000'); await app('#B').dispatchEvent('change'); await page.waitForTimeout(300);
   const melding = await app('#B-fout').textContent().catch(() => '');
-  check('een te brede opening: rood met de grens en de reden', (await app('#B').getAttribute('aria-invalid')) === 'true' && /Max\. 2\.400 mm: /.test(melding), melding);
+  check('een te brede opening: rood met de grens en de reden', (await app('#B').getAttribute('aria-invalid')) === 'true' && /Max\. 2400 mm: /.test(melding), melding);
   check('het veld toont wat ingetikt werd (3000)', (await app('#B').inputValue()) === '3000');
   await app('#B').scrollIntoViewIfNeeded(); await page.screenshot({ path: join(SHOTS, 'validatie-deur-tablet.png') });
   await page.goto(`${URL0}/index.html#samenvatting/deuren`); await page.locator('#voorstel h1').waitFor();

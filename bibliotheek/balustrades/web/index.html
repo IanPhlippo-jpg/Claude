@@ -183,9 +183,9 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
         </div>
         <div class="groep">
           <fieldset id="f-bevestiging"><legend>Bevestiging</legend><div id="k-bevestiging"></div></fieldset>
-          <fieldset><legend>Anker</legend><div class="keuze" id="k-anker"></div><p class="info" id="i-anker"></p></fieldset>
+          <fieldset><legend>Anker</legend><div class="keuze" id="k-anker"></div><p class="info" id="i-anker" data-intern></p></fieldset>
           <div class="twee"><div class="veld"><label for="ondergrond">Draagvloer</label><select id="ondergrond"></select></div><div class="veld"><label for="opbouw">Opbouw (chape en isolatie)</label><input id="opbouw" type="number" step="10" data-eenheid="mm"></div></div>
-          <div class="veld" style="margin-top:8px"><label for="sectieMax">Grootste gelaste sectie</label><input id="sectieMax" type="number" step="100" data-eenheid="mm"></div>
+          <div class="veld" style="margin-top:8px" data-intern><label for="sectieMax">Grootste gelaste sectie</label><input id="sectieMax" type="number" step="100" data-eenheid="mm"></div>
         </div>
         <div class="groep">
           <fieldset id="f-handregel"><legend>Handregel</legend><div class="keuze" id="k-handregel"></div></fieldset>
@@ -272,7 +272,7 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
     <section class="deel" id="v-zaag"><h2>Zaaglijst</h2><div class="tabelvak"><table id="zaag"></table></div></section>
   </div>
   <div data-wpaneel="prijzen" role="tabpanel" hidden>
-    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">Download PDF</button><span class="status">Kostprijs, toeslagen, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
+    <div class="pknoppen"><button class="knop vol" type="button" data-dl="prijspdf">PDF downloaden</button><span class="status">Kostprijs, toeslagen, kooponderdelen, uren, marge, verkoopprijs, markt en de gebruikte prijzen met hun bron.</span></div>
     <div id="prijsdoc"></div>
   </div>
 </div></div>
@@ -373,6 +373,7 @@ const DAKV = ['dakBegin', 'dakEind'].flatMap((e) => ['Helling', 'Muur', 'Spleet'
 $('stijlen').addEventListener('click', (e) => { const b = e.target.closest('[data-stijl]'); if (!b) return; st.stijl = b.dataset.stijl; st.handregel = 'stijl'; teken(); });
 for (const id of ['L1', 'L2', 'L3', 'H', 'hoek', 'optrede', 'aantrede', 'opbouw', 'windHoogte', 'sectieMax', ...DAKV]) $(id).addEventListener('change', () => { const v = $(id).value.trim(); ruw[id] = v === '' ? '' : +v; if (v !== '' && Number.isFinite(+v)) st[id] = +v; teken(); });
 ROOT.querySelectorAll('[data-opm]').forEach((el) => el.addEventListener('change', () => { const v = el.value.trim(); if (v) opm[el.dataset.opm] = v; else delete opm[el.dataset.opm]; schrijf('balustrades-opmeting', opm); }));
+for (const id of ['L1', 'L2', 'L3', 'H']) $(id).addEventListener('change', () => { st.gemeten = true; teken(); });
 for (const id of ['dakBegin', 'dakEind', 'trapboom', 'trapPlint']) $(id).addEventListener('change', () => { st[id] = $(id).checked; teken(); });
 for (const id of ['ondergrond', 'terrein']) $(id).addEventListener('change', () => { st[id] = $(id).value; teken(); });
 $('windVb').addEventListener('change', () => { st.windVb = +$('windVb').value; teken(); });
@@ -419,6 +420,7 @@ function teken() {
   $('i-lijn').textContent = k.vorm === 'trap' ? `${o.treden} treden, helling ${g((Math.atan(k.optrede / k.aantrede) * 180) / Math.PI, 1)}°; hoogte verticaal boven de trapneus (≥ ${NORM.hoogteTrap.v}); met een vide erna geldt ${NORM.hoogte.v} over de hele lijn.` : `Samen ${g(o.lengte / 1000, 2)} m${o.hoeken ? `, ${o.hoeken} hoek${o.hoeken > 1 ? 'en' : ''} van ${k.hoek}°` : ''}. Hoogte ≥ ${o.vereist} mm.`;
   for (const n of ['vorm', 'plaats', 'bevestiging', 'anker', 'ral', 'lak', 'glasTint']) { const r = $(`${n}-${k[n]}`); if (r) r.checked = true; }
   $('cat').value = k.cat; $('hoog').checked = (k.valhoogte ?? 3) >= 12; $('tussenruimte').value = String(k.tussenruimte); $('afstand').value = String(k.afstand); $('plaatsen').checked = !!k.plaatsen;
+  $('f-handregel').hidden = true; // de leuning kies je met de tegels (opties-ui.mjs)
   $('k-handregel').innerHTML = radio('handregel', S.handregels.map((h) => [h, h === 'rond' && k.soort === 'glasU' ? 'U-handregel inox' : h === 'rond' && k.soort === 'glasstaal' ? 'Rond inox Ø42,4' : LEUNINGEN[h]?.titel ?? h])); const hr = $(`handregel-${k.hr}`); if (hr) hr.checked = true;
   $('v-tussenruimte').hidden = !(k.soort === 'spijlen' || (k.soort === 'staven' && sty.vulling === 'staven')); $('v-afstand').hidden = k.soort === 'glasU';
   $('v-plint').hidden = !(k.soort === 'staven' && sty.vulling === 'staven'); $('plint').checked = k.plint !== false;
@@ -431,9 +433,9 @@ function teken() {
   // veiligheid (kort, zonder werkplaatsschema's)
   const fout = B.controles.filter((c) => c.oordeel === 'rood'), let_ = B.controles.filter((c) => c.oordeel === 'oranje');
   $('veilig').className = `veilig ${B.oordeel}`;
-  $('veilig').innerHTML = `<b><span class="stip ${B.oordeel}"></span>${B.oordeel === 'rood' ? 'Voldoet niet' : esc(C.kort)}</b><ul>${[`Hoogte ${k.H} mm (≥ ${o.vereist})`, `Openingen ${o.openingen.filter((x) => !x.klim).map((x) => g(x.mm)).join(', ')} mm (≤ 110)`, ...fout.map((c) => `${c.wat}${c.uitleg ? `: ${c.uitleg}` : ''}`), ...let_.slice(0, 2).map((c) => `Na te kijken: ${c.wat}`), `Niet inbegrepen: ${C.open.map((x) => x.wat.split(':')[0].split('(')[0].trim().toLowerCase()).join('; ')}`].slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('veilig').innerHTML = `<b><span class="stip ${B.oordeel}"></span>${B.oordeel === 'rood' ? 'Voldoet niet' : esc(C.kort)}</b><ul>${[`Hoogte ${k.H} mm (≥ ${o.vereist})`, `Openingen ${o.openingen.filter((x) => !x.klim).map((x) => g(x.mm)).join(', ')} mm (≤ 110)`, ...fout.map((c) => `${c.wat}${c.uitleg ? `: ${c.uitleg}` : ''}`), ...let_.slice(0, 2).map((c) => `Na te kijken: ${c.wat}`), `Niet inbegrepen: ${C.open.map((x) => x.wat.split(':')[0].split('(')[0].trim()).join('; ')}`].slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   // prijs per meter met toeslagen en marktmeter
-  const btw = inst.toon === 'verkoopBtw' ? btwFactor(inst) : 1, kost = inst.toon === 'kostprijs' && !klant();
+  const btw = inst.toon === 'verkoopBtw' || klant() ? btwFactor(inst) : 1, kost = inst.toon === 'kostprijs' && !klant();
   const perM = kost ? kp.kostprijs / kp.meter : kp.perMeter * btw;
   $('p-label').textContent = kost ? 'Kostprijs per meter' : `Prijs per strekkende meter ${btw > 1 ? `incl. ${Math.round((btw - 1) * 100)} %` : 'excl.'} btw`;
   $('p-bedrag').textContent = `${eur0(perM)}/m`;
@@ -482,6 +484,8 @@ function toetsVelden(o, k, B) {
     if (f) fouten.push(`${naam}: ${f.tekst}`); else delete ruw[id];
   }
   for (const e of o.dak.filter((x) => x.nodig)) { if (!e.past) fouten.push(`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'}): het schuine stuk past niet.`); else if (e.top0 < NORM.dakWand.v) fouten.push(`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'}): aan de muur lager dan ${NORM.dakWand.v} mm.`); }
+  for (const id of ['L1', 'H']) { const v = $(id).closest('.veld'); let h = v.querySelector('.veldhint'); if (!k.gemeten && !st.gemeten && !v.querySelector('.veldmelding')) { if (!h) { h = document.createElement('p'); h.className = 'veldhint'; v.append(h); } h.textContent = 'Standaardmaat, nog niet opgemeten.'; } else h?.remove(); }
+  if (!st.gemeten) fouten.push('De balustrade is nog niet opgemeten: vul lengte en hoogte in.');
   for (const c of B.controles.filter((x) => x.oordeel === 'rood')) fouten.push(`Berekening: ${c.wat}${c.uitleg ? ` (${c.uitleg})` : ''}`);
   return [...new Set(fouten)];
 }
@@ -494,7 +498,7 @@ function samenvatting() {
     titel: `${S.kort}: ${sty.naam}`, sub: `${VORMEN[k.vorm]}, ${g(o.lengte / 1000, 2)} m, ${k.plaats === 'buiten' ? 'buiten' : 'binnen'}`, plaats: opm.plaats ?? '', notities: opm.notities ?? '',
     beeld: vooraanzichtBlad(o).replace(/width="400mm" height="[\d.]+mm"/, 'width="800"'),
     foto: () => { if (foto == null) { try { foto = v3d && pagina === 'balustrade' ? v3d.beeld() : ''; } catch { foto = ''; } } return foto; },
-    maten: [['Lengte', `${o.segs.map((x) => Math.round(x.Lh)).join(' + ')} mm${o.segs.length > 1 ? ` (samen ${g(o.lengte / 1000, 2)} m)` : ''}`], ['Hoogte', `${k.H} mm`], ...(o.hoeken ? [['Hoek', `${k.hoek}°`]] : []), ...(k.vorm === 'trap' ? [['Trap', `optrede ${k.optrede} mm, aantrede ${k.aantrede} mm, ${o.treden} treden`]] : []), ...o.dak.filter((e) => e.nodig).map((e) => [`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'})`, `helling ${e.hoek}°, schuin stuk ${Math.round(e.xs)} mm`]), ['Opbouw van de vloer', `${k.opbouw} mm`]],
+    maten: [['Lengte', `${o.segs.map((x) => Math.round(x.Lh)).join(' + ')} mm${o.segs.length > 1 ? ` (samen ${g(o.lengte / 1000, 2)} m)` : ''}`], ['Hoogte', `${k.H} mm`], ...(o.hoeken ? [['Hoek', `${k.hoek}°`]] : []), ...(k.vorm === 'trap' ? [['Trap', `optrede ${k.optrede} mm, aantrede ${k.aantrede} mm, ${o.treden} treden`]] : []), ...o.dak.filter((e) => e.nodig).map((e) => [`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'})`, `helling ${e.hoek}°, schuin stuk ${Math.round(e.xs)} mm`]), ...(k.opbouw > 0 ? [['Opbouw van de vloer', `${k.opbouw} mm`]] : [])],
     keuzes: [['Soort', S.naam], ['Stijl', `${sty.id} ${sty.naam}`], ['Bevestiging', k.bevestiging === 'zij' ? 'tegen de zijkant' : 'bovenop de vloer'], ['Begin', EINDEN[k.begin]?.titel ?? ''], ['Einde', k.eindZelfde ? 'zelfde als het begin' : EINDEN[k.eind]?.titel ?? ''], ...(o.hoeken ? [['Hoeken', [k.hoekAType, k.vorm === 'u' ? k.hoekBType : null].filter(Boolean).map((t) => (t === 'gebogen' ? 'gebogen' : 'verstek')).join(', ')]] : []), ['Leuning', k.soort === 'glasU' && k.hr === 'rond' ? 'U-handregel inox' : LEUNINGEN[k.hr]?.titel ?? k.hr], ...(o.glas ? [['Glas', o.glas.opbouw]] : []), ['Kleur', k.soort === 'glasU' || sty.staander === 'inox' ? 'inox' : `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${k.plaats === 'buiten' ? ', thermisch verzinkt' : ''}`], ['Gebruik (belasting)', NORM.lijnlast[k.cat].naam], ['Plaatsen', kp.plaatsen.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
     prijs: { excl: kp.verkoop, incl: kp.verkoop * f, btw: Math.round((f - 1) * 100), wat: kp.plaatsen.inbegrepen ? 'geplaatst' : 'zonder plaatsen' },
     fouten: [...fouten],

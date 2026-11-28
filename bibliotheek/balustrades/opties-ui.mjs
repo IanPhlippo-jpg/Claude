@@ -8,12 +8,11 @@ import { duim3d } from './opties-duim.mjs';
 import { tegelSectie } from './opties-tegels.mjs';
 import { straalVoor, EINDMAAT } from './details.mjs';
 
-const thema = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia?.('(prefers-color-scheme: dark)').matches) ? 'donker' : 'licht'; };
 const kies = (lijst, waarde, opties) => `<select data-veld="${lijst}">${opties.map(([v, t]) => `<option value="${v}"${String(v) === String(waarde) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
 
 /** zet de tegels in 'vak' voor ontwerp o; wijzig(veranderingen) past de keuzes aan en tekent opnieuw */
 export function toonOpties(vak, o, wijzig) {
-  const k = o.k, C = catalogus(k), th = thema(), Rv = straalVoor(k, o.hrProf, 'verticaal'), uit = [];
+  const k = o.k, C = catalogus(k), th = 'licht', /* de fototjes staan op het lichte tekenvlak, ook in donker */  Rv = straalVoor(k, o.hrProf, 'verticaal'), uit = [];
   const wortel = vak.getRootNode();
   vak.replaceChildren();
   const kop = document.createElement('h2'); kop.className = 'ot-kop'; kop.textContent = 'Details: begin, einde, hoeken en leuning'; kop.style.cssText = 'margin:24px 0 0;font-size:20px'; vak.appendChild(kop);

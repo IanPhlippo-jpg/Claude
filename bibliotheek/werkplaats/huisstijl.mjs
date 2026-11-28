@@ -81,7 +81,7 @@ h1 { font-size: var(--f-3xl); font-weight: 600 } h2 { font-size: var(--f-xl); fo
 .balk .wrap { padding-block: 8px; gap: 8px 16px }
 .merk { font: 600 var(--f-l) var(--tekst); letter-spacing: 0 }
 .matkeus { background: var(--vlak3); border-radius: var(--r2); padding: 3px; gap: 2px }
-.matkeus a { min-width: 0; min-height: 40px; padding: 4px 16px; border-radius: var(--r); color: var(--zacht); align-content: center }
+.matkeus a { min-width: 0; min-height: var(--doel); padding: 4px 16px; border-radius: var(--r); color: var(--zacht); align-content: center }
 .matkeus a b { font: 600 var(--f-m) var(--tekst); letter-spacing: 0; text-transform: none }
 .matkeus a small { font: 400 var(--f-xs) var(--tekst) }
 .matkeus a[data-mat][aria-current] { background: var(--vlak); color: var(--inkt); box-shadow: 0 0 0 1px var(--lijn) }
@@ -109,7 +109,7 @@ h1 { font-size: var(--f-3xl); font-weight: 600 } h2 { font-size: var(--f-xl); fo
 .stijlkop { margin: 24px 0 8px }
 .stijlkop h2 { font-size: var(--f-xl) }
 .filter { gap: 8px; margin-bottom: 16px }
-.filter button, .chips button, .windex button { min-height: 36px; padding: 6px 12px; border-radius: var(--r); border: 1px solid var(--lijn); background: var(--vlak); color: var(--inkt); font: 500 var(--f-s) var(--tekst) }
+.filter button, .chips button, .windex button { min-height: var(--doel); padding: 6px 12px; border-radius: var(--r); border: 1px solid var(--lijn); background: var(--vlak); color: var(--inkt); font: 500 var(--f-s) var(--tekst) }
 .filter button[aria-pressed="true"], .chips button[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-vlak); color: var(--acc-inkt); font-weight: 600 }
 .filter small { color: var(--zacht); font: 400 var(--f-xs) var(--mono) }
 .stijl, .soort, .kaart { border-radius: var(--r2); border-color: var(--lijn); background: var(--vlak) }
@@ -142,7 +142,8 @@ fieldset { margin: 0 0 16px } fieldset:last-child { margin-bottom: 0 }
 /* velden: 44 px, eenheid erin, rood met de reden als de maat niet kan */
 input[type="number"], input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
   font: 400 16px/1.3 var(--tekst); min-height: var(--doel); padding: 8px 12px; border: 1px solid var(--lijn); border-radius: var(--r); background: var(--vlak); color: var(--inkt); width: 100%; min-width: 0 }
-input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums }
+input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
 textarea { min-height: 88px; resize: vertical }
 select { padding-right: 32px }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--acc); outline-offset: -1px; border-color: var(--acc) }
@@ -266,7 +267,7 @@ dl.feiten dd { font-family: var(--mono) }
 .opmeting-vak > .groepkop h2 { font-size: var(--f-xl) }
 .opmeting-vak > .groepkop p { margin: 0; font-size: var(--f-s); color: var(--zacht) }
 .opmeting-vak > .vormkeuze { padding: 16px 16px 0 }
-.opm-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 16px }
+.opm-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 16px; align-items: start }
 .opm-velden .breed { grid-column: span 2 } .opm-velden textarea { min-height: 72px }
 .opmeting-vak > .info { padding: 0 16px 16px; margin: 0 }
 .opmeting-vak .dak, .haaks { border-top: 1px solid var(--lijn2); padding: 16px }
@@ -308,7 +309,7 @@ dl.feiten dd { font-family: var(--mono) }
 :host([data-klant]) [data-intern], :root[data-klant] [data-intern] { display: none !important }
 
 /* meethulp: "Hoe meten?" naast een maatveld, met een schets in een venster (op de gsm schermvullend) */
-.meetknop { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; min-width: 44px; justify-content: flex-end; padding: 0 0 0 8px; margin: -6px 0; border: 0; background: none; color: var(--acc); font: 500 var(--f-xs) var(--tekst); cursor: pointer; white-space: nowrap }
+.meetknop { display: inline-flex; align-items: center; gap: 4px; min-height: var(--doel); min-width: var(--doel); justify-content: flex-end; padding: 0 0 0 8px; margin: 0; border: 0; background: none; color: var(--acc); font: 500 var(--f-xs) var(--tekst); cursor: pointer; white-space: nowrap }
 .meetknop .ic { width: 16px; height: 16px }
 .meetknop:hover { text-decoration: underline; text-underline-offset: 3px }
 dialog.meetvenster { width: min(720px, calc(100vw - 32px)); max-width: none; padding: 0 }
