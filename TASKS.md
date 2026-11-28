@@ -1768,7 +1768,10 @@ elease; README en docs/04 bijgewerkt
 - [x] 3 Opmeetmodus: maten snel invoeren op tablet, duidelijke samenvatting en klantvoorstel; klantweergave met één tik, zonder kostprijs
 - [x] 4 Bedrijfsgegevens instelbaar (naam, logo, btw, contact) in plaats van "Ian"; ook op het prijsdocument en de PDF
 - [~] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
-- [ ] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
+- [~] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
+  - [x] Fable-review gedaan (15 punten); verwerkt: teken vloeropbouw in de meethulp, niet opgemeten = geen voorstel, zijlicht en haaksheid nagekeken, klantweergave incl. btw en blijvend, 44 px overal, één leuningkeuze, geldig tot vanaf vandaag
+  - [ ] Nog open uit de review: plaatsgegevens van de balustrade (binnen/buiten, bevestiging, draagvloer) in het blok Opmeting, een vaste balk met prijs onderaan op de tablet, klantweergave verlaten met een code
+  - [ ] Publiceren op dezelfde link (de coördinator)
 
 ### Uitwerking (agent, 2026-11-28)
 - [~] a Rondgang `e2e/werkplaats-alles.mjs`: elke stijl/soort/toestel op 4 schermmaten (390, 820, 1180, 1440), combinaties op één maat; console, NaN/undefined, maten en prijzen, prijs = kostprijs(), 3D, tekening, overlopen, horizontaal scrollen; samenvatting in JSON
@@ -1780,7 +1783,7 @@ elease; README en docs/04 bijgewerkt
 - [~] g Alle fouten uit de rondgang opgelost; typecheck, qa- en prijstests, e2e/werkplaats.mjs en werkplaats-alles groen
 - [x] i Keuzetegels `werkplaats/keuzetegels.mjs` (groot beeld, lijnschets, titel, één regel) voor "samen kiezen"; balustrades: vorm, soort, bevestiging (de opties van de balustrade-agent komen erin)
 - [ ] h Schermafbeeldingen voor/na (telefoon, tablet, laptop) in werkplaats-shots-v2, herbouwen, graphify update, commits
-- [ ] j Na de merge van balustrade-opties: de nieuwe optietegels in de huisstijl, meethulp voor uitloop, muur in het verlengde en straal, opnieuw de rondgang en de tests
+- [x] j Na de merge van balustrade-opties: de nieuwe optietegels in de huisstijl, meethulp voor uitloop, muur in het verlengde en straal, opnieuw de rondgang en de tests
 
 ## Balustrades: uiteinden, hoeken, overgang trap-bordes en leuningprofiel als tegels met fototjes (2026-11-28)
 - [x] Onderdelen: leuningprofielen (Ø48,3, inox, eik op zadel), buigradii met bron, kappen, flenzen, drager, eik

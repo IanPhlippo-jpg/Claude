@@ -138,7 +138,7 @@ function balStraal() {
   const [x1, y1] = pt(12), [x2, y2] = pt(78), [xm, ym] = pt(45), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   return svg(`<path class="bouw2" d="M${cx} ${cy}L${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}Z"/>` + P(`M${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}`, 'lijn dik')
     + maat(x1, y1, x2, y2, 'koord c', false, -1, 0.3) + maat(mx, my, xm, ym, 'pijl h', true, 1) + P(`M${cx} ${cy}L${r1(mx)} ${r1(my)}`, 'hulp')
-    + T(cx + 6, cy - 8, 'middelpunt', { a: 'start' }) + T(150, 150, 'vloer') + T(270, 70, 'vide') + T(250, 228, 'R = c² / (8 h) + h / 2', { c: 'nm' }), 'Straal van een gebogen hoek (bovenaanzicht)');
+    + T(cx + 6, cy - 8, 'middelpunt', { a: 'start' }) + T(150, 150, 'vloer') + T(x1 - 6, y1 + 18, 'koord c', { a: 'end', c: 'nm' }) + T(270, 70, 'vide') + T(250, 228, 'R = c² / (8 h) + h / 2', { c: 'nm' }), 'Straal van een gebogen hoek (bovenaanzicht)');
 }
 // ---------------------------------------------------------------- fitness
 function fitPlafond() {
