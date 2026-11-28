@@ -1761,3 +1761,11 @@ elease; README en docs/04 bijgewerkt
 - [x] 4 db/user/downloads blijven werken (bewaarde instellingen per product), klantmodus behouden
 - [x] 5 Bouwscript `maak-werkplaats.mjs`, tests (bestaande qa-tests groen + e2e op de nieuwe app), schermafbeeldingen
 - [x] 6 Publiceren als één artifact "Werkplaats" (https://claude.ai/artifact/WPv8LMRyMaKW1d2xLM4x8F); oude drie artifacts blijven tot Ian beslist
+
+## Werkplaats: professioneel uiterlijk voor gebruik bij de klant (opmeting), alles klopt in elke configuratie (2026-11-28)
+- [ ] 1 Inventaris: alle configuraties per product (stijlen × materiaal × opties × maten) en alle schermen; automatische rondgang met schermafbeeldingen op telefoon, tablet en laptop
+- [ ] 2 Eén rustige, professionele huisstijl voor shell en de drie apps (typografie, raster, kleuren, knoppen, velden, iconen); weg met speelse koppen en "vibe coded" details (unslop)
+- [ ] 3 Opmeetmodus: maten snel invoeren op tablet, duidelijke samenvatting en klantvoorstel; klantweergave met één tik, zonder kostprijs
+- [ ] 4 Bedrijfsgegevens instelbaar (naam, logo, btw, contact) in plaats van "Ian"; ook op het prijsdocument en de PDF
+- [ ] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
+- [ ] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
