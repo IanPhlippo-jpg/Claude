@@ -202,7 +202,7 @@ async function faseA(vp) {
       const x = await w.page.evaluate(lees); tekstNa(waar, x);
       await overloop(w.page, waar);
       await drieD(w.page, waar);
-      if (!geschoten.has(c.app)) { geschoten.add(c.app); await w.page.evaluate(() => scrollTo(0, 0)); await w.page.screenshot({ path: join(UIT, 'shots', `${c.app}-${vp.id}.png`), fullPage: true }); }
+      if (!geschoten.has(c.app)) { geschoten.add(c.app); await w.page.evaluate(() => scrollTo(0, 0)); await w.page.screenshot({ path: join(UIT, 'shots', `${c.app}-${vp.id}.png`), fullPage: true, timeout: 120000 }); }
       // de klantsamenvatting: zelfde prijs incl. btw als het model, geen fouten bij een gewone maat
       const s = await w.page.evaluate((id) => { const z = window.werkplaats.app(id).samenvatting(); return { incl: z.prijs.incl, excl: z.prijs.excl, fouten: z.fouten, maten: z.maten }; }, c.app);
       const v = c.verwacht();
@@ -217,7 +217,7 @@ async function faseA(vp) {
       const bedrag = await w.page.evaluate(() => document.getElementById('vs-bedrag')?.textContent ?? '');
       if (!s.fouten.length && bedrag !== `€ ${Math.round(s.incl).toLocaleString('nl-BE')}`) fout('prijs', `${waar} samenvatting`, `toont "${bedrag}", verwacht € ${Math.round(s.incl)}`);
       await overloop(w.page, `${waar} samenvatting`);
-      if (!geschoten.has(`${c.app}-sv`)) { geschoten.add(`${c.app}-sv`); await w.page.screenshot({ path: join(UIT, 'shots', `${c.app}-samenvatting-${vp.id}.png`), fullPage: true }); }
+      if (!geschoten.has(`${c.app}-sv`)) { geschoten.add(`${c.app}-sv`); await w.page.screenshot({ path: join(UIT, 'shots', `${c.app}-samenvatting-${vp.id}.png`), fullPage: true, timeout: 120000 }); }
       tel.controles += 3;
     } catch (e) { fout('stap', waar, e.message.split('\n')[0]); }
     logNa(w, waar); tel.configuraties++;

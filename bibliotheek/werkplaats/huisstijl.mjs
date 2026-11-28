@@ -267,7 +267,7 @@ dl.feiten dd { font-family: var(--mono) }
 .opmeting-vak > .groepkop p { margin: 0; font-size: var(--f-s); color: var(--zacht) }
 .opmeting-vak > .vormkeuze { padding: 16px 16px 0 }
 .opm-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 16px }
-.opm-velden .breed { grid-column: span 2 } .opm-velden textarea { min-height: var(--doel) }
+.opm-velden .breed { grid-column: span 2 } .opm-velden textarea { min-height: 72px }
 .opmeting-vak > .info { padding: 0 16px 16px; margin: 0 }
 .opmeting-vak .dak, .haaks { border-top: 1px solid var(--lijn2); padding: 16px }
 .opmeting-vak .dak h3 { font-size: var(--f-m); margin: 0 0 4px } .opmeting-vak .dak > p { margin: 0 0 8px }

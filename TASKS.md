@@ -1763,9 +1763,20 @@ elease; README en docs/04 bijgewerkt
 - [x] 6 Publiceren als één artifact "Werkplaats" (https://claude.ai/artifact/WPv8LMRyMaKW1d2xLM4x8F); oude drie artifacts blijven tot Ian beslist
 
 ## Werkplaats: professioneel uiterlijk voor gebruik bij de klant (opmeting), alles klopt in elke configuratie (2026-11-28)
-- [ ] 1 Inventaris: alle configuraties per product (stijlen × materiaal × opties × maten) en alle schermen; automatische rondgang met schermafbeeldingen op telefoon, tablet en laptop
-- [ ] 2 Eén rustige, professionele huisstijl voor shell en de drie apps (typografie, raster, kleuren, knoppen, velden, iconen); weg met speelse koppen en "vibe coded" details (unslop)
-- [ ] 3 Opmeetmodus: maten snel invoeren op tablet, duidelijke samenvatting en klantvoorstel; klantweergave met één tik, zonder kostprijs
-- [ ] 4 Bedrijfsgegevens instelbaar (naam, logo, btw, contact) in plaats van "Ian"; ook op het prijsdocument en de PDF
-- [ ] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
+- [~] 1 Inventaris: alle configuraties per product (stijlen × materiaal × opties × maten) en alle schermen; automatische rondgang met schermafbeeldingen op telefoon, tablet en laptop
+- [x] 2 Eén rustige, professionele huisstijl voor shell en de drie apps (typografie, raster, kleuren, knoppen, velden, iconen); weg met speelse koppen en "vibe coded" details (unslop)
+- [x] 3 Opmeetmodus: maten snel invoeren op tablet, duidelijke samenvatting en klantvoorstel; klantweergave met één tik, zonder kostprijs
+- [x] 4 Bedrijfsgegevens instelbaar (naam, logo, btw, contact) in plaats van "Ian"; ook op het prijsdocument en de PDF
+- [~] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
 - [ ] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
+
+### Uitwerking (agent, 2026-11-28)
+- [~] a Rondgang `e2e/werkplaats-alles.mjs`: elke stijl/soort/toestel op 4 schermmaten (390, 820, 1180, 1440), combinaties op één maat; console, NaN/undefined, maten en prijzen, prijs = kostprijs(), 3D, tekening, overlopen, horizontaal scrollen; samenvatting in JSON
+- [x] b Huisstijl `werkplaats/huisstijl.mjs`: één lettertype + mono, rustig palet met één accent, 8 px-raster, knoppen/velden/tabs/tabellen, lijniconen; shell en drie apps; licht standaard, donker werkt
+- [x] c Velden voor de opmeting: eenheden naast het veld, inputmode decimal, steppers, min/max met de reden; foute of normbrekende waarde = rode rand + reden + norm, en blokkeert de klantsamenvatting
+- [x] d Meethulp per maatveld (inline SVG, "Hoe meten?", groot op de telefoon): balustrades (lengte, hoogte, trap, schuin dak, hoeken, vloer/zijkant, muur-tot-muur), deuren (opening, muurdikte, vloeropbouw, pivotplaats, haaksheid), fitness (plafond, vloer, verankering)
+- [x] e Opmeting: maten eerst, klantsamenvatting (beeld, keuzes, maten, prijs incl. btw, geldigheid), Klantweergave met één tik (werkplaatsroutes sturen om), Nieuwe opmeting en lijst per klant in de db
+- [x] f Instellingen ▸ Bedrijf (naam, logo, adres, btw, telefoon, e-mail, IBAN, geldigheid) in kop, samenvatting, prijsdocument en PDF; nergens nog "Ian"
+- [~] g Alle fouten uit de rondgang opgelost; typecheck, qa- en prijstests, e2e/werkplaats.mjs en werkplaats-alles groen
+- [x] i Keuzetegels `werkplaats/keuzetegels.mjs` (groot beeld, lijnschets, titel, één regel) voor "samen kiezen"; balustrades: vorm, soort, bevestiging (de opties van de balustrade-agent komen erin)
+- [ ] h Schermafbeeldingen voor/na (telefoon, tablet, laptop) in werkplaats-shots-v2, herbouwen, graphify update, commits
