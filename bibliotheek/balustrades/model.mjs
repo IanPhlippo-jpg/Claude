@@ -8,6 +8,8 @@
 import { PROFIEL, SOORTEN, STIJL, ANKER, RAND, GLASOPBOUW, PATROON, RANDAFSTAND } from './onderdelen.mjs';
 import { NORM, vereisteHoogte, nietBeklimbaar, trapDriehoek } from './normen.mjs';
 import { kiesStaander, kiesGlas, kiesAnkerU } from './bereken.mjs';
+import { EINDEN, HOEKTYPES, HOEKZIJDEN, OVERGANGEN, LEUNINGEN, geldig, leuningProf } from './opties-catalogus.mjs';
+import { eindDetails, hoekBogen, overgangPad, padDeel, EINDMAAT } from './details.mjs';
 
 export const STD = {
   soort: 'spijlen', stijl: 'S1', vorm: 'recht', plaats: 'binnen', L1: 4000, L2: 2500, L3: 2500, hoek: 90, optrede: 180, aantrede: 250,
@@ -26,8 +28,13 @@ export const STD = {
   sectieMax: 3000,
   // wat Ian heeft nagekeken (P1-8): ids uit nakijkLijst()
   nagekeken: [],
+  // uiteinden, hoeken, overgang trap-bordes (keuze van Ian 2026-11-28; zie opties-catalogus.mjs): het type per uiteinde,
+  // de doorloop van de leuning voorbij de paal (mm), de opening tot een muur in het verlengde (mm, -1 = geen muur)
+  begin: 'paal', eind: 'paal', eindZelfde: true, beginUitloop: 0, eindUitloop: 0, beginWand: -1, eindWand: -1,
+  hoekAType: 'verstek', hoekAR: 300, hoekAZijde: 'vide', hoekBType: 'verstek', hoekBR: 300, hoekBZijde: 'vide',
+  overgang: 'knik', Htrap: 900,
 };
-export const GRENZEN = { L: [600, 12000], H: [900, 1300], hoek: [60, 170], optrede: [140, 220], aantrede: [200, 340], afstand: [300, 2000], tussenruimte: [40, 150], vloerdikte: [180, 400], helling: [15, 60], muur: [0, 2500], spleet: [10, 150], opbouw: [0, 200], windHoogte: [1, 100], sectieMax: [1200, 6000] };
+export const GRENZEN = { L: [600, 12000], H: [900, 1300], hoek: [60, 170], optrede: [140, 220], aantrede: [200, 340], afstand: [300, 2000], tussenruimte: [40, 150], vloerdikte: [180, 400], helling: [15, 60], muur: [0, 2500], spleet: [10, 150], opbouw: [0, 200], windHoogte: [1, 100], sectieMax: [1200, 6000], uitloop: [0, 600], wand: [0, 300], hoekR: [100, 2000], Htrap: [900, 1100] };
 export const ONDERGRONDEN = { beton: 'Volle betonplaat', welfsel: 'Holle welfsels', hout: 'Houten roostering', staal: 'Stalen ligger', metselwerk: 'Metselwerk' };
 export const VORMEN = { recht: 'Recht', hoek: 'Met een hoek (L)', u: 'Twee hoeken (U)', trap: 'Langs een trap' };
 /** muurplaat aan een laag uiteinde onder het dak: lasergesneden 80 x h x 8, 2 ankers M10 in het knieschot */
@@ -74,6 +81,38 @@ export function normaliseer(in0 = {}) {
   if (k.anker === 'keil' && k.opbouw > 0 && k.ondergrond === 'beton') m.push(`Door de opbouw van ${k.opbouw} mm past geen keilbout (klemlengte): chemisch anker met een langere stang.`);
   const st = STIJL(k.soort, k.stijl);
   k.hr = k.handregel === 'stijl' || !S.handregels.includes(k.handregel) ? st.handregel : k.handregel;
+  // ---- leuning, uiteinden, hoeken en overgang (zie opties-catalogus.mjs)
+  const ja = (v) => v === true || v === 'true' || v === 1;
+  { const g = geldig('leuning', k.hr, k); if (!g.ok) { m.push(`Leuning ${LEUNINGEN[k.hr]?.titel ?? k.hr}: ${g.reden} De leuning van de stijl is gekozen.`); k.hr = st.handregel; } }
+  k.eindZelfde = k.eindZelfde === undefined ? true : ja(k.eindZelfde);
+  if (k.eindZelfde) { k.eind = k.begin; k.eindUitloop = k.beginUitloop; }
+  for (const kant of ['begin', 'eind']) {
+    if (!EINDEN[k[kant]]) k[kant] = 'paal';
+    const u = Number(k[kant + 'Uitloop']), w = Number(k[kant + 'Wand']);
+    k[kant + 'Uitloop'] = Number.isFinite(u) ? klem(Math.round(u), GRENZEN.uitloop) : 0;
+    k[kant + 'Wand'] = Number.isFinite(w) && w >= 0 ? klem(Math.round(w), GRENZEN.wand) : -1;
+    const g = geldig('einde', k[kant], k, kant);
+    if (!g.ok) { m.push(`${kant === 'begin' ? 'Begin' : 'Einde'}: ${EINDEN[k[kant]].titel} kan hier niet. ${g.reden} De eindpaal is gekozen.`); k[kant] = 'paal'; }
+    if (!['paal', 'krul', 'rond', 'terug-muur', 'terug-paal'].includes(k[kant]) || k.soort === 'glasU') k[kant + 'Uitloop'] = 0;
+  }
+  const nHoek = k.vorm === 'hoek' ? 1 : k.vorm === 'u' ? 2 : 0, th = rad(180 - k.hoek), lengte = [k.L1, k.L2, k.L3];
+  for (const [i, X] of ['A', 'B'].entries()) {
+    const T = `hoek${X}`;
+    if (!HOEKTYPES[k[T + 'Type']]) k[T + 'Type'] = 'verstek';
+    if (!HOEKZIJDEN[k[T + 'Zijde']]) k[T + 'Zijde'] = 'vide';
+    const R = Number(k[T + 'R']); k[T + 'R'] = Number.isFinite(R) ? klem(Math.round(R), GRENZEN.hoekR) : STD[T + 'R'];
+    if (i >= nHoek) continue;
+    const g = geldig('hoek', k[T + 'Type'], k);
+    if (!g.ok) { m.push(`Hoek ${i + 1}: ${HOEKTYPES[k[T + 'Type']].titel} kan hier niet. ${g.reden} In verstek gezet.`); k[T + 'Type'] = 'verstek'; continue; }
+    if (k[T + 'Type'] === 'gebogen') {
+      // de boog moet passen: raaklengte ≤ 40 % van de kortste lijn, boog tussen de twee staanders ≤ de grootste staanderafstand van de soort
+      const Rmax = Math.floor(Math.min((0.4 * Math.min(lengte[i], lengte[i + 1])) / Math.tan(th / 2), S.maxAfstand / th) / 10) * 10;
+      if (k[T + 'R'] > Rmax) { m.push(`Hoek ${i + 1}: straal ${k[T + 'R']} mm past niet (te lange boog of te korte lijn); ${Rmax} mm gekozen.`); k[T + 'R'] = Rmax; }
+    }
+  }
+  if (!OVERGANGEN[k.overgang]) k.overgang = 'knik';
+  if (k.overgang !== 'knik') { const g = geldig('overgang', k.overgang, k); if (!g.ok) { if (k.vorm === 'trap' && k.L2 > 0) m.push(`Overgang trap-bordes: ${OVERGANGEN[k.overgang].titel} kan hier niet. ${g.reden} Knik gekozen.`); k.overgang = 'knik'; } }
+  const ht = Number(k.Htrap); k.Htrap = Number.isFinite(ht) ? klem(Math.round(ht), [GRENZEN.Htrap[0], Math.max(GRENZEN.Htrap[0], Math.min(GRENZEN.Htrap[1], k.H))]) : STD.Htrap;
   if (k.afstand !== 'auto') { const a = Number(k.afstand); k.afstand = Number.isFinite(a) ? klem(Math.round(a), GRENZEN.afstand) : 'auto'; }
   return { k, meldingen: m };
 }
@@ -81,7 +120,9 @@ export function normaliseer(in0 = {}) {
 /** de lijn: segmenten met beginpunt, richting, horizontale lengte en helling */
 export function segmenten(k) {
   const alfa = k.vorm === 'trap' ? Math.atan(k.optrede / k.aantrede) : 0;
-  const def = k.vorm === 'recht' ? [[k.L1, 0, 0]] : k.vorm === 'hoek' ? [[k.L1, 0, 0], [k.L2, 180 - k.hoek, 0]] : k.vorm === 'u' ? [[k.L1, 0, 0], [k.L2, 180 - k.hoek, 0], [k.L3, 180 - k.hoek, 0]]
+  // per hoek de zijde: een binnenhoek (rond een vide) draait naar de val-kant (+N), een buitenhoek (rond een terras) ervan weg
+  const zz = (X) => (k[`hoek${X}Zijde`] === 'balkon' ? -1 : 1);
+  const def = k.vorm === 'recht' ? [[k.L1, 0, 0]] : k.vorm === 'hoek' ? [[k.L1, 0, 0], [k.L2, zz('A') * (180 - k.hoek), 0]] : k.vorm === 'u' ? [[k.L1, 0, 0], [k.L2, zz('A') * (180 - k.hoek), 0], [k.L3, zz('B') * (180 - k.hoek), 0]]
     : [[k.L1, 0, alfa], ...(k.L2 > 0 ? [[k.L2, 0, 0]] : [])];
   const segs = []; let p = [0, 0, 0], richting = 0;
   def.forEach(([L, draai, a], i) => {
@@ -91,16 +132,25 @@ export function segmenten(k) {
     s.punt = (t) => [s.p0[0] + d[0] * t, s.p0[1] + d[1] * t, s.p0[2] + Math.tan(a) * t];
     segs.push(s); p = s.punt(L);
   });
+  // gebogen hoeken: de raaklengte T op beide lijnen (de staanders staan op de raakpunten)
+  for (const s of segs) {
+    if (!s.i || !s.draai) continue;
+    const X = s.i === 1 ? 'A' : 'B';
+    if (k[`hoek${X}Type`] !== 'gebogen') continue;
+    s.boogR = k[`hoek${X}R`]; s.boogT = s.boogR * Math.tan(rad(Math.abs(s.draai)) / 2); segs[s.i - 1].boogUitT = s.boogT;
+  }
   return segs;
 }
 
-/** hoogte van de handregel (mm): plat 50x8, rond Ø42,4, koker 50x30 liggend */
-export const HRH = { rond: 42.4, plat: 8, koker: 30, geen: 0 };
+/** hoogte van de handregel (mm): plat 50x8, rond Ø42,4 of Ø48,3, koker 50x30 liggend, inox Ø42,4, eik 70x27 */
+export const HRH = { rond: 42.4, rond48: 48.3, inox: 42.4, plat: 8, koker: 30, hout: 27, geen: 0 };
 /** het profiel van de handregel */
-export const hrProfiel = (k) => (k.hr === 'rond' ? (k.soort === 'glasstaal' ? 'inox42' : 'buis42') : k.hr === 'koker' ? 'koker50x30x3' : 'plat50x8');
+export const hrProfiel = leuningProf;
+/** de handregel staat op dragers (inox, niet gelast) */
+export const opDragers = (k) => (k.soort === 'glasstaal' && k.hr === 'rond') || k.hr === 'inox';
 /** de vaste maten in de hoogte (mm boven de vloerlijn of de trapneuslijn), per soort en handregel */
 export function hoogtes(k, trap = false) {
-  const hr = k.hr, H = k.H, onder = trap ? NORM.openingTrap.v : 70;
+  const hr = k.hr, H = trap && k.vorm === 'trap' && k.overgang === 'zwanenhals' ? k.Htrap ?? k.H : k.H, onder = trap ? NORM.openingTrap.v : 70;
   const hrH = HRH[hr] ?? 0;
   const h = { H, hrH, onder };
   if (k.soort === 'glasU') { h.glasOnder = k.bevestiging === 'zij' ? -100 : 10; h.glasBoven = H - (hr === 'rond' ? 30 : 0); h.profiel = 110; return h; }
@@ -109,9 +159,10 @@ export function hoogtes(k, trap = false) {
     h.glasOnder = trap ? 50 : 80; h.glasBoven = h.staanderTop - 60;
     return h;
   }
-  h.staanderTop = H - hrH;
-  h.bovenregel = hr === 'rond' ? [H - 42.4 - 70 - 20, H - 42.4 - 70] : null; // koker 40x20 onder de ronde handregel (opening 70)
-  h.vulTop = h.bovenregel ? h.bovenregel[0] : H - hrH;
+  if (hr === 'inox') { h.staanderTop = H - 42.4 - 50; h.bovenregel = [h.staanderTop - 20, h.staanderTop]; } // inox op dragers van 50 mm boven een bovenregel
+  else if (hr === 'hout') { h.staanderTop = H - hrH - 8; h.zadel = [h.staanderTop, h.staanderTop + 8]; h.bovenregel = null; } // eik op een zadel plat 40x8
+  else { h.staanderTop = H - hrH; h.bovenregel = hr === 'rond' || hr === 'rond48' ? [H - hrH - 70 - 20, H - hrH - 70] : null; } // koker 40x20 onder de ronde handregel (opening 70)
+  h.vulTop = h.bovenregel ? h.bovenregel[0] : h.staanderTop;
   h.onderregel = [onder, onder + 20];
   return h;
 }
@@ -198,12 +249,14 @@ function paneelVorm(s, offN, z0, boven) {
 export function ontwerp(keuzes = {}) {
   const { k, meldingen } = normaliseer(keuzes);
   const S = SOORTEN[k.soort], st = STIJL(k.soort, k.stijl), segs = segmenten(k);
-  const o = { k, S, st, segs, meldingen, staanders: [], delen: [], panelen: [], klemmen: [], platen: [], ankers: [], muurAnkers: [], openingen: [], vulling: [], secties: [], werfnaden: [], hoeken: 0, knikken: 0, lengte: segs.reduce((t, s) => t + s.L3, 0) };
+  const o = { k, S, st, segs, meldingen, staanders: [], delen: [], panelen: [], klemmen: [], platen: [], ankers: [], muurAnkers: [], openingen: [], vulling: [], secties: [], werfnaden: [], bogen: [], einden: {}, eindKoop: [], kappen: [], hoeken: 0, knikken: 0, lengte: segs.reduce((t, s) => t + s.L3, 0) };
   o.hoeken = segs.filter((s) => s.i > 0 && s.draai).length; o.knikken = segs.filter((s, i) => i > 0 && s.alfa !== segs[i - 1].alfa).length;
   o.trapLengte = segs.filter((s) => s.alfa).reduce((t, s) => t + s.L3, 0);
   o.vereist = vereisteHoogte(k); o.klim = nietBeklimbaar(k);
   if (k.vorm === 'trap') { o.treden = Math.max(1, Math.round(segs[0].Lh / k.aantrede)); o.trede = { g: segs[0].Lh / o.treden, r: (segs[0].Lh / o.treden) * Math.tan(segs[0].alfa) }; }
   o.dak = dakEinden(k, segs); o.dakKnikken = o.dak.filter((e) => e.nodig).length;
+  // onder het dak: een muurplaat als Ian ze kiest, flenzen in plaats van een muurplaat bij 'tegen de muur: flenzen'
+  for (const e of o.dak) { if (e.nodig && k[e.kant] === 'muur-plaat' && k.soort !== 'glasU') e.muurplaat = true; if (k[e.kant] === 'muur-flens') e.muurplaat = false; }
   for (const e of o.dak) if (!e.nodig) meldingen.push(`${e.kant === 'begin' ? 'Begin' : 'Einde'}: het dak staat aan de muur al hoog genoeg (${e.muur} mm ≥ H + spleet); er is geen afschuining nodig.`);
   o.vl = (s, t) => verlaging(o, s, t);
   o.hrProf = hrProfiel(k);
@@ -225,9 +278,13 @@ export function ontwerp(keuzes = {}) {
     const eA = eerste ? o.dak.find((e) => e.nodig && e.kant === 'begin') : null, eB = laatste ? o.dak.find((e) => e.nodig && e.kant === 'eind') : null;
     // langs de trap (P2-1): de voetplaat ligt volledig op een trede; de knikstaander staat op de laatste trede
     const tBegin = eerste ? (eA ? tWand : trap ? Math.max(P.b, bp) / 2 : P.b / 2) : naTrap ? -bp / 2 : 0;
-    const begin = eA?.muurplaat ? { t: MUURPLAAT.t / 2, w: MUURPLAAT.t, muur: true } : { t: tBegin, w: P.b };
+    // tegen de muur: een muurplaat of flenzen in plaats van de eindstaander; een gebogen hoek: een staander op elk raakpunt
+    const FL = EINDMAAT.flens.t, muurA = eerste && k.begin.startsWith('muur-'), muurB = laatste && k.eind.startsWith('muur-');
+    let begin = eA?.muurplaat || (muurA && k.begin === 'muur-plaat') ? { t: MUURPLAAT.t / 2, w: MUURPLAAT.t, muur: true } : muurA ? { t: FL / 2, w: FL, muur: true, flens: true } : { t: tBegin, w: P.b };
+    if (!eerste && s.boogT) begin = { t: s.boogT, w: P.b, boog: true };
     const tEinde = laatste ? s.Lh - (eB ? tWand : trap ? Math.max(P.b, bp) / 2 : P.b / 2) : trap ? s.Lh - bp / 2 : s.Lh;
-    const einde = eB?.muurplaat ? { t: s.Lh - MUURPLAAT.t / 2, w: MUURPLAAT.t, muur: true } : { t: tEinde, w: P.b };
+    let einde = eB?.muurplaat || (muurB && k.eind === 'muur-plaat') ? { t: s.Lh - MUURPLAAT.t / 2, w: MUURPLAAT.t, muur: true } : muurB ? { t: s.Lh - FL / 2, w: FL, muur: true, flens: true } : { t: tEinde, w: P.b };
+    if (!laatste && s.boogUitT) einde = { t: s.Lh - s.boogUitT, w: P.b };
     // een staander onder elke knik van de handregel (als er plaats is)
     const vast = [begin];
     for (const e of [eA, eB].filter(Boolean).sort((a, b) => a.tKnik - b.tKnik)) {
@@ -252,24 +309,32 @@ export function ontwerp(keuzes = {}) {
     s.velden = alle.slice(1).map((b, j) => ({ ta: alle[j].t + alle[j].w / 2, tb: b.t - b.w / 2, muurA: !!alle[j].muur, muurB: !!b.muur }));
     s.veld3 = Math.max(...alle.slice(1).map((b, j) => (b.t - alle[j].t) / Math.cos(s.alfa))); s.veldH = Math.max(...alle.slice(1).map((b, j) => b.t - alle[j].t));
     const zTrede = (t) => (trap ? Math.min(o.treden - 1, Math.max(0, Math.floor((t + 1e-6) / g))) * o.trede.r : null);
-    alle.forEach((x, j) => { if ((j === 0 && !eerste) || x.muur) return; const zt = zTrede(x.t); o.staanders.push({ seg: s.i, t: x.t, p: s.punt(x.t), zVoet: zt == null ? null : s.p0[2] + zt, trede: zt == null ? null : Math.round(zt / o.trede.r) + 1, hoek: j === alle.length - 1 && !laatste, eind: (eerste && j === 0) || (laatste && j === alle.length - 1), knik: !!x.knik, wand: (eA && eerste && j === 0) || (eB && laatste && j === alle.length - 1) }); });
+    alle.forEach((x, j) => { if ((j === 0 && !eerste && !x.boog) || x.muur) return; const zt = zTrede(x.t); o.staanders.push({ seg: s.i, t: x.t, p: s.punt(x.t), zVoet: zt == null ? null : s.p0[2] + zt, trede: zt == null ? null : Math.round(zt / o.trede.r) + 1, hoek: j === alle.length - 1 && !laatste, eind: (eerste && j === 0) || (laatste && j === alle.length - 1), kant: eerste && j === 0 ? 'begin' : laatste && j === alle.length - 1 ? 'eind' : null, boog: !!x.boog || (j === alle.length - 1 && !laatste && !!s.boogUitT), knik: !!x.knik, wand: (eA && eerste && j === 0) || (eB && laatste && j === alle.length - 1) }); });
   }
   o.afstand = Math.max(...segs.map((s) => s.veld3));
   const h = hoogtes(k);
   const offN = zij ? 10 + 30 + P.h / 2 : 0; // zij: plaat 10 + afstandhouder 30 voor de vloerrand
   o.offN = offN;
+  // de handregel inkorten: tegen een paal met kap, tegen de flens, aan een gebogen hoek en aan de overgang trap-bordes
+  const sA = segs[0], sB = segs[segs.length - 1];
+  if (k.begin.startsWith('paal-')) sA.hrVan = sA.steunen[0].t + P.b / 2; else if (k.begin === 'muur-flens') sA.hrVan = EINDMAAT.flens.t;
+  if (k.eind.startsWith('paal-')) sB.hrTot = sB.steunen[sB.steunen.length - 1].t - P.b / 2; else if (k.eind === 'muur-flens') sB.hrTot = sB.Lh - EINDMAAT.flens.t;
+  for (const s of segs) { if (s.boogT) s.hrVan = s.boogT; if (s.boogUitT) s.hrTot = s.Lh - s.boogUitT; }
+  o.overgang = overgangPad(o, { P, offN, hoogtes, knikT: k.vorm === 'trap' && segs.length > 1 ? segs[0].steunen[segs[0].steunen.length - 1].t : 0 });
+  if (o.overgang) { segs[0].hrTot = o.overgang.trapTot; segs[1].hrVan = o.overgang.videVan; o.dipF = { seg: 1, f: o.overgang.dip }; }
   const NN = (s) => s.N;
   const buiten = k.plaats === 'buiten', dGat = buiten ? 10 : 6;
   // staanders
   for (const [i, sp] of o.staanders.entries()) {
     const s = segs[sp.seg], hh = hoogtes(k, !!s.alfa), voet = add(sp.p, NN(s), offN), vl = o.vl(s, sp.t);
-    const drager = k.soort === 'glasstaal' && k.hr === 'rond';
+    const kapE = !!sp.kant && k[sp.kant].startsWith('paal-'), drager = opDragers(k) && !kapE;
     const zb = (sp.zVoet ?? sp.p[2]) - (diep ? opb : 0); // onderkant van de voetplaat (absoluut)
-    const z1 = hh.staanderTop - vl.v, za = zij ? sp.p[2] - 250 - opb : zb + o.voet.t;
+    const z1 = kapE ? hh.H + EINDMAAT.kapBoven.v : hh.staanderTop - vl.v + (o.overgang?.soort === 'zwanenhals' && sp.seg === 0 && sp.hoek ? o.overgang.sagitta : 0), za = zij ? sp.p[2] - 250 - opb : zb + o.voet.t;
     const schuin = vl.v > 0.5 && !drager && !sp.knik;
     const deel = { rol: 'staander', prof: keus.prof, a: [voet[0], voet[1], za], b: [voet[0], voet[1], voet[2] + z1], zaag: [0, schuin ? r1(vl.th) : 0], zin: [1, 1], seg: s.i, N: s.N, cat: 'basis', nr: i, trede: sp.trede, ...(schuin ? { snijB: snijDak(s, vl), dak: { hoek: r1(vl.th) } } : {}) };
     // ontluchtingsgaten (P2-10): diagonaal onder en boven, en achter elke regel (de regel is open in de staander)
     const L = deel.b[2] - deel.a[2], regels = k.soort === 'spijlen' || (k.soort === 'staven' && st.vulling === 'plaat') ? [hh.onderregel ? (hh.onderregel[0] + hh.onderregel[1]) / 2 : null, k.soort === 'spijlen' && hh.bovenregel ? (hh.bovenregel[0] + hh.bovenregel[1]) / 2 : null].filter((x) => x != null) : [];
+    if (kapE) { deel.kantEind = sp.kant; if (k[sp.kant] === 'paal-schuin') { const u = sp.kant === 'begin' ? s.d.map((x) => -x) : s.d, tn = Math.tan(rad(30)); deel.zaag = [0, 30]; deel.snijB = [u[0] * tn, u[1] * tn, 1]; } }
     deel.ontlucht = [{ z: 25, d: dGat, kant: 'onder' }, { z: Math.round(L - 25), d: dGat, kant: 'boven' }, ...regels.map((z) => ({ z: Math.round(voet[2] + z - deel.a[2]), d: dGat, kant: 'achter de regel' }))];
     o.delen.push(deel);
     if (zij) {
@@ -284,7 +349,14 @@ export function ontwerp(keuzes = {}) {
     if (drager) o.delen.push({ rol: 'drager', prof: 'koop', koop: 'handregeldrager', a: [voet[0], voet[1], voet[2] + z1], b: [voet[0], voet[1], voet[2] + z1 + 50], seg: s.i, N: s.N, cat: 'basis' });
   }
   // handregel per segment (verstek op de hoeken en de knik van de trap; onder het dak een knik waar hij horizontaal wordt)
-  for (const s of segs) handregel(o, s, (t) => hoogtes(k, !!s.alfa).H - hoogtes(k, !!s.alfa).hrH / 2 - o.vl(s, t).d, offN, { prof: o.hrProf });
+  for (const s of segs) {
+    const hs = hoogtes(k, !!s.alfa);
+    if (k.hr === 'hout') handregel(o, s, (t) => hs.zadel[0] + 4 - o.vl(s, t).d, offN, { prof: 'plat40x8z', rol: 'zadel' });
+    handregel(o, s, (t) => hs.H - hs.hrH / 2 - o.vl(s, t).d, offN, { prof: o.hrProf });
+  }
+  if (o.overgang) o.delen.push(padDeel('handregelboog', o.hrProf, o.overgang.r, 0, segs[0].N, { cat: 'trap', vlak: 'verticaal', buigvlak: 'zacht', overgang: o.overgang.soort }));
+  // muurplaat aan een uiteinde tegen de muur (niet onder het dak)
+  for (const kant of ['begin', 'eind']) if (k[kant] === 'muur-plaat' && !o.dak.some((e) => e.kant === kant && e.muurplaat)) muurplaatEind(o, kant, offN);
   // muurplaten aan de lage uiteinden
   for (const e of o.dak.filter((x) => x.muurplaat)) muurplaat(o, e, offN);
   // de vulling per veld
@@ -301,6 +373,10 @@ export function ontwerp(keuzes = {}) {
       if (s.alfa && !k.trapboom && k.trapPlint) trapPlint(o, s, veld, k.soort === 'glasstaal' ? hh.glasOnder - 10 : hh.onder, offN);
     }
   }
+  // gebogen hoeken, uiteinden en de opening tot een muur in het verlengde
+  hoekBogen(o, { P, offN, hoogtes });
+  eindDetails(o, { P, offN, hoogtes });
+  for (const kant of ['begin', 'eind']) { const w = k[kant + 'Wand']; if (w >= 0 && !k[kant].startsWith('muur-')) o.openingen.push({ wat: `${kant === 'begin' ? 'begin' : 'einde'}: tussen de balustrade en de muur in het verlengde`, mm: w, max: NORM.opening.v }); }
   // openingen tussen de staander en de vulling, en onderaan
   o.openingen.push({ wat: k.soort === 'glasstaal' ? 'onder het glas' : plintAan(k, o) ? 'onder de plint' : 'onder de onderregel', mm: k.soort === 'glasstaal' ? hoogtes(k).glasOnder : plintAan(k, o) ? 50 : hoogtes(k).onder, max: NORM.opening.v });
   if (o.staanders.some((x) => x.wand)) o.openingen.push({ wat: 'tussen het knieschot en de eindstaander', mm: r1(tWand - P.b / 2), max: NORM.opening.v });
@@ -390,7 +466,7 @@ function secties(o, P) {
         const t = pts[j - 1];
         o.secties.push({ nr: nr++, seg: s.i, van, tot: t });
         o.werfnaden.push({ seg: s.i, t, soort: 'veld' });
-        if (P) splitsHandregel(o, s.i, t + P.b / 2);
+        if (P) { splitsHandregel(o, s.i, t + P.b / 2); if (k.hr === 'hout') splitsHandregel(o, s.i, t + P.b / 2, 'zadel'); }
         van = t;
       }
     }
@@ -401,9 +477,9 @@ function secties(o, P) {
   o.werfnaden.forEach((n, i) => { sinds += o.secties[i].lengte; if (buiten && sinds >= 6000 - 1) { n.uitzet = true; sinds = 0; } });
 }
 /** de handregel van segment seg in twee stukken op t (werfnaad met insteekmof) */
-function splitsHandregel(o, seg, t) {
+function splitsHandregel(o, seg, t, rol = 'handregel') {
   const s = o.segs[seg], proj = (p) => (p[0] - s.p0[0]) * s.d[0] + (p[1] - s.p0[1]) * s.d[1];
-  const i = o.delen.findIndex((d) => d.rol === 'handregel' && d.seg === seg && Math.min(proj(d.a), proj(d.b)) < t - 1 && Math.max(proj(d.a), proj(d.b)) > t + 1);
+  const i = o.delen.findIndex((d) => d.rol === rol && d.seg === seg && Math.min(proj(d.a), proj(d.b)) < t - 1 && Math.max(proj(d.a), proj(d.b)) > t + 1);
   if (i < 0) return;
   const d = o.delen[i], ta = proj(d.a), tb = proj(d.b), f = (t - ta) / (tb - ta), m = d.a.map((x, j) => x + (d.b[j] - x) * f);
   const A = { ...d, b: m, zaag: [d.zaag[0], 0], zin: [d.zin[0], 1], vlakB: null, snijB: null, werfnaad: 'B' }, B = { ...d, a: m, zaag: [0, d.zaag[1]], zin: [1, d.zin[1]], vlakA: null, snijA: null, werfnaad: 'A' };
@@ -417,13 +493,14 @@ function splitsHandregel(o, seg, t) {
  * hart boven de lijn. Op de hoeken en de trapknik verstek (de helft van de hoek), onder het dak: aan de muur schuin
  * (verticaal tegen het knieschot), op de knik verstek (de helft van de helling).
  */
-function handregel(o, s, hart, offN, { prof, koop = null }) {
+function handregel(o, s, hart, offN, { prof, koop = null, rol = 'handregel' }) {
   const segs = o.segs, eerste = s.i === 0, laatste = s.i === segs.length - 1;
   const [vA, vB] = verstekken(segs, s);
   const eA = eerste ? o.dak.find((e) => e.nodig && e.kant === 'begin') : null, eB = laatste ? o.dak.find((e) => e.nodig && e.kant === 'eind') : null;
-  const grens = [{ t: 0, zaag: eA ? deg(eA.thE) : vA, vlak: eA ? null : !eerste && (s.draai ? 'plan' : 'helling'), muur: !!eA }];
+  const eigenA = s.hrVan != null && !eA, eigenB = s.hrTot != null && !eB;
+  const grens = [{ t: s.hrVan ?? 0, zaag: eA ? deg(eA.thE) : eigenA ? 0 : vA, vlak: eA || eigenA ? null : !eerste && (s.draai ? 'plan' : 'helling'), muur: !!eA }];
   for (const e of [eA, eB].filter(Boolean).sort((a, b) => a.tKnik - b.tKnik)) grens.push({ t: e.tKnik, zaag: deg(e.thE) / 2, vlak: 'helling', knik: e });
-  grens.push({ t: s.Lh, zaag: eB ? deg(eB.thE) : vB, vlak: eB ? null : !laatste && (segs[s.i + 1].draai ? 'plan' : 'helling'), muur: !!eB });
+  grens.push({ t: s.hrTot ?? s.Lh, zaag: eB ? deg(eB.thE) : eigenB ? 0 : vB, vlak: eB || eigenB ? null : !laatste && (segs[s.i + 1].draai ? 'plan' : 'helling'), muur: !!eB });
   const P = (t) => add(add(s.punt(t), s.N, offN), [0, 0, hart(t)]);
   for (let i = 0; i < grens.length - 1; i++) {
     const a = grens[i], b = grens[i + 1];
@@ -434,12 +511,20 @@ function handregel(o, s, hart, offN, { prof, koop = null }) {
     // snijvlakken: verticaal tegen de muur; op de knik de bissectrice van de twee richtingen
     const bis = (e) => { const ss = e.kant === 'begin' ? [s.d[0] * e.cE, s.d[1] * e.cE, Math.sin(e.thE)] : [s.d[0] * e.cE, s.d[1] * e.cE, -Math.sin(e.thE)]; const m = [ss[0] + hor[0], ss[1] + hor[1], ss[2] + hor[2]]; const n = Math.hypot(...m); return m.map((x) => x / n); };
     const snij = (g) => (g.muur ? hor : g.knik ? bis(g.knik) : null);
-    const d = { rol: 'handregel', prof: koop ? 'koop' : prof, ...(koop ? { koop, L: l } : {}), a: pa, b: pb, zaag: [r1(a.zaag), r1(b.zaag)], zin: schuin ? [1, -1] : [1, 1], seg: s.i, N: s.N, cat: 'basis', vlakA: a.vlak, vlakB: b.vlak, snijA: snij(a), snijB: snij(b) };
+    const d = { rol, prof: koop ? 'koop' : prof, ...(koop ? { koop, L: l } : {}), a: pa, b: pb, zaag: [r1(a.zaag), r1(b.zaag)], zin: schuin ? [1, -1] : [1, 1], seg: s.i, N: s.N, cat: 'basis', vlakA: a.vlak, vlakB: b.vlak, snijA: snij(a), snijB: snij(b) };
     if (schuin) { const e = a.knik ?? b.knik ?? eA ?? eB; d.dak = { hoek: r1(deg(e.thE)), horizontaal: Math.round(b.t - a.t) }; }
     o.delen.push(d);
   }
 }
 
+/** muurplaat aan een uiteinde tegen de muur (gekozen, niet onder het dak): 80 x h x 8 tot onder de handregel, 2 ankers (3 boven 600 mm) */
+function muurplaatEind(o, kant, offN) {
+  const s = kant === 'begin' ? o.segs[0] : o.segs[o.segs.length - 1], t = kant === 'begin' ? 0 : s.Lh, binnen = kant === 'begin' ? 1 : -1, hh = hoogtes(o.k, !!s.alfa);
+  const z0 = MUURPLAAT.onder, z1 = hh.staanderTop, h = Math.round(z1 - z0), p = add(add(s.punt(t), s.d, (binnen * MUURPLAAT.t) / 2), s.N, offN);
+  const n = h > 600 ? 3 : 2, zs = Array.from({ length: n }, (_, i) => z0 + (h * (i + 0.5)) / n);
+  o.platen.push({ rol: 'muurplaat', seg: s.i, p, N: s.N, d: s.d, w: MUURPLAAT.b, h, t: MUURPLAAT.t, z: [p[2] + z0, p[2] + z1], cat: 'eind', gaten: zs.map((z) => [0, Math.round(z - z0 - h / 2)]), gatD: 12, kant, muur: true });
+  for (const zz of zs) o.muurAnkers.push({ p: add(add(s.punt(t), s.N, offN), [0, 0, zz]), richting: s.d.map((x) => -x * binnen), seg: s.i, kant, cat: 'eind' });
+}
 /** muurplaat aan een laag uiteinde: 80 x h x 8 tegen het knieschot, 2 ankers M10; de regels en de handregel erop gelast */
 function muurplaat(o, e, offN) {
   const s = o.segs[e.seg], t = e.kant === 'begin' ? 0 : s.Lh, binnen = e.kant === 'begin' ? 1 : -1;
@@ -469,14 +554,14 @@ function vulSpijlen(o, k, s, veld, hh, pa, pb, helling, cat, offN) {
   const top = boven ? hh.vulTop : hh.H - hh.hrH;
   const n = aantal(veld.wH, d, gDoel), gat = (veld.wH - n * d) / (n + 1);
   for (let i = 0; i < n; i++) {
-    const t = veld.ta + gat * (i + 1) + d * i + d / 2, voet = add(s.punt(t), s.N, offN), vl = o.vl(s, t), z1 = top - vl.v;
+    const t = veld.ta + gat * (i + 1) + d * i + d / 2, voet = add(s.punt(t), s.N, offN), vl = o.vl(s, t), dip = o.dipF && o.dipF.seg === s.i ? o.dipF.f(t) : 0, z1 = top - vl.v - dip;
     if (z1 - hh.onderregel[1] < 20) continue;
     const dak = vl.v > 0.05;
     o.delen.push({ rol: 'spijl', prof: sp, a: add(voet, [0, 0, hh.onderregel[1]]), b: add(voet, [0, 0, z1]), zaag: [helling, dak ? r1(vl.th) : helling], zin: dak ? [1, 1] : [1, -1], seg: s.i, N: s.N, cat, ...(dak ? { snijB: snijDak(s, vl), dak: { hoek: r1(vl.th) } } : {}) });
   }
   o.spijlSteek = Math.max(o.spijlSteek ?? 0, d + gat);
   o.openingen.push({ wat: 'tussen de spijlen', mm: r1(gat), max: NORM.opening.v, seg: s.i });
-  if (boven) o.openingen.push({ wat: 'tussen de handregel en de bovenregel', mm: 70, max: NORM.opening.v });
+  if (boven) o.openingen.push({ wat: 'tussen de handregel en de bovenregel', mm: r1(hh.H - hh.hrH - hh.bovenregel[1]), max: NORM.opening.v });
 }
 
 function vulStaven(o, k, s, veld, hh, pa, pb, helling, cat, offN, st) {
@@ -584,7 +669,9 @@ function glasU(o, q) {
   if (k.vorm === 'trap') trapOpening(o, zij ? hh.glasOnder : 0);
   o.rand = zij ? { hart: 0, c: 60, e: 0 } : { hart: RANDAFSTAND.c, c: RANDAFSTAND.c, e: 0 };
   o.ankerLengte = ankerLengte(o, 0);
-  o.staanders = []; o.openingen = uniek(o.openingen);
+  o.staanders = [];
+  eindDetails(o, { P: null, offN: off, hoogtes });
+  o.openingen = uniek(o.openingen);
   secties(o, null);
   return o;
 }
@@ -592,13 +679,13 @@ function glasU(o, q) {
 /** verstek aan het begin en het einde van een segment (graden): half de draai in het grondvlak of half de knik in de helling */
 function verstekken(segs, s) {
   const v = segs[s.i - 1], n = segs[s.i + 1];
-  const a = !v ? 0 : s.draai ? s.draai / 2 : deg(Math.abs(s.alfa - v.alfa)) / 2, b = !n ? 0 : n.draai ? n.draai / 2 : deg(Math.abs(n.alfa - s.alfa)) / 2;
+  const a = !v ? 0 : s.draai ? Math.abs(s.draai) / 2 : deg(Math.abs(s.alfa - v.alfa)) / 2, b = !n ? 0 : n.draai ? Math.abs(n.draai) / 2 : deg(Math.abs(n.alfa - s.alfa)) / 2;
   return [r1(a), r1(b)];
 }
 
 /** lengte van een lineair deel: hart en lange kant (verstek of schuin) */
 export function lengtes(d) {
-  if (d.L) return { hart: d.L, lang: d.L };
+  if (d.L) return { hart: d.L, lang: d.L + 2 * (d.buig?.toeslag ?? 0) };
   const hart = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1], d.b[2] - d.a[2]);
   const P = PROFIEL[d.prof] ?? { h: 0, b: 0 };
   const dim = d.rol === 'handregel' ? (d.vlakA === 'plan' || d.vlakB === 'plan' ? P.h : P.b) : d.rol === 'spijl' || d.rol === 'staaf' || /regel/.test(d.rol) ? P.b : P.b;

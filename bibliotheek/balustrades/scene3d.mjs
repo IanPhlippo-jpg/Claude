@@ -7,13 +7,17 @@ import { PROFIEL, RAL, AFWERKINGEN, GLASTINT, PATROON } from './onderdelen.mjs';
 const v3 = (p) => [p[0], p[2], -p[1]]; // model (z omhoog) -> three (y omhoog)
 const doek = (n = 256) => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d')]; };
 
-/** maakt de 3D in 'houder'; geeft { toon(o, keuzes), herstel(), beeld() } */
-export async function scene3d(houder) {
+/**
+ * maakt de 3D in 'houder'; geeft { toon(o, keuzes, opts), herstel(), beeld(type) }. opties.pixelRatio = vaste
+ * pixeldichtheid (de fototjes: 2, zodat ze scherp en overal gelijk zijn). opts.focus = { c, r, dir } in mm (model)
+ * zet de camera op één detail; opts.achtergrond = de kleur achter de balustrade (licht of donker thema)
+ */
+export async function scene3d(houder, opties = {}) {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.setPixelRatio(opties.pixelRatio ?? Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   houder.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#dcdad4');
@@ -85,12 +89,14 @@ export async function scene3d(houder) {
     const m = new THREE.Mesh(g, mat); m.castShadow = !mat.transparent; m.receiveShadow = true; return m;
   };
 
-  function toon(o, keuzes = {}) {
+  function toon(o, keuzes = {}, opts = {}) {
     if (groep) { scene.remove(groep); groep.traverse((x) => { x.geometry?.dispose(); }); }
+    scene.background = new THREE.Color(opts.achtergrond ?? '#dcdad4');
     groep = new THREE.Group();
     const k = o.k, kleur = RAL.find((c) => c.code === (keuzes.ral ?? k.ral)) ?? RAL[0], afw = AFWERKINGEN[keuzes.lak ?? k.lak] ?? AFWERKINGEN.fijnstructuur;
     const staal = new THREE.MeshStandardMaterial({ color: kleur.hex, roughness: afw.ruw, metalness: kleur.metallic ? 0.55 : 0.12, bumpMap: afw.korrel ? korrel : null, bumpScale: afw.korrel ? 0.6 : 0 });
     const inox = new THREE.MeshStandardMaterial({ color: '#cfd4d8', roughness: 0.28, metalness: 0.9 });
+    const hout = new THREE.MeshStandardMaterial({ color: '#a8743f', roughness: 0.62, metalness: 0 });
     const alu = new THREE.MeshStandardMaterial({ color: '#c3c8cd', roughness: 0.35, metalness: 0.75 });
     const tint = GLASTINT[keuzes.glasTint ?? k.glasTint] ?? GLASTINT.helder;
     const glas = new THREE.MeshStandardMaterial({ color: new THREE.Color(tint.tint).lerp(new THREE.Color('#7fa9b3'), tint.naam.startsWith('Grijs') ? 0 : 0.45), roughness: tint.naam.startsWith('Mat') ? 0.7 : 0.08, metalness: 0, envMapIntensity: 0.5, transparent: true, opacity: 0.16 + tint.dekking * 0.75, depthWrite: false, side: THREE.DoubleSide });
@@ -110,7 +116,7 @@ export async function scene3d(houder) {
         add(blok(s, -1200, 0, s.p0[2] - 200, s.p0[2], -1800, 1800, beton));
       } else {
         const dakA = !s.i && o.dak?.some((e) => e.nodig && e.kant === 'begin'), dakB = !o.segs[s.i + 1] && o.dak?.some((e) => e.nodig && e.kant === 'eind');
-        const nx = o.segs[s.i + 1], t0 = s.i ? (s.draai ? rand : 0) : dakA ? 0 : -300, t1 = s.Lh + (!nx ? (dakB ? 0 : 300) : nx.draai ? 1600 : 0);
+        const muurA = !s.i && k.begin?.startsWith('muur-'), muurB = !o.segs[s.i + 1] && k.eind?.startsWith('muur-'), nx = o.segs[s.i + 1], t0 = s.i ? (s.draai ? rand : 0) : dakA || muurA ? 0 : -300, t1 = s.Lh + (!nx ? (dakB || muurB ? 0 : 300) : nx.draai ? 1600 : 0);
         add(blok(s, t0, t1, s.p0[2] - vd, s.p0[2] - 8, -1600, rand, beton));
         add(blok(s, t0, t1, s.p0[2] - 8, s.p0[2], -1600, rand, vloer));
       }
@@ -129,9 +135,29 @@ export async function scene3d(houder) {
       for (const n of [-1200, -600, 0, 600, 1200]) add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...v3(P(0, n, e.muur))), new THREE.Vector3(...v3(P(xm, n, e.muur + xm * e.tn)))]), rand3));
     }
     // ---- de balustrade
+    // ---- muren aan de uiteinden: tegen de muur (muurplaat, flenzen), de muur naast de loopzone (terug naar de muur) en een muur in het verlengde
+    for (const e of Object.values(o.einden ?? {})) {
+      const s = e.kant === 'begin' ? o.segs[0] : o.segs[o.segs.length - 1], dak = o.dak?.some((x) => x.nodig && x.kant === e.kant); if (dak) continue;
+      const t0 = e.kant === 'begin' ? 0 : s.Lh, r = e.kant === 'begin' ? -1 : 1, Hm = k.H + 350, z0 = s.punt(t0)[2];
+      const P = (x, n, z) => [s.p0[0] + s.d[0] * (t0 + r * x) + s.N[0] * n, s.p0[1] + s.d[1] * (t0 + r * x) + s.N[1] * n, z0 + z];
+      if (e.type.startsWith('muur-')) add(vlakDak([P(0, -1600, 0), P(0, 600, 0), P(0, 600, Hm), P(0, -1600, Hm)], wandMat));
+      else if (e.type === 'terug-muur') { const n = -(e.terug ?? 120) - 9; add(vlakDak([P(-400, n, 0), P(e.uitloop + 700, n, 0), P(e.uitloop + 700, n, Hm), P(-400, n, Hm)], wandMat)); }
+      else if (e.wand >= 0) { const x = e.wand + (s.alfa ? 0 : 0); add(vlakDak([P(x, -1600, 0), P(x, 600, 0), P(x, 600, Hm), P(x, -1600, Hm)], wandMat)); }
+    }
     for (const d of o.delen) {
+      if (d.pad) {
+        // gebogen of geknikt stuk: een ketting van balken, in verstek op de bissectrice tussen twee stukjes
+        const Pf = PROFIEL[d.prof] ?? { vorm: 'buis', b: 42.4, h: 42.4 }, mat = Pf.hout ? hout : Pf.koop ? inox : staal, pd = d.pad;
+        const rich = pd.slice(1).map((q, i) => { const v = [q[0] - pd[i][0], q[1] - pd[i][1], q[2] - pd[i][2]], l = Math.hypot(...v) || 1; return v.map((x) => x / l); });
+        const bis = (a, b) => { const m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]], l = Math.hypot(...m) || 1; return m.map((x) => x / l); };
+        for (let i = 0; i < pd.length - 1; i++) {
+          const r0 = rich[i], vlakN = Math.abs(r0[2]) < 0.9 ? (() => { const n = [-r0[1], r0[0], 0], l = Math.hypot(...n) || 1; return n.map((x) => x / l); })() : d.N;
+          add(balk(pd[i], pd[i + 1], Pf, vlakN, mat, i > 0 ? bis(rich[i - 1], r0) : null, i < pd.length - 2 ? bis(r0, rich[i + 1]) : null));
+        }
+        continue;
+      }
       const Pf = d.prof === 'koop' ? (d.koop === 'qrHandregel' ? { vorm: 'buis', b: 42.4, h: 42.4 } : d.koop === 'handregeldrager' ? { vorm: 'rond', b: 16, h: 16 } : { vorm: 'koker', b: 110, h: 100 }) : PROFIEL[d.prof];
-      const mat = d.prof === 'koop' ? (d.rol === 'uprofiel' ? alu : inox) : Pf.koop ? inox : staal;
+      const mat = d.prof === 'koop' ? (d.rol === 'uprofiel' ? alu : inox) : Pf.hout ? hout : Pf.koop ? inox : staal;
       if (d.rol === 'afstandhouder') { const m = balk(d.a, d.b, { vorm: 'koker', b: 40, h: 40 }, [d.N[1], -d.N[0]], staal); add(m); continue; }
       add(balk(d.a, d.b, Pf, d.N, mat, d.snijA, d.snijB));
     }
@@ -143,18 +169,25 @@ export async function scene3d(houder) {
       add(paneel(p.pts, p.dikte ?? 3, p.N, mat));
     }
     for (const p of o.platen) {
+      if (p.as3) {
+        const { c, u, v, n } = p.as3, m = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.t), p.rvs ? inox : staal);
+        m.matrix.makeBasis(new THREE.Vector3(...v3(u)), new THREE.Vector3(...v3(v)), new THREE.Vector3(...v3(n))); m.matrix.setPosition(new THREE.Vector3(...v3(c))); m.matrixAutoUpdate = false; m.castShadow = true; add(m); continue;
+      }
       const c = p.rol === 'console' ? [p.p[0] + p.N[0] * 5, p.p[1] + p.N[1] * 5, (p.z[0] + p.z[1]) / 2] : p.rol === 'muurplaat' ? [p.p[0], p.p[1], (p.z[0] + p.z[1]) / 2] : [p.p[0], p.p[1], (p.z[0] + p.z[1]) / 2];
       const geo = p.rol === 'console' ? new THREE.BoxGeometry(p.w, p.z[1] - p.z[0], p.t) : p.rol === 'muurplaat' ? new THREE.BoxGeometry(p.t, p.z[1] - p.z[0], p.w) : new THREE.BoxGeometry(p.w, p.t, p.h);
       const m = new THREE.Mesh(geo, o.st?.staander === 'inox' ? inox : staal); m.position.set(...v3(c)); m.rotation.y = Math.atan2(p.d[1], p.d[0]); m.castShadow = true; add(m);
     }
+    for (const kp of o.kappen ?? []) { const m = new THREE.Mesh(kp.soort === 'bol' ? new THREE.SphereGeometry(kp.r, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.CylinderGeometry(kp.r, kp.r, 3, 24), kp.inox ? inox : staal); m.position.set(...v3(kp.p)); m.castShadow = true; add(m); }
     for (const kl of o.klemmen) { const m = new THREE.Mesh(new THREE.BoxGeometry(45, 50, 30), inox); const c = [kl.p[0] + kl.d[0] * 22, kl.p[1] + kl.d[1] * 22, kl.p[2]]; m.position.set(...v3(c)); m.rotation.y = Math.atan2(kl.d[1], kl.d[0]); add(m); }
     scene.add(groep);
     // ---- camera: van de loopkant, schuin van boven; zon erboven
     const box = new THREE.Box3(); for (const d of o.delen) { box.expandByPoint(new THREE.Vector3(...v3(d.a))); box.expandByPoint(new THREE.Vector3(...v3(d.b))); } for (const p of o.panelen) for (const q of p.pts) box.expandByPoint(new THREE.Vector3(...v3(q)));
-    const c = box.getCenter(new THREE.Vector3()), r = Math.max(1200, box.getSize(new THREE.Vector3()).length() / 2);
+    for (const d of o.delen) if (d.pad) for (const q of d.pad) box.expandByPoint(new THREE.Vector3(...v3(q)));
+    let c = box.getCenter(new THREE.Vector3()), r = Math.max(1200, box.getSize(new THREE.Vector3()).length() / 2);
     const s0 = o.segs[0], nWalk = new THREE.Vector3(...v3([-s0.N[0], -s0.N[1], 0])), dir = new THREE.Vector3(...v3([s0.d[0], s0.d[1], 0]));
-    const kijkDir = nWalk.clone().multiplyScalar(0.85).add(dir.clone().multiplyScalar(-0.35)).add(new THREE.Vector3(0, 0.42, 0)).normalize();
+    let kijkDir = nWalk.clone().multiplyScalar(0.85).add(dir.clone().multiplyScalar(-0.35)).add(new THREE.Vector3(0, 0.42, 0)).normalize();
     kijk = { c: c.clone().add(new THREE.Vector3(0, -r * 0.08, 0)), r, dir: kijkDir };
+    if (opts.focus) { c = new THREE.Vector3(...v3(opts.focus.c)); r = opts.focus.r; kijkDir = new THREE.Vector3(...v3(opts.focus.dir ?? [-s0.N[0], -s0.N[1], 0.5])).normalize(); kijk = { c, r, dir: kijkDir, vast: true }; }
     zon.position.copy(c.clone().add(new THREE.Vector3(-r, 2.4 * r, r * 1.2))); zon.target.position.copy(c);
     const sc = zon.shadow.camera; sc.left = sc.bottom = -r * 1.4; sc.right = sc.top = r * 1.4; sc.near = 10; sc.far = r * 8; sc.updateProjectionMatrix();
     bewogen = false; maat(); herstel();
@@ -162,8 +195,8 @@ export async function scene3d(houder) {
   function herstel() {
     if (!kijk) return;
     // afstand zodat alles in beeld is, ook op een smal scherm (horizontale kijkhoek)
-    const v = (camera.fov * Math.PI) / 360, h = Math.atan(Math.tan(v) * camera.aspect), afst = (kijk.r / Math.sin(Math.min(v, h))) * 0.9;
+    const v = (camera.fov * Math.PI) / 360, h = Math.atan(Math.tan(v) * camera.aspect), afst = (kijk.r / Math.sin(Math.min(v, h))) * (kijk.vast ? 1 : 0.9);
     camera.position.copy(kijk.c.clone().add(kijk.dir.clone().multiplyScalar(afst))); controls.target.copy(kijk.c); controls.update(); teken();
   }
-  return { toon, herstel, beeld: () => { teken(); return renderer.domElement.toDataURL('image/jpeg', 0.92); } };
+  return { toon, herstel, beeld: (type = 'image/jpeg') => { teken(); return renderer.domElement.toDataURL(type, 0.92); }, weg: () => { renderer.dispose(); pmrem.dispose(); renderer.domElement.remove(); } };
 }

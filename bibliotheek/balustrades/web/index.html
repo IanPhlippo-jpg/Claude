@@ -220,6 +220,9 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
         </div>
         <div class="knoppen"><button class="knop" type="button" id="herstel">Zicht herstellen</button><button class="knop" type="button" id="foto">Beeld opslaan (JPG)</button></div>
         <div class="maten" id="maten"></div>
+        <!-- ===== detailopties: begin, einde, hoeken, overgang trap-bordes, leuning (tegels met fototjes, 2026-11-28; opties-ui.mjs) ===== -->
+        <div id="opties-vak" class="opties-vak" aria-label="Detailopties"></div>
+        <!-- ===== einde detailopties ===== -->
       </div>
     </div>
   </div>
@@ -304,6 +307,8 @@ import { prijsDocument } from './js/prijsdoc.mjs';
 import { zetWerkStijl, werkTabs, prijsDocHtml, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
 import { meethulp, maatVelden, veldFout, grensFout } from './js/werkplaats/meten.mjs';
 import { keuzeTegels, TEGELSCHETS } from './js/werkplaats/keuzetegels.mjs';
+import { toonOpties } from './js/opties-ui.mjs';
+import { LEUNINGEN } from './js/opties-catalogus.mjs';
 const ROOT = document, HOST = document.body, CTX = { klant: document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant'), use: (n) => window.claude?.use?.(n), hash: () => location.hash.slice(1), opRoute: (f) => addEventListener('hashchange', f) }; // @wortel: in de werkplaats-app geeft mount(ROOT, HOST, CTX) deze drie (bibliotheek/werkplaats/maak-werkplaats.mjs)
 zetWerkStijl(ROOT);
 // klantweergave (klant.html, ?klant of de knop in de werkplaats): geen werkplaats, instellingen, kostprijs of marges
@@ -412,7 +417,7 @@ function teken() {
   $('i-lijn').textContent = k.vorm === 'trap' ? `${o.treden} treden, helling ${g((Math.atan(k.optrede / k.aantrede) * 180) / Math.PI, 1)}°; hoogte verticaal boven de trapneus (≥ ${NORM.hoogteTrap.v}); met een vide erna geldt ${NORM.hoogte.v} over de hele lijn.` : `Samen ${g(o.lengte / 1000, 2)} m${o.hoeken ? `, ${o.hoeken} hoek${o.hoeken > 1 ? 'en' : ''} van ${k.hoek}°` : ''}. Hoogte ≥ ${o.vereist} mm.`;
   for (const n of ['vorm', 'plaats', 'bevestiging', 'anker', 'ral', 'lak', 'glasTint']) { const r = $(`${n}-${k[n]}`); if (r) r.checked = true; }
   $('cat').value = k.cat; $('hoog').checked = (k.valhoogte ?? 3) >= 12; $('tussenruimte').value = String(k.tussenruimte); $('afstand').value = String(k.afstand); $('plaatsen').checked = !!k.plaatsen;
-  $('k-handregel').innerHTML = radio('handregel', S.handregels.map((h) => [h, { plat: 'Plat 50x8', rond: k.soort === 'glasU' ? 'U-handregel inox' : k.soort === 'glasstaal' ? 'Rond inox Ø42,4' : 'Rond Ø42,4', koker: 'Koker 50x30', geen: 'Geen' }[h] ?? h])); const hr = $(`handregel-${k.hr}`); if (hr) hr.checked = true;
+  $('k-handregel').innerHTML = radio('handregel', S.handregels.map((h) => [h, h === 'rond' && k.soort === 'glasU' ? 'U-handregel inox' : h === 'rond' && k.soort === 'glasstaal' ? 'Rond inox Ø42,4' : LEUNINGEN[h]?.titel ?? h])); const hr = $(`handregel-${k.hr}`); if (hr) hr.checked = true;
   $('v-tussenruimte').hidden = !(k.soort === 'spijlen' || (k.soort === 'staven' && sty.vulling === 'staven')); $('v-afstand').hidden = k.soort === 'glasU';
   $('v-plint').hidden = !(k.soort === 'staven' && sty.vulling === 'staven'); $('plint').checked = k.plint !== false;
   $('v-glas').hidden = !o.glas; if (o.glas) { $('glas').innerHTML = opties([['auto', `Automatisch (${o.glas.auto})`], ...o.glas.toegelaten.map((x) => [x, GLASOPBOUW[x].naam])]); $('glas').value = k.glas === 'auto' || !o.glas.toegelaten.includes(k.glas) ? 'auto' : k.glas; }
@@ -441,6 +446,7 @@ function teken() {
   huidig = { o, B, kp, fouten, meta: { nr: `BA-${sty.id}`, datum: new Date().toISOString().slice(0, 10) } };
   werkVuil = true; if (pagina === 'werkplaats') tekenWerk();
   if (v3d) v3d.toon(o, { ral: k.ral, lak: k.lak, glasTint: k.glasTint });
+  toonOpties($('opties-vak'), o, (w) => { Object.assign(st, w); teken(); }); // detailopties (2026-11-28)
   schrijf('balustrades-keuze', st);
 }
 /**

@@ -199,3 +199,69 @@ Prijzen die incl. btw opgegeven waren, zijn gedeeld door 1,21.
 
 **Niet nagekeken:** γM0 in de Belgische ANB bij EN 1993-1-1 (blijft **AANNAME**), de ANB:2021 bij EN 1990, de normtekst
 NBN B 03-004:2017 zelf.
+
+## Uiteinden, bochten en leuning langs een trap (opgezocht op 2026-11-28)
+
+Volgens de Buildwise-artikels regelt NBN B 03-004 de leuningeinden en de doorloop langs een trap niet. Daarom komen de
+regels uit de toegankelijkheidsregels. Die gelden verplicht voor publiek toegankelijke gebouwen. In een woning
+gebruikt de configurator ze als goede praktijk: daar staat de controle op 'info' in plaats van rood.
+
+| Kort | Bron |
+|---|---|
+| VTV | Vlaamse verordening toegankelijkheid (BVR 5 juni 2009), art. 20 §4: <https://www.ejustice.just.fgov.be/cgi_loi/change_lg_2.pl?language=nl&nm=2009035737&la=N> |
+| INTER | Inter / Toegankelijk Vlaanderen, handboek leuningen: <https://www.toegankelijkgebouw.be/handboek/niveauverschillen/leuningenenranden/tabid/242/Default.aspx> |
+| CAWaB | CAWaB, Ontwerpgids voor toegankelijke gebouwen 2017, p. 62 en 112: <https://assets.vlaanderen.be/image/upload/v1689243252/Cawab_ONTWERPGIDS_VOOR_TOEGANKELIJKE_GEBOUWEN_2017_tfsyjl.pdf> |
+| BNW | BauNetz Wissen, Handlauf (samenvatting DIN 18065 en DIN 18040): <https://www.baunetzwissen.de/treppen/fachwissen/treppenelemente/handlauf-167534> |
+| BBL | Bbl art. 4.28 (iplo.nl): <https://iplo.nl/regelgeving/regels-voor-activiteiten/technische-bouwactiviteit/nieuwbouw/rijksregels/trappen/> (ter vergelijking) |
+
+| Regel | Waarde in de configurator | Bron |
+|---|---|---|
+| Doorloop voorbij de eerste en de laatste trede | ≥ 400 mm horizontaal; publiek: rood als dat ontbreekt, woning: info | VTV ("minstens 40 cm horizontaal verderlopen"); CAWaB |
+| Leuning die in het ijle stopt | afgerond naar de grond of de wand; een doorloop die vrij stopt: publiek rood, woning oranje | VTV ("moet ze worden afgerond naar de grond of naar de wand"); INTER ("zodat we er niet aan blijven hangen met mouwen of tassen"); BNW (DIN 18040) |
+| Grijpbare leuning langs een trap | rond Ø 40-50 mm groen; plat, koker en eik oranje | CAWaB ("minimum 4 cm en maximum 5 cm"); BNW (DIN 18065: grijpbreedte 25-60 mm) |
+| Vrije ruimte tussen de leuning en de muur | ≥ 40 mm (terugstuk 120 mm op het hart: **AANNAME**) | CAWaB (3,5-5 cm); BNW (DIN 18065: ≥ 5 cm) |
+| Opening aan het uiteinde tot een muur in het verlengde | ≤ 110 mm, zoals elke opening | NORM.opening (zie hoger; **AANNAME** tot de normtekst ingezien is) |
+| Uiteinde niet beklimbaar | laagste punt van een krul, lus of uitloop ≥ 450 mm | C2016 (klimzone 110-450 mm) |
+| Hoogte langs de trap bij een zwanenhals | ≥ 900 mm langs de trap, H op het bordes | NORM.hoogteTrap (**AANNAME**, zie hoger); VTV-handboek: 90 cm; BBL: 800-1000 mm |
+
+**Buigstralen.** Dit is de kleinste straal op het hart (CLR) bij koud buigen.
+
+| Kort | Bron |
+|---|---|
+| BS | Biegetechnik Sachsen, buigtabel met doorn: <https://cdn.techpilot.com/public/110782/documents/ffc195a4-6a1b-4db2-9852-88b16368c706/biegerei_03-20.pdf> |
+| BR | Biegetechnik Sachsen, tabel rolbuigen S235JR: <https://cdn.techpilot.com/public/110782/documents/dff0071d-2495-4c41-8509-45ec4263b013/rundformen_tab_12-20.pdf> (tekstlaag gelezen: nakijken in de tabel) |
+| REMS | REMS buigsegmenten: <https://www.rems.de/dl/10_cat/nld-NLD/sections/Biegesegmente-und-Gleitstuecke-nld-NLD.pdf> |
+
+| Profiel | R min (mm) | Bron |
+|---|--:|---|
+| Buis Ø42,4x2,6 | 140 zonder doorn (met doorn 100) | REMS (R 140 op de neutrale as); BS |
+| Buis Ø48,3x2,6 | 150 | BS: met doorn R 120-150; zonder doorn vuistregel 3 x D = 145 (heimwerker.de) |
+| Inox Ø42,4 en Ø48,3 | 140 / 150 | **AANNAME**: zoals de stalen buis (BS: RVS gegloeid, zelfde gereedschap) |
+| Koker 50x30x3 | 145 | BS: kokers tot 50x50x4 met doorn R 145, beide assen |
+| Koker 40x20x2 (regels) | 80 | BS: kokers tot 40x40x3 met doorn R 80 |
+| Platstaal 50x8, plat (zachte as) | 150 | BR: platstaal 50x10 R 150 |
+| Platstaal 50x8, op kant (harde as) | 200 | BR: 40x8 op kant R 165; 50x8: **AANNAME** R 200 |
+| Platstaal 50x8, krul warm gesmeed | 24 (3 t) | **AANNAME** (smeedwerk op een mal; geen tabel gevonden) |
+| Eik 70x27 | buigt niet: alleen verstek | geen norm; gelamineerd ± 20-25 x de lameldikte (woodworker.de, forum) |
+| Klemlengte voor de buigmachine | 100 mm aan elke kant | **AANNAME** |
+
+**Prijzen (excl. btw, 28/11/2026).** Dit zijn de kooponderdelen in `onderdelen.mjs`:
+- **Eiken leuning 27 x 70:** € 28,46/m. Bron: brico.be art. 5190463, € 92,99 voor 270 cm. **AANNAME** dat dat incl. btw is. Ter controle: hornbach.nl € 25,95 incl. btw voor 100 cm.
+- **Sterkte van de eik:** **AANNAME** D30 (EN 338): fm,d = 20,8 N/mm² en E = 11 000 N/mm².
+- **Smeedkap 40 x 40 bol:** € 4,03. Bron: mycamas.de, € 4,79 incl. 19 % MwSt. De kappen 50, 60 en 80 zijn **SCHATTING** naar de kap 40.
+- **RVS kappen Ø48,3:** **SCHATTING**. Vergelijkingsprijzen:
+  - metaalshopper.nl, halfronde eindkap Ø42,4: € 7,00;
+  - edelstahl-handel.com, afdekkap 40 x 40: € 1,89 incl. MwSt.
+- **Leuningdrager voor de muur, Ø42,4:** € 18,14 (metaalshopper.nl, € 21,95 incl. btw).
+- **RVS houtschroef 5 x 50:** **SCHATTING** € 0,15.
+- **Buigen:**
+  - uren in de werkwijze: 0,5 u per bocht en 2,5 u per krul (**SCHATTING**);
+  - uitbesteed ± € 35 per eenvoudige bocht. Bron: hausjournal.net, een kostenvoorbeeld en geen prijslijst.
+- **Kappen, eindplaatjes, flenzen en rozetten:** lasergesneden zoals de voetplaten.
+
+**Niet gevonden:**
+- de minimale buigstraal van koker 50x30x3 en 40x20x2 als aparte rij (de stralen in de tabel hierboven komen uit de klasse "tot 50x50x4" en "tot 40x40x3");
+- een buigstraal voor platstaal 50x8 en voor rond 16 en vierkant 12-14;
+- een eiken leuning Ø45 met een prijs;
+- een gesmede krul voor platstaal 50x8;
+- een stalen rozet Ø80 x 6 om te lassen.

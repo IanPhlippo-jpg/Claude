@@ -202,3 +202,45 @@ Zie [docs/Advies-Fable-5.2-v1.md](docs/Advies-Fable-5.2-v1.md) (statustabel onde
   (Coatinc hekwerk) of per lopende meter (glas), heat-soak, 5 % risico glas, inox 1.4404 buiten.
 - **Klant (P2-16):** in de presentatie staan uurloon en marge achter een code; de web heeft een klant.html.
 - **Btw (P3-10):** 21 % of 6 % (woning ouder dan 10 jaar).
+
+## Uiteinden, hoeken, overgang trap-bordes en leuning (keuze van Ian op 2026-11-28)
+
+Gevraagd door Ian: "Ik ben het nog niet eens met de configuratie van de balustrades. Die moeten veel gedetailleerder en
+duidelijker op de configurator. Er moeten ook veel meer mogelijkheden zijn op het einde, begin of er afrondingen moeten
+zijn. Dit moet ook met kleine fototjes zichtbaar gemaakt worden wat het juist doet."
+
+**Antwoorden van Ian:**
+- **Begin en einde, alle mogelijkheden:**
+  - tegen de muur: muurplaat of flenzen met ankers, leuning en regels vast aan de muur;
+  - vrij einde met paal en kap: vlak, bol of schuin;
+  - leuning terug naar de muur of naar de paal (geen haakpunt);
+  - krul of afgeronde uitloop.
+- **Hoeken en afrondingen, alle mogelijkheden:**
+  - hoek in verstek;
+  - gebogen hoek met een straal naar keuze, voor de leuning en de regels;
+  - overgang trap-bordes: knik of vloeiende boog (en zwanenhals);
+  - leuningprofiel kiezen: rond, rechthoekig, plat, hout op staal, inox.
+- **Fototjes:** "Beide": per optie een klein 3D-beeld uit het echte model en een kleine technische lijnschets.
+- **Wie kiest:** "Samen kiezen": grote keuzetegels met fototjes, die Ian samen met de klant doorloopt.
+
+**Wat er gebouwd is** (zie `opties-catalogus.mjs`; elke optie heeft een titel, één zin uitleg en een beperking):
+
+| Groep | Opties | Waar ze gelden |
+|---|---|---|
+| Begin / einde | eindpaal onder de leuning (standaard), paal met vlakke, bolle of schuine kap, muurplaat, flenzen, terug naar de muur, terug naar de paal, krul, afgeronde uitloop; doorloop voorbij de paal 0, 300 of 400 mm; muur in het verlengde (opening) | kap, terug, krul en uitloop niet onder een schuin dak en niet bij glas in een U-profiel; flenzen alleen bij spijlen (en het U-profiel); krul alleen in platstaal; terug naar de paal en afgeronde uitloop niet in eik |
+| Hoek (per hoek) | verstek of gebogen (straal 150-800 mm, ingekort als de boog niet past); binnenhoek (rond een vide) of buitenhoek (rond een terras) | gebogen alleen bij spijlen met een buigbare leuning (geen eik); gebogen glas, gerolde plaat en het U-profiel: op aanvraag |
+| Overgang trap-bordes | knik in verstek, vloeiende boog, zwanenhals (langs de trap 900-1000 mm, op het bordes H) | alleen bij een trap met een bordes; boog en zwanenhals niet in eik of het U-profiel; zwanenhals alleen bij spijlen |
+| Leuning | platstaal 50x8, buis Ø42,4, buis Ø48,3, koker 50x30, inox Ø42,4 op dragers, eik 70x27 op een stalen zadel, geen (volglas) | volgens de soort; eik alleen binnen |
+
+**Keuzes van de ontwerper (2026-11-28):**
+- "Einde zelfde als begin" staat standaard aan. Het einde krijgt dan hetzelfde type en dezelfde doorloop, maar zijn eigen muur in het verlengde.
+- Een keuze die niet past, wordt in het model teruggezet (eindpaal, verstek, knik, leuning van de stijl) met een melding. De tegel is grijs en noemt de reden.
+- Gebogen stukken zijn één deel met hun hartlijn als pad. Ze staan in de stuklijst met hun bochten, in de buiglijst (detailblad) en op hun eigen A4 met de buigtekening. De zaaglengte telt 100 mm klemlengte aan elke kant mee.
+- De krul is warm gesmeed in platstaal (R 100 tot 50 mm). Een buis buigt koud pas vanaf R 140 en wordt dan te groot.
+- De eindpaal met kap steekt 40 mm boven de leuning. De leuning stopt dan tegen de paal.
+- Een open buis- of kokerleuning krijgt aan het einde altijd een eindplaatje (inox: eindkap).
+- Het terugstuk naar de muur is 120 mm vanaf het hart van de leuning. Plat, koker en eik gaan in verstek, een buis wordt gebogen. Het terugstuk krijgt een rozet 80 x 80 x 6 met 2 ankers M10 (eik: een leuningdrager).
+- Een gebogen hoek krijgt een staander op elk raakpunt. De spijlen staan radiaal in de boog. De boog mag niet langer zijn dan de staanderafstand.
+- Bij een zwanenhals hangt de hoogte langs de trap af van het hoogteverschil. Is dat verschil te klein voor twee bochten, dan schuift de S-bocht ten hoogste 60 mm terug langs de trap. Past de straal dan nog niet, dan wordt de controle rood.
+- Fototjes: 240 x 180 op pixeldichtheid 2, met de camera op het detail, in licht en donker. Ze worden bewaard per optie en keuze. Een optie die niet past, krijgt een fototje in een soort waar ze wel past.
+- De tegels staan in een eigen blok onder de grote 3D (`opties-ui.mjs`, `opties-tegels.mjs`). Op een gsm staan er 2 tegels naast elkaar, met alleen het 3D-fototje.

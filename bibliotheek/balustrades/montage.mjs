@@ -152,8 +152,101 @@ export function montage(o) {
   // ---- onder het dak: de knik van de handregel op de knikstaander, de ingekorte vulling en (laag) de muurplaat
   const e = (o.dak ?? []).find((x) => x.nodig);
   if (e) sc.push(dakScène(o, e, Pf, postKleur, rond, inoxHr));
+  sc.push(...detailScènes(o));
   return sc;
 }
+// ---------------------------------------------------------------- uiteinden, gebogen hoek, overgang (2026-11-28)
+const EINDTEKST = {
+  'paal-vlak': ['Kap 4 mm op de eindpaal', 'Zaag de eindpaal 40 mm boven de leuning af, las de lasergesneden kap rondom en slijp vlak.', 'Las de leuning stomp tegen de paal (a3 rondom).'],
+  'paal-bol': ['Gesmede bolle kap', 'Zaag de eindpaal 40 mm boven de leuning af, zet de bolle kap erop en las hem rondom.', 'Las de leuning stomp tegen de paal (a3 rondom).'],
+  'paal-schuin': ['Schuine kap 4 mm', 'Zaag de top van de eindpaal 30° schuin (laag naar buiten), las de kap rondom en slijp vlak.', 'Las de leuning stomp tegen de paal (a3 rondom).'],
+  'muur-plaat': ['Muurplaat 80 x 8', 'Las de onderregel, de bovenregel en de leuning op de muurplaat (hoeklas a3).', 'Boor de ankers M10 in de muur door de plaat en zet de plaat waterpas en loodrecht.'],
+  'muur-flens': ['Flenzen 6 mm', 'Las een flens op het einde van de leuning en van elke regel, haaks (mal).', 'Zet de balustrade tegen de muur, teken de gaten af, boor en veranker 2 ankers M10 per flens.'],
+  'terug-muur': ['Terugstuk naar de muur met rozet', 'Buig of zaag de leuning in verstek 90° naar de muur, las de rozet 80 x 80 x 6 op het terugstuk.', 'Veranker de rozet met 2 ankers M10 in de muur naast de loopzone.'],
+  'terug-paal': ['Lus terug naar de paal', 'Buig de leuning voorbij de paal twee keer 90° (R volgens de buiglijst) naar beneden en terug.', 'Las het uiteinde van de lus rondom op de eindpaal en slijp vlak.'],
+  krul: ['Krul warm gesmeed', 'Verwarm het platstaal en smeed de krul op de krulmal (R 100 tot 50).', 'Richt de krul uit in het vlak van de leuning en las hem stomp aan de leuning (V-naad, vlak slijpen).'],
+  rond: ['Afgeronde uitloop', 'Buig de leuning 90° naar beneden (R volgens de buiglijst), laat 40 mm recht.', 'Las het open einde dicht met een eindplaatje en slijp vlak.'],
+};
+/**
+ * een montagescène rond een punt O van de balustrade: de delen in de buurt (staanders, leuning, regels, spijlen,
+ * gebogen stukken, platen, kappen, muurankers) omgezet naar de scène (x = ex in de lijn, y = omhoog, z = ez)
+ */
+function rondom(o, O, ex, ez, bereik, nummer) {
+  const sc = (p) => [(p[0] - O[0]) * ex[0] + (p[1] - O[1]) * ex[1], p[2] - O[2], (p[0] - O[0]) * ez[0] + (p[1] - O[1]) * ez[1]];
+  const binnen = (q) => q[0] >= bereik[0] && q[0] <= bereik[1] && Math.abs(q[2]) <= bereik[2];
+  const prisma = (a, b, Pf, w) => {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ad = d.map(Math.abs), as = ['x', 'y', 'z'][ad.indexOf(Math.max(...ad))], [iu, iv, ia] = as === 'x' ? [1, 2, 0] : as === 'y' ? [0, 2, 1] : [0, 1, 2];
+    const doorsnee = (p) => (Pf.vorm === 'buis' || Pf.vorm === 'rond' ? cirkel(p[iu], p[iv], Pf.b / 2, 16) : [[p[iu] - w[0] / 2, p[iv] - w[1] / 2], [p[iu] + w[0] / 2, p[iv] - w[1] / 2], [p[iu] + w[0] / 2, p[iv] + w[1] / 2], [p[iu] - w[0] / 2, p[iv] + w[1] / 2]]);
+    return a[ia] <= b[ia] ? P(as, doorsnee(a), a[ia], b[ia], doorsnee(b)) : P(as, doorsnee(b), b[ia], a[ia], doorsnee(a));
+  };
+  const maat = (Pf, a, b) => { const ad = [b[0] - a[0], b[1] - a[1], b[2] - a[2]].map(Math.abs), as = ad.indexOf(Math.max(...ad)); return as === 2 ? [Pf.h, Pf.b] : [Pf.b, Pf.h]; };
+  const knip = (a, b) => {
+    const x0 = bereik[0], x1 = bereik[1];
+    if ((a[0] < x0 && b[0] < x0) || (a[0] > x1 && b[0] > x1)) return null;
+    const l = (x) => { const f = Math.abs(b[0] - a[0]) < 1e-6 ? 0 : (x - a[0]) / (b[0] - a[0]); return a.map((v, i) => v + (b[i] - v) * f); };
+    return [a[0] < x0 ? l(x0) : a[0] > x1 ? l(x1) : a, b[0] < x0 ? l(x0) : b[0] > x1 ? l(x1) : b];
+  };
+  const groepen = new Map(), zet = (naam, kleur, solid, extra = {}) => { if (!groepen.has(naam)) groepen.set(naam, { naam, kleur, solids: [], ...extra }); groepen.get(naam).solids.push(solid); };
+  for (const d of o.delen) {
+    const Pf = PROFIEL[d.prof] ?? { vorm: 'koker', b: 42, h: 42 }, kl = Pf.hout ? '#a8743f' : Pf.koop ? INOX : STAAL;
+    if (d.pad) {
+      const pts = d.pad.map(sc); if (!pts.some(binnen)) continue;
+      for (let i = 0; i < pts.length - 1; i++) { const k = knip(pts[i], pts[i + 1]); if (k && Math.hypot(k[1][0] - k[0][0], k[1][1] - k[0][1], k[1][2] - k[0][2]) > 0.5) zet(d.rol === 'leuningeinde' ? 'Leuningeinde' : d.rol === 'regelboog' ? 'Regel, gebogen' : 'Leuning, gebogen', kl, prisma(k[0], k[1], Pf, maat(Pf, k[0], k[1])), { gebogen: true }); }
+      continue;
+    }
+    if (d.prof === 'koop' || d.rol === 'afstandhouder') continue;
+    const k = knip(sc(d.a), sc(d.b)); if (!k || (!binnen(k[0]) && !binnen(k[1]))) continue;
+    if (Math.hypot(k[1][0] - k[0][0], k[1][1] - k[0][1], k[1][2] - k[0][2]) < 2) continue;
+    zet({ staander: `Staander ${Pf.naam}`, handregel: `Leuning ${Pf.naam}`, zadel: 'Zadel 40x8', spijl: `Spijlen ${Pf.naam}`, onderregel: 'Onderregel 40x20', bovenregel: 'Bovenregel 40x20', staaf: 'Staven' }[d.rol] ?? d.rol, kl, prisma(k[0], k[1], Pf, maat(Pf, k[0], k[1])));
+  }
+  for (const p of o.platen) {
+    const c = sc(p.p); if (!binnen(c)) continue;
+    const s = o.segs[p.seg], hoeken = [];
+    if (p.as3) { const { u, v, n } = p.as3; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const e of [-1, 1]) hoeken.push(sc([0, 1, 2].map((i) => p.p[i] + (u[i] * a * p.w + v[i] * b * p.h + n[i] * e * p.t) / 2))); }
+    else { const [wa, wn] = p.rol === 'muurplaat' ? [p.t, p.w] : p.rol === 'console' ? [p.w, p.t] : [p.w, p.h]; for (const a of [-1, 1]) for (const b of [-1, 1]) for (const z of p.z) hoeken.push(sc([p.p[0] + (s.d[0] * a * wa + s.N[0] * b * wn) / 2, p.p[1] + (s.d[1] * a * wa + s.N[1] * b * wn) / 2, z])); }
+    const mn = [0, 1, 2].map((i) => Math.min(...hoeken.map((q) => q[i]))), mx = [0, 1, 2].map((i) => Math.max(...hoeken.map((q) => q[i])));
+    zet({ voetplaat: 'Voetplaat', muurplaat: 'Muurplaat 80 x 8', kap: 'Kap op de eindpaal', eindplaat: 'Eindplaatje', rozet: 'Rozet 80 x 80 x 6', flens: 'Flens 6 mm', console: 'Console' }[p.rol] ?? p.rol, p.rvs ? INOX : KLEUR.plaat, doos(mn[0], mx[0], mn[1], mx[1], mn[2], mx[2]));
+  }
+  for (const kp of o.kappen ?? []) { const c = sc(kp.p); if (binnen(c)) zet(kp.soort === 'bol' ? 'Bolle kap (gesmeed)' : 'Kap RVS', kp.inox ? INOX : KLEUR.plaat, cil('y', c[0], c[2], kp.r, c[1], c[1] + (kp.soort === 'bol' ? kp.r * 0.8 : 3), 18)); }
+  for (const m of o.muurAnkers ?? []) {
+    const c = sc(m.p); if (!binnen(c)) continue;
+    const r = sc([m.p[0] + m.richting[0] * 100, m.p[1] + m.richting[1] * 100, m.p[2]]);
+    zet('Ankers M10 in de muur', KLEUR.bout, prisma([c[0] - (r[0] - c[0]) * 0.25, c[1], c[2] - (r[2] - c[2]) * 0.25], r, { vorm: 'rond', b: 10 }, [10, 10]));
+  }
+  let nr = nummer;
+  return [...groepen.values()].map((g) => ({ naam: g.naam, nr: nr++, kleur: g.kleur, solids: g.solids, ...(g.gebogen ? { uit: [-60, 80, 0], label: 'gebogen volgens de buiglijst' } : /Kap|plaat|Rozet|Flens|Eind/.test(g.naam) ? { uit: [0, 60, 40] } : /Ankers/.test(g.naam) ? { uit: [-120, 0, 0] } : {}) }));
+}
+/** de montagescènes van de gekozen uiteinden, de gebogen hoeken en de overgang trap-bordes */
+export function detailScènes(o) {
+  const k = o.k, uit = [];
+  if (k.soort === 'glasU') return uit;
+  const kanten = ['begin', 'eind'].filter((x) => k[x] !== 'paal' || (k[x + 'Uitloop'] ?? 0) > 0);
+  const zelfde = kanten.length === 2 && k.begin === k.eind && k.beginUitloop === k.eindUitloop;
+  for (const kant of zelfde ? ['begin'] : kanten) {
+    const s = kant === 'begin' ? o.segs[0] : o.segs[o.segs.length - 1], t = kant === 'begin' ? 0 : s.Lh, r = kant === 'begin' ? 1 : -1;
+    // gezien van de loopkant met de balustrade rechts: x naar binnen, z naar de loopkant
+    const O = s.punt(t), ex = [s.d[0] * r, s.d[1] * r], ez = kant === 'begin' ? [-s.N[0], -s.N[1]] : [s.N[0], s.N[1]];
+    const delen = rondom(o, O, ex, ez, [-520, 420, 260], 1), E = EINDTEKST[k[kant]] ?? ['Doorloop voorbij de paal', 'Zaag de leuning op lengte volgens de stuklijst.', 'Las het open einde dicht met een eindplaatje en slijp vlak.'];
+    const terug = o.einden?.[kant]?.terug ?? 120;
+    if (k[kant].startsWith('muur-') || k[kant] === 'terug-muur') delen.unshift({ naam: 'Muur (beton of vol metselwerk)', kleur: BETON, geenNr: true, solids: [k[kant] === 'terug-muur' ? doos(-520, 420, 0, k.H + 200, terug + 6, terug + 100) : doos(-160, 0, 0, k.H + 200, -200, 200)] });
+    const nA = (o.muurAnkers ?? []).filter((m) => m.cat === 'eind' && m.kant === kant).length;
+    uit.push({ id: `einde-${kant}`, titel: `${zelfde ? 'Begin en einde' : kant === 'begin' ? 'Begin' : 'Einde'}: ${E[0].toLowerCase()}`, sub: `${k[kant]}${k[kant + 'Uitloop'] ? `, doorloop ${k[kant + 'Uitloop']} mm` : ''} · ${PROFIEL[o.hrProf]?.naam ?? ''}`, materiaal: /^inox/.test(o.hrProf) ? 'inox' : 'staal', delen,
+      middelen: [[E[0], '', ''], ...(nA ? [[`${nA} ankers M10 in de muur`, 'ETA-02/0024 of ETA-05/0069', 'muur nakijken']] : []), ['Hoeklas a3 rondom', '', 'ISO 2553']],
+      stappen: [E[1], E[2], 'Coaten of verzinken met de rest; op de werf waterpas en loodrecht stellen.'], let: 'Geen open leuningeinde: elk einde is dicht, afgerond of vast aan de muur of de paal.', kijk: { yaw: -35, pitch: 18 } });
+  }
+  for (const b of o.bogen ?? []) {
+    const s = o.segs[b.seg], v = o.segs[b.seg - 1];
+    uit.push({ id: `boog-${b.seg}`, titel: `Gebogen hoek R ${b.R}`, sub: `${b.hoek}°, ${b.spijlen} spijlen in de boog, ${b.zijde === 'vide' ? 'binnenhoek' : 'buitenhoek'}`, materiaal: 'staal', delen: rondom(o, s.p0, [v.d[0], v.d[1]], [-v.N[0], -v.N[1]], [-b.T - 220, b.T + 260, b.T + 260], 1),
+      middelen: [['Leuning en regels gebogen', `R ${b.Rv} mm op de staanders`, 'buiglijst'], ['Hoeklas a2 spijlen', '', 'ISO 2553']], stappen: ['Buig de leuning en de regels volgens de buiglijst en controleer met een mal van de boog.', 'Zet de twee staanders op de raakpunten op de lastafel, hecht de bogen ertussen.', 'Verdeel de spijlen radiaal over de boog (mal met de opening), hecht en las.'], kijk: { yaw: -45, pitch: 30 } });
+  }
+  if (o.overgang) {
+    const s1 = o.segs[1];
+    uit.push({ id: 'overgang', titel: o.overgang.soort === 'zwanenhals' ? 'Zwanenhals trap-bordes' : 'Boog trap-bordes', sub: `R ${Math.round(o.overgang.R)} mm op de knikpaal`, materiaal: 'staal', delen: rondom(o, s1.p0, [s1.d[0], s1.d[1]], [-s1.N[0], -s1.N[1]], [-450, 380, 200], 1),
+      middelen: [['Leuning gebogen', `R ${Math.round(o.overgang.R)} mm`, 'buiglijst'], ['V-naad aan beide kanten van de bocht', 'doorgelast, vlak geslepen', 'ISO 2553']], stappen: ['Buig het stuk volgens de buiglijst (in het vlak van de trap).', 'Pas het op de knikpaal tussen de trapleuning en de bordesleuning.', 'Las de twee stuiknaden door en slijp vlak; las het stuk op de knikpaal.'], kijk: { yaw: -30, pitch: 15 } });
+  }
+  return uit;
+}
+
 
 /** montage van de knik onder het dak: x rechts (de vlakke kant), het schuine stuk zakt naar links naar de muur */
 function dakScène(o, e, Pf, postKleur, rond, inoxHr) {

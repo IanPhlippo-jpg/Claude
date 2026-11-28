@@ -7,7 +7,12 @@ import { lengtes } from './model.mjs';
 import { ZAAGSNEDE, STAAFLENGTE } from '../taatsdeuren/bestel.mjs';
 
 export { ZAAGSNEDE, STAAFLENGTE };
-export const ROL = { staander: 'Staander', handregel: 'Handregel', onderregel: 'Onderregel', bovenregel: 'Bovenregel', spijl: 'Spijl', staaf: 'Horizontale staaf', afstandhouder: 'Afstandhouder (zijmontage)', drager: 'Handregeldrager', uprofiel: 'U-bodemprofiel' };
+export const ROL = { staander: 'Staander', handregel: 'Handregel', onderregel: 'Onderregel', bovenregel: 'Bovenregel', spijl: 'Spijl', staaf: 'Horizontale staaf', afstandhouder: 'Afstandhouder (zijmontage)', drager: 'Handregeldrager', uprofiel: 'U-bodemprofiel', zadel: 'Zadel onder de eiken leuning', leuningeinde: 'Leuningeinde', handregelboog: 'Handregel, gebogen', regelboog: 'Regel, gebogen' };
+/** naam van de lasergesneden platen aan de uiteinden */
+const PLAATNAAM = { kap: 'Kap op de eindpaal', eindplaat: 'Eindplaatje in de handregel', rozet: 'Rozet tegen de muur', flens: 'Flens tegen de muur' };
+const EINDNAAM = { 'terug-muur': 'terug naar de muur', 'terug-paal': 'terug naar de paal', krul: 'krul', rond: 'afgeronde uitloop', paal: 'doorloop voorbij de paal' };
+/** de bochten van een gebogen stuk in woorden: 'R 140 x 90°, R 140 x 90°' of 'krul R 100-50' */
+export const bochtTekst = (d) => (d.buig?.bochten ?? []).map((b) => (b.krul ? `krul warm gesmeed R ${b.R * 2}-${b.R}` : `R ${Math.round(b.R)} x ${gw(b.hoek)}°`)).concat((d.buig?.verstek ?? []).map((v) => `verstek ${gw(v)}°`)).join(', ');
 const RHO = 7.85e-6;
 const r0 = (v) => Math.round(v);
 const gw = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString().replace('.', ',');
@@ -28,8 +33,9 @@ export function stuklijst(o) {
   for (const d of o.delen) {
     if (d.prof === 'koop') continue;
     const P = PROFIEL[d.prof], { hart, lang } = lengtes(d), L = r0(lang);
-    const key = `${d.rol}|${d.prof}|${L}|${d.zaag}|${(d.gaten ?? []).length}|${(d.ontlucht ?? []).map((x) => x.z).join(',')}`;
-    voeg(key, () => ({ soort: 'staaf', rol: d.rol, naam: (ROL[d.rol] ?? d.rol) + (d.dak && d.rol === 'handregel' ? ', schuin onder het dak' : ''), prof: d.prof, mat: P.koop ? (k.plaats === 'buiten' ? 'RVS 1.4404' : 'RVS 1.4301') : 'S235JR', maat: P.naam, L, hart: r0(hart), zaag: d.zaag, zaagT: zaagTekst(d), kg: P.kgm * lang / 1000, n: 0, cat: d.cat, gaten: d.gaten ?? [], voorbeeld: d, dak: d.dak, opm: [d.gaten?.length ? `${d.gaten.length} x blindklinkmoer M8 (gat Ø11)` : '', d.ontlucht?.length ? `${d.ontlucht.length} x ontluchting Ø${d.ontlucht[0].d}` : '', d.werfnaad ? 'werfnaad: insteekmof' : '', dakOpm(d)].filter(Boolean).join('; '), ontlucht: d.ontlucht ?? [] }));
+    const bt = d.pad ? bochtTekst(d) : '';
+    const key = `${d.rol}|${d.prof}|${L}|${d.zaag}|${(d.gaten ?? []).length}|${(d.ontlucht ?? []).map((x) => x.z).join(',')}|${d.eind ?? d.overgang ?? ''}|${bt}`;
+    voeg(key, () => ({ soort: 'staaf', rol: d.rol, naam: (ROL[d.rol] ?? d.rol) + (d.dak && d.rol === 'handregel' ? ', schuin onder het dak' : '') + (d.rol === 'leuningeinde' ? `: ${EINDNAAM[d.eind ?? 'paal'] ?? ''}` : d.overgang ? `: ${d.overgang === 'zwanenhals' ? 'zwanenhals trap-bordes' : 'boog trap-bordes'}` : d.regel ? ` (${d.regel})` : ''), prof: d.prof, mat: P.mat ?? (P.koop ? (k.plaats === 'buiten' ? 'RVS 1.4404' : 'RVS 1.4301') : 'S235JR'), buig: d.buig, bt, maat: P.naam, L, hart: r0(hart), zaag: d.zaag, zaagT: zaagTekst(d), kg: P.kgm * lang / 1000, n: 0, cat: d.cat, gaten: d.gaten ?? [], voorbeeld: d, dak: d.dak, opm: [d.gaten?.length ? `${d.gaten.length} x blindklinkmoer M8 (gat Ø11)` : '', d.ontlucht?.length ? `${d.ontlucht.length} x ontluchting Ø${d.ontlucht[0].d}` : '', d.werfnaad ? 'werfnaad: insteekmof' : '', dakOpm(d), bt ? `buigen: ${bt}${d.buig?.toeslag ? ` (+ ${d.buig.toeslag} mm klemlengte aan elke kant, na het buigen afzagen)` : ''}` : ''].filter(Boolean).join('; '), ontlucht: d.ontlucht ?? [] }));
   }
   // ---- gekochte lineaire delen (U-profiel, handregel Q-railing): op maat gezaagd
   for (const d of o.delen.filter((x) => x.prof === 'koop' && x.koop !== 'handregeldrager')) {
@@ -38,7 +44,8 @@ export function stuklijst(o) {
   }
   // ---- laser: voetplaten, consoles, platen en plinten
   for (const p of o.platen) {
-    voeg(`${p.rol}|${p.w}|${p.h}|${p.t}|${p.gaten.length}`, () => ({ soort: 'laser', rol: p.rol, naam: p.rol === 'voetplaat' ? 'Voetplaat' : p.rol === 'muurplaat' ? 'Muurplaat (tegen het knieschot)' : 'Console (zijmontage)', mat: 'S235JR', maat: `${p.w} x ${p.h} x ${p.t}`, b: p.w, l: p.h, t: p.t, kg: p.w * p.h * p.t * RHO, n: 0, cat: p.cat, gaten: p.gaten, plaat: p, opm: `${p.gaten.length} x Ø${p.gatD ?? ANKER[o.ankerType]?.plaatgat ?? 14} (anker${p.rol === 'muurplaat' ? ' M10 in het knieschot; handregel en regels erop lassen' : ''})` }));
+    voeg(`${p.rol}|${p.w}|${p.h}|${p.t}|${p.gaten.length}|${p.cat}|${p.schuin ?? 0}|${p.rvs ? 1 : 0}`, () => ({ soort: 'laser', rol: p.rol, naam: p.rol === 'voetplaat' ? 'Voetplaat' : p.rol === 'muurplaat' ? (p.cat === 'eind' ? 'Muurplaat (tegen de muur)' : 'Muurplaat (tegen het knieschot)') : PLAATNAAM[p.rol] ?? 'Console (zijmontage)', mat: p.rvs ? 'RVS 1.4301' : 'S235JR', maat: `${p.w} x ${p.h} x ${p.t}`, b: p.w, l: p.h, t: p.t, kg: p.w * p.h * p.t * RHO, n: 0, cat: p.cat, gaten: p.gaten, plaat: p,
+      opm: [p.gaten.length ? `${p.gaten.length} x Ø${p.gatD ?? ANKER[o.ankerType]?.plaatgat ?? 14} (anker${p.rol === 'muurplaat' ? (p.cat === 'eind' ? ' M10 in de muur; handregel en regels erop lassen' : ' M10 in het knieschot; handregel en regels erop lassen') : p.rol === 'flens' || p.rol === 'rozet' ? ' M10 in de muur' : ''})` : '', p.rol === 'kap' ? `rondom gelast${p.schuin ? `, op de paal die ${p.schuin}° schuin gezaagd is` : ''}, vlak geslepen` : '', p.rol === 'eindplaat' ? 'in het open einde van de handregel gelast, vlak geslepen' : ''].filter(Boolean).join('; ') }));
   }
   for (const p of o.panelen.filter((x) => x.rol !== 'glas')) {
     const pat = PATROON[p.patroon] ?? PATROON.vlak;
@@ -91,20 +98,27 @@ export function koopLijst(o) {
   if (o.klemmen.length) zet('borgpen', o.klemmen.length, 'glas');
   if (o.werfnaden?.length && k.soort !== 'glasU') zet('werfnaad', o.werfnaden.length);
   if (o.klemmen.length && o.klemmen[0].koop === 'klemVlak') { zet('klinkmoer', o.klemmen.length, 'glas'); zet('bout8', o.klemmen.length, 'glas'); }
-  if (k.soort === 'glasstaal' && k.hr === 'rond') { zet('handregeldrager', o.staanders.length); zet('inoxEindkap', 2); }
+  zet('handregeldrager', o.delen.filter((d) => d.koop === 'handregeldrager').length);
+  // uiteinden: kappen, eindkappen, leuningdragers (opties-catalogus.mjs, details.mjs); eik: schroeven om de 300 mm
+  for (const x of o.eindKoop ?? []) zet(x.key, x.n, 'eind');
+  if (k.hr === 'hout') zet('houtschroef', Math.ceil(o.delen.filter((d) => d.prof === 'eik70x27').reduce((t, d) => t + lengtes(d).hart, 0) / 300) + 2);
   if (o.st.staander === 'inox' && k.bevestiging === 'boven') zet('rozet', o.staanders.length);
   // U-profiel
   if (k.soort === 'glasU') {
     const prof = k.bevestiging === 'zij' ? 'qrZij' : 'qrTop', z = zaagplan(o).profielen.find((p) => p.prof === prof);
     zet(prof, z?.n ?? 1, 'basis');
     zet('qrRubber', z?.n ?? 1);
-    zet('qrEindkap', 2);
+    const vrij = ['begin', 'eind'].filter((x) => k[x] !== 'muur-flens').length;
+    zet('qrEindkap', vrij);
     zet('qrHoek', o.segs.filter((s) => s.i > 0 && Math.abs(s.draai - 90) < 0.5).length, 'hoek');
     if (buiten) zet('qrDrain', z?.n ?? 1, 'buiten');
-    if (k.hr === 'rond') { const lh = o.delen.filter((d) => d.koop === 'qrHandregel').reduce((t, d) => t + d.L, 0); zet('qrHandregel', Math.ceil(lh / 1000)); zet('qrHandRubber', Math.ceil(lh / 5000)); zet('qrHandKap', 2); zet('qrHandHoek', o.segs.length - 1, o.hoeken ? 'hoek' : 'trap'); zetDak('qrHandHoek', o.dakKnikken ?? 0); }
+    if (k.hr === 'rond') { const lh = o.delen.filter((d) => d.koop === 'qrHandregel').reduce((t, d) => t + d.L, 0); zet('qrHandregel', Math.ceil(lh / 1000)); zet('qrHandRubber', Math.ceil(lh / 5000)); zet('qrHandKap', vrij); zet('qrHandHoek', o.segs.length - 1, o.hoeken ? 'hoek' : 'trap'); zetDak('qrHandHoek', o.dakKnikken ?? 0); }
   }
   // muurplaten onder het dak: 2 ankers M10 per plaat
-  if (o.muurAnkers?.length) { const M = ANKER[k.anker === 'keil' ? 'keil10' : 'chem10']; zetDak(M.koop, o.muurAnkers.length); if (M.mortel) zetDak('fisv', 1); }
+  const mDak = (o.muurAnkers ?? []).filter((x) => x.cat !== 'eind').length, mEind = (o.muurAnkers ?? []).filter((x) => x.cat === 'eind').length, M = ANKER[k.anker === 'keil' ? 'keil10' : 'chem10'];
+  if (mDak) { zetDak(M.koop, mDak); if (M.mortel) zetDak('fisv', 1); }
+  // uiteinden tegen de muur: 2 ankers M10 per flens of rozet, 2 of 3 per muurplaat
+  if (mEind) { zet(buiten ? M.koopA4 : M.koop, mEind, 'eind'); if (M.mortel) zet('fisv', Math.ceil(mEind / KOOP.fisv.perKoker), 'eind'); }
   return [...uit.values()].map((x) => ({ ...x, bedrag: x.n * x.prijs }));
 }
 
@@ -115,7 +129,7 @@ export function zaagplan(o) {
     if (d.koop === 'handregeldrager') continue;
     const koop = d.prof === 'koop', key = koop ? d.koop : d.prof;
     if (koop && d.koop === 'qrHandregel') continue; // per meter op maat
-    const lang = koop ? (KOOP[d.koop].lengte ?? STAAFLENGTE) : STAAFLENGTE;
+    const lang = koop ? (KOOP[d.koop].lengte ?? STAAFLENGTE) : PROFIEL[d.prof]?.staaf ?? STAAFLENGTE;
     if (!per.has(key)) per.set(key, { prof: key, naam: koop ? KOOP[key].naam : PROFIEL[key].naam, artikel: koop ? KOOP[key].artikel : PROFIEL[key].norm, lengte: lang, stukken: [] });
     per.get(key).stukken.push({ rol: d.rol, l: Math.ceil(lengtes(d).lang) });
   }

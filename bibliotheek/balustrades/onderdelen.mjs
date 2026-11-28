@@ -36,6 +36,11 @@ export const PROFIEL = {
   plat60x12: { naam: 'platstaal 60x12', norm: 'EN 10058', ...vol(12, 60) },
   plat3: { naam: 'plaat 3 mm', norm: 'EN 10029', vorm: 'plaat', t: 3, kgm2: 23.55 },
   buis42: { naam: 'buis Ø42,4x2,6', norm: 'EN 10219-2', ...buis(42.4, 2.6) },
+  buis48: { naam: 'buis Ø48,3x2,6', norm: 'EN 10219-2', ...buis(48.3, 2.6) },
+  plat40x8z: { naam: 'platstaal 40x8 (zadel onder de houten leuning)', norm: 'EN 10058', ...vol(8, 40) },
+  // eiken leuning 70 x 27 (liggend) op een stalen zadel; sterkte en stijfheid als D30 (EN 338): fm,k 30 · kmod 0,9 / γM 1,3
+  eik70x27: { naam: 'eiken leuning 70x27, geschuurd (op het zadel geschroefd)', norm: 'EN 338 D30 (AANNAME)', koop: true, hout: true, mat: 'eik (binnen)', staaf: 2700, eurM: 28.46, ...vol(27, 70), kgm: 0.07 * 0.027 * 700, fy: 20.8, E: 11000,
+    bron: 'brico.be trapleuning eiken onbehandeld 27x70 mm 270 cm (art. 5190463): € 92,99 = € 34,44/m, AANNAME incl. btw → € 28,46/m excl.; hornbach.nl eiken 27x70 100 cm € 25,95 incl. btw. Sterkte AANNAME D30 (EN 338): fm,d = 0,9 · 30 / 1,3 = 20,8 N/mm², E = 11 000 N/mm²' },
   rond12: { naam: 'rond Ø12', norm: 'EN 10060', ...rond(12) },
   rond14: { naam: 'rond Ø14', norm: 'EN 10060', ...rond(14) },
   rond16: { naam: 'rond Ø16', norm: 'EN 10060', ...rond(16) },
@@ -44,6 +49,25 @@ export const PROFIEL = {
   inox48: { naam: 'inox buis Ø48,3x2,6 (1.4301, geslepen K320)', norm: 'EN 10296-2', koop: true, eurM: 32.5, ...buis(48.3, 2.6), fy: 230, E: 200000, bron: 'SCHATTING: Ø42,4x2 geslepen € 20,92/m (metallshopper.de) naar gewicht' },
   inox42: { naam: 'inox buis Ø42,4x2 (1.4301, geslepen K320)', norm: 'EN 10296-2', koop: true, eurM: 20.92, ...buis(42.4, 2), fy: 230, E: 200000, bron: 'metallshopper.de, Ø42,4x2 geslepen € 20,92/m excl. btw (13/11/2026); metaalshopper.nl € 37,98/m' },
 };
+/**
+ * kleinste buigstraal (mm, op het hart = CLR) bij koud buigen, per profiel en per vlak: 'zacht' = de makkelijke as (een
+ * liggend profiel in het verticale vlak), 'hard' = op kant. 'krul' = warm gesmeed met een krulmal (alleen platstaal).
+ */
+const BS = 'Biegetechnik Sachsen, buigtabel met doorn (cdn.techpilot.com/.../biegerei_03-20.pdf)', BR = 'Biegetechnik Sachsen, tabel rolbuigen S235JR (cdn.techpilot.com/.../rundformen_tab_12-20.pdf)';
+export const BUIG = {
+  buis42: { zacht: 140, hard: 140, bron: `REMS buigsegmenten Ø42,4 zonder doorn: R 140 op de neutrale as (rems.de, DVGW VP 392); met doorn R 100 (${BS})` },
+  buis48: { zacht: 150, hard: 150, bron: `${BS}: Ø48,3 met doorn R 120-150; zonder doorn vuistregel ≥ 3 · D = 145 (heimwerker.de, Ermeto)` },
+  inox42: { zacht: 140, hard: 140, bron: `AANNAME zoals buis Ø42,4 (${BS}: RVS altijd gegloeid, zelfde gereedschap); REMS R 140` },
+  inox48: { zacht: 150, hard: 150, bron: `AANNAME zoals buis Ø48,3 (${BS})` },
+  koker50x30x3: { zacht: 145, hard: 145, bron: `${BS}: kokers tot 50x50x4 met doorn R 145, als flens of als reif (beide assen)` },
+  koker40x20x2: { zacht: 80, hard: 80, bron: `${BS}: kokers tot 40x40x3 met doorn R 80` },
+  plat50x8: { zacht: 150, hard: 200, krul: 24, bron: `${BR}: platstaal 50x10 plat gebogen R 150, 40x8 op kant R 165 (50x8 op kant AANNAME R 200); krul warm gesmeed AANNAME R ≥ 3 · t = 24` },
+  plat40x8z: { zacht: 150, hard: 200, bron: `${BR} (zoals 50x8, AANNAME)` },
+  rond16: { zacht: 30, hard: 30, bron: `${BS}: rond tot Ø22 met doorn R 30` },
+  eik70x27: { zacht: null, hard: null, bron: 'geen norm gevonden: gelamineerd eik buigen vraagt ± 20-25 x de lameldikte (woodworker.de, forum); hier niet gebogen, alleen in verstek' },
+};
+/** klemlengte voor de buigmachine: aan elke kant van een gebogen stuk 100 mm extra, na het buigen afgezaagd (AANNAME) */
+export const BUIGTOESLAG = { v: 100, bron: 'AANNAME: de buigmachine klemt het stuk; aan beide kanten 100 mm extra lengte, na het buigen afzagen' };
 export const STAALPRIJS = { v: 2.2, bron: GH };
 /** inox buiten: 1.4404 (316) in plaats van 1.4301 (304) tegen vliegroest aan zee of bij een zwembad; meerprijs SCHATTING */
 export const INOX316 = { meer: 0.25, bron: 'SCHATTING + 25 % voor 1.4404 (316) tegenover 1.4301 (304), naar de prijsverhouding bij rvsland.nl en metallshopper.de' };
@@ -109,6 +133,15 @@ export const KOOP = {
   faz12: { naam: 'Keilbout fischer FAZ II 12/20 (M12, hef 70), verzinkt', artikel: 'fischer FAZ II 12/20', eenheid: 'st', prijs: 4.9, winkel: 'gamma.be', bron: 'SCHATTING € 4,90' },
   faz12a4: { naam: 'Keilbout fischer FAZ II 12/20 A4 (RVS, buiten)', artikel: 'fischer FAZ II 12/20 A4', eenheid: 'st', prijs: 9.0, winkel: 'galaxus.be', bron: 'SCHATTING € 9,00' },
   faz10a4: { naam: 'Keilbout fischer FAZ II 10/10 A4 (RVS, buiten)', artikel: 'fischer FAZ II 10/10 A4', eenheid: 'st', prijs: 6.5, winkel: 'galaxus.be', bron: 'SCHATTING € 6,50' },
+  // ---- uiteinden, hoeken en overgang (opgezocht 2026-11-28)
+  bolkap40: { naam: 'Smeedkap staal 40x40 met bolle kop, om te lassen (onbehandeld)', artikel: 'mycamas Schmiedekappe 40x40 Typ Cas', eenheid: 'st', prijs: 4.03, winkel: 'mycamas.de', bron: 'mycamas.de Schmiedekappe 40 x 40 Typ Cas staal: € 4,79 incl. 19 % MwSt → € 4,03' },
+  bolkap50: { naam: 'Smeedkap staal 50x50 met bolle kop, om te lassen', artikel: 'smeedkap 50x50 bol', eenheid: 'st', prijs: 5.2, winkel: 'mycamas.de', bron: 'SCHATTING naar de 40x40 (mycamas.de € 4,03 excl.) x 1,3' },
+  bolkap60: { naam: 'Smeedkap staal 60x60 met bolle kop, om te lassen', artikel: 'smeedkap 60x60 bol', eenheid: 'st', prijs: 6.4, winkel: 'mycamas.de', bron: 'SCHATTING naar de 40x40 x 1,6' },
+  bolkap80: { naam: 'Smeedkap staal 80x80 met bolle kop, om te lassen', artikel: 'smeedkap 80x80 bol', eenheid: 'st', prijs: 8.9, winkel: 'mycamas.de', bron: 'SCHATTING naar de 40x40 x 2,2' },
+  inoxBolkap: { naam: 'RVS halfronde eindkap Ø48,3 (bolle paalkap, inslaan)', artikel: 'metaalshopper RVS halfronde eindkap', eenheid: 'st', prijs: 6.6, winkel: 'metaalshopper.nl', bron: 'metaalshopper.nl RVS halfronde eindkap Ø42,4 € 7,00 (AANNAME incl. btw); Ø48,3 SCHATTING € 6,60 excl.' },
+  inoxVlakkap: { naam: 'RVS vlakke afdekkap Ø48,3 om te lassen, K320', artikel: 'RVS vlakke kap Ø48,3', eenheid: 'st', prijs: 3.3, winkel: 'edelstahl-handel.com', bron: 'edelstahl-handel.com afdekkap 40x40 V2A om te lassen € 1,89 incl. MwSt; Ø48,3 SCHATTING € 3,30 excl.' },
+  leuningdrager: { naam: 'Leuningdrager muur voor ronde leuning Ø42,4 (gecoat), met muurplaatje', artikel: 'metaalshopper leuningdrager Ø42,4', eenheid: 'st', prijs: 18.14, winkel: 'metaalshopper.nl', bron: 'metaalshopper.nl/leuningdragers: € 21,95 incl. btw = € 18,14 excl.' },
+  houtschroef: { naam: 'RVS houtschroef 5x50 met ring (eiken leuning op het zadel, om de 300 mm)', artikel: 'RVS A2 5x50 TX', eenheid: 'st', prijs: 0.15, winkel: 'groothandel', bron: 'SCHATTING € 0,15/st (doos 200)' },
   vulplaat: { naam: 'Uitvulplaatjes kunststof (set 1-2-3-5 mm) onder de voetplaat', artikel: 'stelplaatjes', eenheid: 'set', prijs: 0.8, winkel: 'groothandel', bron: 'SCHATTING' },
 };
 
@@ -145,7 +178,7 @@ export const SOORTEN = {
     naam: 'Staal met verticale spijlen', kort: 'Spijlen', kleur: '#c2410c',
     uitleg: 'Staanders op een voetplaat of tegen de vloerrand, een handregel en een onderregel; daartussen verticale spijlen, alles gelast en gepoedercoat.',
     staanders: ['koker40x40x3', 'koker40x40x4', 'koker50x50x3', 'koker50x50x4', 'koker60x60x4', 'koker80x80x5'], maxAfstand: 1600, minAfstand: 600,
-    handregels: ['plat', 'rond', 'koker'],
+    handregels: ['plat', 'rond', 'koker', 'rond48', 'inox', 'hout'],
     stijlen: [
       { id: 'S1', naam: 'Ronde spijl Ø14', spijl: 'rond14', handregel: 'plat', uitleg: 'klassiek en licht: ronde spijlen Ø14, platte handregel 50x8 (Ø12 haalt de puntlast van 0,5 kN op de vulling niet)' },
       { id: 'S2', naam: 'Ronde spijl Ø16, ronde handregel', spijl: 'rond16', handregel: 'rond', uitleg: 'steviger spijl Ø16 met een ronde handregel Ø42,4 die goed in de hand ligt' },
@@ -158,7 +191,7 @@ export const SOORTEN = {
     naam: 'Staal horizontaal of plaat', kort: 'Horizontaal / plaat', kleur: '#9a3412',
     uitleg: 'Staanders met horizontale staven of een vlakke, geperforeerde of lasergesneden plaat ertussen. Horizontale staven zijn beklimbaar: in een woning komt onderaan een dichte plint tot 450 mm.',
     staanders: ['koker40x40x3', 'koker40x40x4', 'koker50x50x3', 'koker50x50x4', 'koker60x60x4', 'koker80x80x5'], maxAfstand: 1600, minAfstand: 600,
-    handregels: ['plat', 'rond', 'koker'],
+    handregels: ['plat', 'rond', 'koker', 'rond48', 'inox', 'hout'],
     stijlen: [
       { id: 'H1', naam: 'Horizontale staven Ø16', vulling: 'staven', staaf: 'rond16', handregel: 'rond', uitleg: 'ronde staven Ø16; onderaan een plint (plaat 3 mm) tot 450 mm, zodat een kind er niet op klimt' },
       { id: 'H2', naam: 'Platte staven 50x8', vulling: 'staven', staaf: 'plat50x8', handregel: 'koker', uitleg: 'platte staven 50x8 liggend met een handregel koker 50x30 (de staven dragen de handregel niet); onderaan de plint tot 450 mm' },

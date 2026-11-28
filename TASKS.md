@@ -1780,3 +1780,16 @@ elease; README en docs/04 bijgewerkt
 - [~] g Alle fouten uit de rondgang opgelost; typecheck, qa- en prijstests, e2e/werkplaats.mjs en werkplaats-alles groen
 - [x] i Keuzetegels `werkplaats/keuzetegels.mjs` (groot beeld, lijnschets, titel, één regel) voor "samen kiezen"; balustrades: vorm, soort, bevestiging (de opties van de balustrade-agent komen erin)
 - [ ] h Schermafbeeldingen voor/na (telefoon, tablet, laptop) in werkplaats-shots-v2, herbouwen, graphify update, commits
+- [ ] j Na de merge van balustrade-opties: de nieuwe optietegels in de huisstijl, meethulp voor uitloop, muur in het verlengde en straal, opnieuw de rondgang en de tests
+
+## Balustrades: uiteinden, hoeken, overgang trap-bordes en leuningprofiel als tegels met fototjes (2026-11-28)
+- [x] Onderdelen: leuningprofielen (Ø48,3, inox, eik op zadel), buigradii met bron, kappen, flenzen, drager, eik
+- [x] Optiecatalogus: elke optie met titel, uitleg en wanneer ze geldig is (soort, bevestiging, plaats, dak, profiel)
+- [x] Model: begin/einde (paal, kap, muurplaat, muurflens, terug, krul, afgerond, uitloop), hoek verstek of gebogen (binnen/buiten), trap-bordes knik/boog/zwanenhals
+- [x] Berekening: haakpunten, opening tot de muur, uitloop langs de trap, grijpbaar profiel, buigradius, niet beklimbaar
+- [x] Stuklijst, buiglijst, bestellijst, uren (buigen, krul smeden) en prijs volgen de opties
+- [x] Tekeningen (detailblad, gebogen stukken), montage per verbinding en de 3D
+- [x] Fototjes: 3D-duim (licht en donker) en lijnschets per optie, deterministisch en gecachet
+- [x] Configurator: tegels Begin/Einde (zelfde als begin), Hoeken, Overgang, Leuning; ongeldig grijs met reden
+- [x] Tests (rooster van alle combinaties, normmeldingen) + e2e van de tegels + typecheck
+- [x] EISEN, README, Normen-en-bronnen bijwerken; schermafbeeldingen gsm en tablet

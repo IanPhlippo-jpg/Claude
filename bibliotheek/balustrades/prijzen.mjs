@@ -7,7 +7,7 @@ import { PRIJS as DEUR } from '../taatsdeuren/prijzen.mjs';
 import { stuklijst, totalen, zaagplan } from './stuklijst.mjs';
 import { stappen, UREN, vastUren } from './werkwijze.mjs';
 
-export const CAT = { opdracht: 'Opdracht: opmeten, tekenen, transport', basis: 'Balustrade', hoek: 'Hoeken', trap: 'Trap (schuin)', glas: 'Glas en klemmen', zij: 'Zijmontage', buiten: 'Buiten: thermisch verzinken', dak: 'Afschuining onder het dak', plaatsen: 'Plaatsen' };
+export const CAT = { opdracht: 'Opdracht: opmeten, tekenen, transport', basis: 'Balustrade', hoek: 'Hoeken', trap: 'Trap (schuin)', glas: 'Glas en klemmen', zij: 'Zijmontage', buiten: 'Buiten: thermisch verzinken', dak: 'Afschuining onder het dak', eind: 'Uiteinden, bochten en overgang', plaatsen: 'Plaatsen' };
 export const PRIJS = {
   staal: STAALPRIJS,
   zaagverlies: { v: 0.1, bron: 'SCHATTING: 10 % zaagverlies; restlengtes gaan naar de volgende opdracht' },
@@ -50,13 +50,14 @@ export function kostprijs(o, inst = {}) {
   const staalKat = {};
   for (const p of sl.posities) {
     if (p.soort !== 'staaf') continue;
-    const P = PROFIEL[p.prof], bedrag = (P.koop ? (P.eurM * p.L * inoxF) / 1000 : p.kg * I.staal) * p.n * (1 + PRIJS.zaagverlies.v), cat = p.cat === 'trap' ? 'basis' : p.cat;
+    const P = PROFIEL[p.prof], bedrag = (P.koop ? (P.eurM * p.L * (P.hout ? 1 : inoxF)) / 1000 : p.kg * I.staal) * p.n * (1 + PRIJS.zaagverlies.v), cat = p.cat === 'trap' ? 'basis' : p.cat;
     staalKat[cat] = (staalKat[cat] ?? 0) + bedrag;
   }
-  for (const [cat, b] of Object.entries(staalKat)) regel(cat === 'zij' ? 'Afstandhouders koker 40x40x3' : `Staven staal${inox ? ` en inox${buiten ? ' 1.4404' : ''}` : ''} (zaaglijst, ${Math.round(T.kg)} kg, + 10 % zaagverlies)`, b, `${PRIJS.staal.bron}; inox: ${PROFIEL.inox42.bron}${inox && buiten ? `; ${INOX316.bron}` : ''}`, cat);
+  for (const [cat, b] of Object.entries(staalKat)) regel(cat === 'zij' ? 'Afstandhouders koker 40x40x3' : cat === 'eind' ? 'Leuningeinden (staal of inox, + 10 % zaagverlies, met klemlengte voor het buigen)' : cat === 'hoek' ? 'Gebogen hoek: leuning, regels en spijlen in de boog (+ 10 % zaagverlies)' : `Staven staal${inox ? ` en inox${buiten ? ' 1.4404' : ''}` : ''} (zaaglijst, ${Math.round(T.kg)} kg, + 10 % zaagverlies)`, b, `${PRIJS.staal.bron}; inox: ${PROFIEL.inox42.bron}${inox && buiten ? `; ${INOX316.bron}` : ''}`, cat);
   // ---- laser: voetplaten, consoles, platen
   for (const p of sl.posities.filter((x) => x.soort === 'laser')) {
-    if (p.rol === 'muurplaat') regel(`${p.naam} ${p.maat} (${p.n} st, lasergesneden)`, p.n * (p.kg * PRIJS.laserPerKg.v + PRIJS.laserPerDeel.v), PRIJS.laserPerKg.bron, 'dak');
+    if (p.rol === 'muurplaat') regel(`${p.naam} ${p.maat} (${p.n} st, lasergesneden)`, p.n * (p.kg * PRIJS.laserPerKg.v + PRIJS.laserPerDeel.v), PRIJS.laserPerKg.bron, p.cat === 'eind' ? 'eind' : 'dak');
+    else if (['kap', 'eindplaat', 'rozet', 'flens'].includes(p.rol)) regel(`${p.naam} ${p.maat} (${p.n} st, lasergesneden${p.plaat?.rvs ? ', RVS' : ''})`, p.n * (p.kg * (p.plaat?.rvs ? PRIJS.inoxPlaatPerKg.v * inoxF : PRIJS.laserPerKg.v) + PRIJS.laserPerDeel.v), p.plaat?.rvs ? PRIJS.inoxPlaatPerKg.bron : PRIJS.laserPerKg.bron, 'eind');
     else if (p.rol === 'voetplaat' || p.rol === 'console') regel(`${p.naam} ${p.maat} (${p.n} st, lasergesneden${inox && p.rol === 'voetplaat' ? ', RVS' : ''})`, p.n * (p.kg * (inox && p.rol === 'voetplaat' ? PRIJS.inoxPlaatPerKg.v * inoxF : PRIJS.laserPerKg.v) + PRIJS.laserPerDeel.v), inox ? PRIJS.inoxPlaatPerKg.bron : PRIJS.laserPerKg.bron, p.rol === 'console' ? 'zij' : 'basis');
     else { const pr = PRIJS.plaat[p.patroon] ?? PRIJS.plaat.vlak, dik = (p.t ?? 3) / 3; regel(`${p.naam} ${p.maat} (${p.n} st)`, p.n * (p.b * p.l) / 1e6 * pr.v * dik + p.n * PRIJS.laserPerDeel.v, `${pr.bron}${dik > 1 ? '; naar de dikte geschaald' : ''}`, p.rol === 'trapplint' ? 'trap' : 'basis'); }
   }

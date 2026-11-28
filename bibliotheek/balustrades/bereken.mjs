@@ -6,7 +6,9 @@
 // openingen, beklimbaarheid, de driehoek langs de trap). Elk resultaat krijgt een oordeel: groen (benut ≤ 90 %), oranje
 // (90-100 % of een aanname die je moet nakijken) of rood. Vereenvoudigd en voorzichtig; de echte ankers reken je na met de
 // software van de fabrikant. Node en browser.
-import { NORM, piekstuwdruk, cpNet } from './normen.mjs';
+import { NORM, piekstuwdruk, cpNet, LEUNINGNORM } from './normen.mjs';
+import { EINDEN, OVERGANGEN, rMin, LEUNINGEN } from './opties-catalogus.mjs';
+import { BUIG } from './onderdelen.mjs';
 import { PROFIEL, SOORTEN, STIJL, ANKER, RAND, GLASOPBOUW, PATROON, ONDERGROND, RANDAFSTAND } from './onderdelen.mjs';
 
 const fvw = () => NORM.fu.v / (Math.sqrt(3) * 0.8 * NORM.gammaM2.v); // N/mm², vereenvoudigde lasmethode
@@ -233,6 +235,58 @@ export function conformiteit(o, B) {
   return { kort, sterkte, niet, open, vrijgegeven: !open.length && B.oordeel !== 'rood', label: B.oordeel === 'rood' ? 'rood: voldoet niet' : open.length ? `${B.oordeel}: voorberekend, ${open.length} punt${open.length > 1 ? 'en' : ''} na te kijken` : `${B.oordeel}: nagekeken` };
 }
 
+/**
+ * de uiteinden, de bochten en de leuning langs een trap (keuze van Ian 2026-11-28): geen haakpunt aan een vrij
+ * leuningeinde, de doorloop van 40 cm langs een trap, het uiteinde past tot de muur, niets beklimbaars onder 450 mm,
+ * elke bocht met een straal ≥ de kleinste buigstraal van het profiel, de boog van een gebogen hoek niet langer dan de
+ * staanderafstand, de zwanenhals (hoogte langs de trap) en een grijpbare leuning langs een trap
+ */
+export function detailControles(o, ctl) {
+  const k = o.k, publiek = k.cat !== 'A', trap = k.vorm === 'trap', hr = PROFIEL[o.hrProf], G = 'Uiteinden en leuning';
+  if (k.soort === 'glasU') {
+    for (const kant of ['begin', 'eind']) if (k[kant] === 'muur-flens') ctl(G, `${kant === 'begin' ? 'Begin' : 'Einde'}: tegen de muur`, `het U-profiel stopt tegen de muur${k.hr === 'rond' ? ', de U-handregel met een leuningdrager aan de muur' : ''}`, 0, 0, '', 0, 'Q-railing: profiel en handregel op maat; AANNAME: leuningdrager van metaalshopper.nl', { oordeel: 'info' });
+    return;
+  }
+  for (const kant of ['begin', 'eind']) {
+    const e = o.einden?.[kant]; if (!e) continue;
+    const naam = kant === 'begin' ? 'Begin' : 'Einde', E = EINDEN[e.type], U = e.uitloop ?? 0, onderTrap = trap && (kant === 'begin' || !(k.L2 > 0));
+    // haakpunt: een leuning die in het ijle stopt moet naar de grond of de muur afgerond zijn
+    const ijl = e.type === 'paal' && U > 0;
+    ctl(G, `${naam}: geen haakpunt (${E.titel.toLowerCase()})`, ijl ? `de leuning loopt ${U} mm voorbij de paal en stopt in het ijle (dicht gelast, maar niet afgerond naar de grond of de muur)` : e.type === 'paal' ? `de leuning stopt op de eindpaal${['buis42', 'buis48', 'koker50x30x3'].includes(o.hrProf) ? ', het open einde dicht gelast (eindplaatje)' : /^inox/.test(o.hrProf) ? ', inox eindkap' : ', kop afgerond'}` : e.type.startsWith('paal-') ? 'de leuning stopt tegen de paal; de paal heeft een kap' : e.type.startsWith('muur-') ? 'leuning en regels zitten vast aan de muur' : `het uiteinde is ${e.type === 'terug-muur' ? 'naar de muur' : e.type === 'krul' ? 'naar binnen gekruld' : 'naar beneden'} afgerond en dicht`, 0, 0, '', 0, LEUNINGNORM.einde.bron,
+      { oordeel: ijl ? (publiek ? 'rood' : 'oranje') : 'groen', uitleg: ijl ? 'Een mouw of tas haakt achter een leuning die in het ijle stopt: kies Afgeronde uitloop, Terug naar de muur, Terug naar de paal of een krul.' : '' });
+    if (onderTrap) {
+      const ok = U >= LEUNINGNORM.doorloop.v;
+      ctl(G, `${naam} van de trap: leuning ${LEUNINGNORM.doorloop.v / 10} cm verder dan de ${kant === 'begin' ? 'eerste' : 'laatste'} trede`, `doorloop ${U} mm ≥ ${LEUNINGNORM.doorloop.v} mm${publiek ? '' : ' (in een woning aanbevolen, niet verplicht)'}`, U, LEUNINGNORM.doorloop.v, 'mm', LEUNINGNORM.doorloop.v / Math.max(1, U), LEUNINGNORM.doorloop.bron,
+        { oordeel: ok ? 'groen' : publiek ? 'rood' : 'info', uitleg: ok ? '' : `Kies bij ${naam.toLowerCase()} een doorloop van ${LEUNINGNORM.doorloop.v} mm (met een afgeronde uitloop, een krul of terug naar de muur), of een uiteinde tegen de muur.` });
+    }
+    if (e.wand >= 0 && e.uitsteek > 0) ctl(G, `${naam}: het uiteinde past tot de muur`, `uiteinde ${Math.round(e.uitsteek)} mm voorbij de eindpaal ≤ ruimte tot de muur ${e.wand} mm`, e.uitsteek, e.wand, 'mm', e.uitsteek / Math.max(1, e.wand), 'geometrie', { oordeel: e.uitsteek <= e.wand ? 'groen' : 'rood', uitleg: e.uitsteek <= e.wand ? '' : 'Het uiteinde botst tegen de muur: kies een uiteinde tegen de muur (muurplaat of flenzen) of een kortere doorloop.' });
+    if (e.laagste != null && o.klim) { const z = e.laagste; ctl(G, `${naam}: niet beklimbaar`, `laagste punt van het uiteinde ${Math.round(z)} mm ≥ ${NORM.klimZone.tot} mm (geen opstap in de klimzone ${NORM.klimZone.van}-${NORM.klimZone.tot} mm)`, NORM.klimZone.tot, z, 'mm', NORM.klimZone.tot / Math.max(1, z), NORM.klimZone.bron, { oordeel: z >= NORM.klimZone.tot ? 'groen' : 'rood', uitleg: z >= NORM.klimZone.tot ? '' : 'Het uiteinde komt in de klimzone: een kind kan erop staan.' }); }
+    if (e.type === 'terug-muur') { const vrij = (e.terug ?? 120) - (hr?.h ?? 42) / 2; ctl(G, `${naam}: ruimte tussen de leuning en de muur`, `vrij ${Math.round(vrij)} mm ≥ ${LEUNINGNORM.muur.v} mm (de muur naast de loopzone op ${e.terug} mm van het hart, AANNAME)`, vrij, LEUNINGNORM.muur.v, 'mm', LEUNINGNORM.muur.v / Math.max(1, vrij), LEUNINGNORM.muur.bron, { oordeel: vrij >= LEUNINGNORM.muur.v ? 'groen' : 'rood' }); }
+  }
+  // bochten: straal ≥ de kleinste buigstraal van het profiel (koud; een krul warm gesmeed)
+  for (const d of o.delen.filter((x) => x.buig?.bochten?.length)) {
+    const P = PROFIEL[d.prof], B = BUIG[d.prof];
+    for (const b of d.buig.bochten) {
+      const min = b.krul ? B?.krul : B?.[d.buigvlak ?? 'zacht'], wat = d.rol === 'leuningeinde' ? `uiteinde ${EINDEN[d.eind ?? 'paal']?.titel.toLowerCase() ?? ''}` : d.rol === 'regelboog' ? `${d.regel ?? 'regel'} in de gebogen hoek` : d.overgang ? `overgang trap-bordes (${OVERGANGEN[d.overgang].titel.toLowerCase()})` : 'leuning in de gebogen hoek';
+      ctl('Bochten', `Buigstraal ${P?.naam ?? d.prof}: ${wat}`, min == null ? 'dit profiel buigt niet' : `${b.krul ? 'krul warm gesmeed: kleinste straal' : `R ${Math.round(b.R)} mm over ${b.hoek}°`} ${b.krul ? Math.round(b.R) : ''} ≥ R min ${min} mm (${b.krul ? 'warm' : d.buigvlak === 'hard' ? 'op kant, harde as' : 'zachte as'})`.replace('  ', ' '), b.R, min ?? 0, 'mm', min ? min / b.R : 9, B?.bron ?? 'geen buiggegevens', { oordeel: min != null && b.R >= min - 0.5 ? 'groen' : 'rood', uitleg: min != null && b.R >= min - 0.5 ? '' : 'De straal is kleiner dan het profiel koud kan buigen zonder te plooien of te deuken: kies een grotere straal, een verstek of laat het stuk met een doorn buigen.' });
+    }
+  }
+  for (const b of o.bogen ?? []) {
+    const amax = Math.min(o.staander?.aMax ?? Infinity, o.S.maxAfstand);
+    ctl('Bochten', `Gebogen hoek R ${b.R} (${b.zijde === 'vide' ? 'binnenhoek' : 'buitenhoek'}): boog tussen de twee staanders`, `boog ${b.veld} mm (straal ${b.Rv} op de staanders, ${b.hoek}°) ≤ staanderafstand ${Math.round(amax)} mm; ${b.spijlen} spijlen, opening ${String(b.gat).replace('.', ',')} mm`, b.veld, amax, 'mm', b.veld / Math.max(1, amax), 'uit de berekening van de staander (de boog draagt als een veld)', { oordeel: b.veld <= amax + 0.5 ? 'groen' : 'rood', uitleg: b.veld <= amax + 0.5 ? '' : 'De boog is langer dan de staanderafstand: kies een kleinere straal.' });
+  }
+  const ov = o.overgang;
+  if (ov?.soort === 'zwanenhals') {
+    ctl(G, 'Zwanenhals: hoogte langs de trap', `langs de trap H = ${k.Htrap} mm ≥ ${NORM.hoogteTrap.v} mm; op het bordes H = ${k.H} mm`, k.Htrap, NORM.hoogteTrap.v, 'mm', NORM.hoogteTrap.v / k.Htrap, NORM.hoogteTrap.bron, { oordeel: k.Htrap >= NORM.hoogteTrap.v ? 'groen' : 'rood' });
+    if (ov.R < ov.Rmin - 0.5) ctl(G, 'Zwanenhals: de S-bocht past', `stijging ${Math.round(ov.rise)} mm is te klein voor twee bochten met R ${ov.Rmin} mm`, ov.R, ov.Rmin, 'mm', ov.Rmin / Math.max(1, ov.R), BUIG[o.hrProf]?.bron ?? '', { oordeel: 'rood', uitleg: 'Het verschil tussen de trap- en de bordeshoogte is te klein: kies 900 mm langs de trap of een knik.' });
+  }
+  if (trap) {
+    const rond = hr?.vorm === 'buis', d = hr?.b ?? 0, ok = rond && d >= LEUNINGNORM.grijp.min && d <= LEUNINGNORM.grijp.max;
+    ctl(G, `Leuning langs de trap grijpbaar: ${LEUNINGEN[k.hr]?.titel ?? k.hr}`, rond ? `rond Ø${String(d).replace('.', ',')} mm, tussen ${LEUNINGNORM.grijp.min} en ${LEUNINGNORM.grijp.max} mm` : `${hr?.naam ?? '-'}: niet rond om te grijpen`, d, LEUNINGNORM.grijp.max, 'mm', 0, LEUNINGNORM.grijp.bron, { oordeel: ok ? 'groen' : 'oranje', uitleg: ok ? '' : 'Langs een trap grijp je best een ronde leuning van Ø 40-50 mm: kies Ronde buis Ø42,4 of Ø48,3, of inox.' });
+    if (o.segs.length > 1) ctl(G, 'Leuning doorlopend van de trap naar het bordes', `${OVERGANGEN[k.overgang]?.titel ?? 'knik'}: de leuning loopt zonder onderbreking door`, 0, 0, '', 0, LEUNINGNORM.doorloop.bron, { oordeel: 'info' });
+  }
+}
+
 /** de volledige berekening voor een ontwerp (model.mjs) */
 export function berekening(o) {
   const k = o.k, q = NORM.lijnlast[k.cat], g = gam(), C = [], zij = k.bevestiging === 'zij', st = STIJL(k.soort, k.stijl), w = windLast(k);
@@ -371,6 +425,7 @@ export function berekening(o) {
       ctl(G, `Muurplaat ${mp.w} x ${mp.h} x ${mp.t}: ${A.naam} (afschuiving)`, `F = γQ · qk · a / 2 = ${g} · ${gw(q.q)} · ${gw(a / 1000, 2)} / 2 = ${gw(F, 2)} kN op de bovenkant; per anker V = F · √(1/4 + 1) = ${gw(V, 2)} kN ≤ ${NORM.dakMuurAnker.v} · VRd = ${gw(Vrd, 2)} kN (AANNAME: het moment F · h over de 2 ankers op h/2 geeft per anker F horizontaal, plus F/2 dwars)`, V, Vrd, 'kN', V / Vrd, `${A.bron}; ${NORM.dakMuurAnker.bron}`, { oordeel: V / Vrd > 1 ? 'rood' : V / Vrd > 0.75 ? 'oranje' : 'groen' });
     }
   }
+  detailControles(o, ctl);
   const erg = C.some((c) => c.oordeel === 'rood') ? 'rood' : C.some((c) => c.oordeel === 'oranje') ? 'oranje' : 'groen';
   return { controles: C, oordeel: erg, q, wind: w, nakijken: nakijkLijst(o) };
 }
