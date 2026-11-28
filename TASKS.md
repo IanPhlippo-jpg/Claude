@@ -1770,8 +1770,9 @@ elease; README en docs/04 bijgewerkt
 - [x] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
 - [~] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
   - [x] Fable-review gedaan (15 punten); verwerkt: teken vloeropbouw in de meethulp, niet opgemeten = geen voorstel, zijlicht en haaksheid nagekeken, klantweergave incl. btw en blijvend, 44 px overal, één leuningkeuze, geldig tot vanaf vandaag
-  - [ ] Nog open uit de review: plaatsgegevens van de balustrade (binnen/buiten, bevestiging, draagvloer) in het blok Opmeting, een vaste balk met prijs onderaan op de tablet, klantweergave verlaten met een code
-  - [ ] Publiceren op dezelfde link (de coördinator)
+  - [x] Uit de review: staven H6 standaard met plint (mag in een woning, zonder plint rood met de reden); plaats en vloer in het blok Opmeting; vaste prijsbalk onderaan op tablet en gsm
+  - [ ] Klantweergave verlaten met een code (eerst Ian vragen)
+  - [x] Publiceren op dezelfde link (de coördinator, versie 2)
 
 ### Uitwerking (agent, 2026-11-28)
 - [x] a Rondgang `e2e/werkplaats-alles.mjs`: elke stijl/soort/toestel op 4 schermmaten (390, 820, 1180, 1440), combinaties op één maat; console, NaN/undefined, maten en prijzen, prijs = kostprijs(), 3D, tekening, overlopen, horizontaal scrollen; samenvatting in JSON
