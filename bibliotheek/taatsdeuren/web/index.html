@@ -533,7 +533,7 @@ function teken() {
   $('p-label').textContent = toon[0]; $('p-bedrag').textContent = eur0(toon[1]); $('p-sub').textContent = toon[2];
   const mb = MARKTBAND[mat], top = Math.max(mb.hoog * 1.45, zonder * 1.08), pct = (v) => `${Math.min(100, (v / top) * 100)}%`;
   $('m-band').style.left = pct(mb.laag); $('m-band').style.width = `calc(${pct(mb.hoog)} - ${pct(mb.laag)})`; $('m-pin').style.left = pct(zonder); $('m-max').textContent = eur0(top);
-  const binnen = zonder <= mb.hoog;
+  const binnen = Math.round(zonder) <= mb.hoog; // afgerond zoals getoond: geen "€ 0 boven de markt"
   $('m-chip').className = `chip ${binnen ? 'goed' : 'hoog'}`;
   $('m-chip').textContent = binnen ? `Binnen de markt (${eur0(mb.laag)}–${eur0(mb.hoog)} zonder plaatsen)` : `${eur0(zonder - mb.hoog)} boven de markt: ${mat === 'alu' ? 'kies minder roeden of het profiel op maat' : 'een stijl met veel roeden of bogen kost meer werk'}`;
   $('p-opbouw').innerHTML = [['Materiaal', k.materiaal], [`Arbeid ${g(k.uren, 1)} u x ${eur0(inst.uurloon)}`, k.arbeid], [`Marge ${marge} %`, k.verkoop - k.kostprijs], [pl.inbegrepen ? `Plaatsen (${g(pl.uren, 1)} u, inbegrepen)` : `Plaatsen erbij (${g(pl.uren, 1)} u)`, pl.inbegrepen ? null : pl.verkoop]].map(([a, b]) => `<div><span>${esc(a)}</span><span>${b === null ? 'in de prijs' : (b === pl.verkoop && !pl.inbegrepen ? '+ ' : '') + eur0(b)}</span></div>`).join('');

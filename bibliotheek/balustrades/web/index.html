@@ -351,7 +351,9 @@ $('tussenruimte').innerHTML = opties([[100, '100 (norm ≤ 110)'], [80, '80'], [
 $('afstand').innerHTML = opties([['auto', 'Automatisch (berekend)'], [800, '800 mm'], [1000, '1000 mm'], [1200, '1200 mm'], [1500, '1500 mm'], [2000, '2000 mm']]);
 $('ondergrond').innerHTML = opties(Object.entries(ONDERGRONDEN));
 $('windVb').innerHTML = opties(NORM.windSnelheid.map((v) => [v, `${v} m/s${v === 26 ? ' (kust)' : ''}`]));
-$('terrein').innerHTML = opties(Object.entries(NORM.terrein).map(([t, x]) => [t, x.naam]));
+// terreincategorie kort in de keuzelijst (de bon is smal); de volledige naam uit de norm staat in de tip
+const TERREIN_KORT = { 0: '0 · zee of kust', I: 'I · meer, vlak land', II: 'II · open land', III: 'III · dorp, voorstad, bos', IV: 'IV · stad' };
+$('terrein').innerHTML = Object.entries(NORM.terrein).map(([t, x]) => `<option value="${esc(t)}" title="${esc(x.naam)}">${esc(TERREIN_KORT[t] ?? x.naam)}</option>`).join('');
 $('i-uurloon').textContent = UURLOON_UITLEG;
 $('k-ral').innerHTML = RAL.map((c) => `<label title="RAL ${esc(c.code)} ${esc(c.naam)}"><input type="radio" name="ral" value="${c.code}" id="ral-${c.code}"><span class="proef${c.metallic ? ' metallic' : ''}" style="--kleur:${c.hex}"></span><span class="c">${c.code === 'brons' ? 'Brons' : c.code}</span></label>`).join('');
 $('k-lak').innerHTML = Object.entries(AFWERKINGEN).map(([v, a]) => `<label title="${esc(a.uitleg)}"><input type="radio" name="lak" value="${v}" id="lak-${v}"><span class="proef lak-${v}"></span><span>${esc(a.naam)}</span></label>`).join('');
@@ -438,7 +440,7 @@ function teken() {
   $('p-sub').textContent = `${g(kp.meter, 2)} m: ${eur0((kost ? kp.kostprijs : kp.verkoop) * (kost ? 1 : btw))} ${kp.plaatsen.inbegrepen ? 'geplaatst' : 'zonder plaatsen'}${btw > 1 || kost ? '' : ` · incl. ${Math.round((btwFactor(inst) - 1) * 100)} % btw ${eur0(kp.verkoop * btwFactor(inst))}`}`;
   const zonder = kp.perMeterZonder, top = Math.max(mb.hoog * 1.5, zonder * 1.08), pct = (v) => `${Math.min(100, (v / top) * 100)}%`;
   $('m-band').style.left = pct(mb.laag); $('m-band').style.width = `calc(${pct(mb.hoog)} - ${pct(mb.laag)})`; $('m-pin').style.left = pct(zonder); $('m-max').textContent = `${eur0(top)}/m`;
-  const binnen = zonder <= mb.hoog;
+  const binnen = Math.round(zonder) <= mb.hoog; // afgerond zoals getoond: geen "€ 0 boven de markt"
   $('m-chip').className = `chip ${binnen ? 'goed' : 'hoog'}`; $('m-chip').textContent = binnen ? `Binnen de markt (${eur0(mb.laag)}–${eur0(mb.hoog)}/m zonder plaatsen)` : `${eur0(zonder - mb.hoog)}/m boven de markt: de toeslagen (hoeken, trap, buiten) of een dure stijl`;
   $('p-opbouw').innerHTML = Object.entries(kp.perCat).filter(([c, x]) => x.verkoop > 0.5).map(([c, x]) => `<div><span>${esc(CAT[c])}${c === 'dak' ? ` (${o.dakKnikken} x)` : ''}${c === 'plaatsen' && !kp.plaatsen.inbegrepen ? ' (apart)' : ''}</span><span>${c === 'plaatsen' && !kp.plaatsen.inbegrepen ? '+ ' : ''}${x.verkoop * btw / kp.meter < 0.5 ? '< € 1' : eur0(x.verkoop * btw / kp.meter)}/m</span></div>`).join('');
   $('tekening').innerHTML = beeld(vooraanzichtBlad(o), 'Vooraanzicht');

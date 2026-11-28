@@ -18,7 +18,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.2; text-wrap: balance }
 .ic { flex: none; display: block }
 a { color: var(--acc) }
 .zacht { color: var(--zacht) }
-.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.num { font-variant-numeric: tabular-nums }
 
 /* kop */
 .kop { background: var(--vlak); border-bottom: 1px solid var(--lijn) }
@@ -150,7 +150,7 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
   .opmeet .knoppen { width: 100% } .opmeet .knoppen .knop { flex: 1 1 auto }
   .bedrijf { grid-template-columns: 1fr }
   .voorstel { padding: 16px; border-radius: 0; border-inline: 0; margin-inline: -16px }
-  .vs-doc { text-align: left } .vs-prijs { grid-template-columns: 1fr } .vs-prijs .geldig { text-align: left }
+  .vs-doc { text-align: left } .vs-titel h1 { font-size: var(--f-2xl) } .vs-prijs { grid-template-columns: 1fr } .vs-prijs .geldig { text-align: left }
   td.acties .knop .tekst { display: none }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
@@ -193,17 +193,17 @@ td.acties .knop { min-height: 40px; padding: 6px 12px }
       <dl><dt>Stijlen</dt><dd>100 in staal, 56 in aluminium</dd><dt>Maten</dt><dd class="num">700–2400 × 1900–3200 mm</dd></dl>
       <div class="links"><a class="knop vol" href="#deuren/staal">Staal</a><a class="knop" href="#deuren/alu">Aluminium</a><a class="knop" href="#deuren/staal-werkplaats" data-intern>Werkplaats</a></div></article>
     <article class="product" data-app="balustrades"><h2>Balustrades</h2><p>Spijlen, staven, plaat of glas; recht, met hoeken of langs de trap. Nagerekend volgens NBN B 03-004.</p>
-      <dl><dt>Soorten</dt><dd>4, met eigen stijlen</dd><dt>Lengte</dt><dd class="num">600–12 000 mm per stuk</dd></dl>
+      <dl><dt>Soorten</dt><dd>4, met samen 16 stijlen</dd><dt>Lengte</dt><dd class="num">600–12 000 mm per stuk</dd></dl>
       <div class="links"><a class="knop vol" href="#balustrades/balustrade">Balustrade</a><a class="knop" href="#balustrades/werkplaats" data-intern>Werkplaats</a></div></article>
     <article class="product" data-app="fitness"><h2>Fitness</h2><p>Rekken, banken, kabel- en plate-loaded toestellen, in een thuis-, semi-pro- en proversie.</p>
-      <dl><dt>Toestellen</dt><dd id="fit-aantal">± 150</dd><dt>Norm</dt><dd>EN ISO 20957</dd></dl>
+      <dl><dt>Toestellen</dt><dd class="num">150</dd><dt>Norm</dt><dd>EN ISO 20957</dd></dl>
       <div class="links"><a class="knop vol" href="#fitness/catalogus">Catalogus</a><a class="knop" href="#fitness/werkplaats" data-intern>Werkplaats</a></div></article>
   </div>
   <section class="recent" id="recent" data-intern><h2>Laatste opmetingen</h2><div class="lijstvak" id="recent-lijst"><p class="leeg">Nog geen opmetingen bewaard.</p></div></section>
 </div></main>
 
 <main class="pagina" id="pg-opmetingen" hidden><div class="wrap">
-  <div class="paginakop"><div><h1>Opmetingen</h1><p id="opm-bron">Bewaard op je account.</p></div><label class="zoek" for="opm-zoek"><input type="search" id="opm-zoek" placeholder="Zoek op klant, adres of product"></label></div>
+  <div class="paginakop"><div><h1>Opmetingen</h1><p id="opm-bron">Bewaard op je account.</p></div><label class="zoek" for="opm-zoek"><input type="search" id="opm-zoek" placeholder="Zoek klant of adres" aria-label="Zoek op klant, adres of product"></label></div>
   <div class="lijstvak" id="opm-lijst"><p class="leeg">Laden…</p></div>
 </div></main>
 
