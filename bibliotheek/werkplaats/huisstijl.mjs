@@ -271,6 +271,11 @@ dl.feiten dd { font-family: var(--mono) }
 .opm-velden .breed { grid-column: span 2 } .opm-velden textarea { min-height: 72px }
 .opmeting-vak > .info { padding: 0 16px 16px; margin: 0 }
 .opmeting-vak .dak, .haaks { border-top: 1px solid var(--lijn2); padding: 16px }
+.opmeting-vak .plaatsvak { border-top: 1px solid var(--lijn2); padding: 16px; display: grid; gap: 8px }
+.opmeting-vak .plaatsvak h3 { font-size: var(--f-m); margin: 0 }
+.opmeting-vak .plaatsvak .opm-velden { padding: 8px 0 }
+.plaats-rij { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px }
+.plaats-rij fieldset { margin: 0 }
 .opmeting-vak .dak h3 { font-size: var(--f-m); margin: 0 0 4px } .opmeting-vak .dak > p { margin: 0 0 8px }
 .opmeting-vak .dakkant + .dakkant { margin-top: 8px; padding-top: 8px; border-top: 0 }
 .opmeting-vak .dakkant .opm-velden { padding: 8px 0 0 }

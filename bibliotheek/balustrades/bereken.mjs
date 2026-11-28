@@ -53,7 +53,8 @@ export function armen(k) {
 export function volheid(k) {
   const st = STIJL(k.soort, k.stijl);
   if (k.soort === 'glasstaal' || k.soort === 'glasU') return 1;
-  if (k.soort === 'staven' && st.vulling === 'plaat') return 1 - (PATROON[st.patroon]?.open ?? 0);
+  // een plaat met een opstappatroon heeft een dichte plint tot 450 mm (model.mjs plintAan); veilig voor de wind: als plint gerekend
+  if (k.soort === 'staven' && st.vulling === 'plaat') { const open = PATROON[st.patroon]?.open ?? 0, plint = k.plint !== false && (PATROON[st.patroon]?.klim ?? 0) > NORM.klimZone.max; return 1 - open * (plint ? Math.max(0, k.H - 450) / k.H : 1); }
   if (k.soort === 'staven') { const P = PROFIEL[st.staaf], g = k.tussenruimte ?? 100, plint = k.plint !== false ? 400 : 0; return Math.min(1, (plint + (k.H - 450) * (P.b / (P.b + g))) / k.H); }
   const P = PROFIEL[st.spijl], g = Math.min(st.gat ?? k.tussenruimte ?? 100, k.tussenruimte ?? 100);
   return Math.min(1, P.b / (P.b + g) + 60 / k.H); // spijlen + onderregel en handregel

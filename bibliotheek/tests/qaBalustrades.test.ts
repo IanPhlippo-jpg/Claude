@@ -128,7 +128,8 @@ describe('veiligheid', () => {
     expect(e.controles.filter((c) => /opstap|beklimbaar/i.test(c.wat)).every((c) => c.oordeel !== 'rood')).toBe(true);
     expect(berekening(ontwerp({ soort: 'staven', stijl: 'H1', cat: 'A' })).oordeel).not.toBe('rood');
   });
-  it('lasergesneden cirkels Ø60 zijn een opstap in een woning', () => expect(berekening(ontwerp({ soort: 'staven', stijl: 'H6' })).oordeel).toBe('rood'));
+  it('lasergesneden cirkels Ø60 zijn een opstap in een woning (zonder plint)', () => expect(berekening(ontwerp({ soort: 'staven', stijl: 'H6', plint: false })).oordeel).toBe('rood'));
+  it('cirkels Ø60 boven een dichte plint tot 450 mm mogen in een woning (de standaard)', () => { const o = ontwerp({ soort: 'staven', stijl: 'H6' }), B = berekening(o); expect(B.controles.filter((c: { oordeel: string }) => c.oordeel === 'rood')).toEqual([]); expect(o.panelen.some((p: { rol: string }) => p.rol === 'plint')).toBe(true); });
   it('tussenruimte 120 mm is te groot', () => expect(berekening(ontwerp({ soort: 'spijlen', tussenruimte: 120 })).oordeel).toBe('rood'));
   it('te lage balustrade is rood', () => expect(berekening(ontwerp({ H: 1000 })).oordeel).toBe('rood'));
   it('glas: U-profiel 1010.4 (88.4 haalt de doorbuiging niet met ω = 0,1); tussen staanders 55.2 en 66.2', () => {

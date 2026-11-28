@@ -198,7 +198,7 @@ export const SOORTEN = {
       { id: 'H3', naam: 'Vlakke plaat', vulling: 'plaat', patroon: 'vlak', handregel: 'plat', uitleg: 'een dichte plaat tussen de staanders (3 mm binnen, 4 mm buiten): privacy op een terras' },
       { id: 'H4', naam: 'Geperforeerde plaat Rv 10-15', vulling: 'plaat', patroon: 'perfo', handregel: 'plat', uitleg: 'geperforeerd (gaten Ø10 om de 15 mm): licht en niet beklimbaar' },
       { id: 'H5', naam: 'Lasergesneden lamellen', vulling: 'plaat', patroon: 'lamel', handregel: 'plat', uitleg: 'verticale sleuven 18 mm breed uit de plaat gelaserd' },
-      { id: 'H6', naam: 'Lasergesneden cirkels Ø60', vulling: 'plaat', patroon: 'cirkel', handregel: 'plat', uitleg: 'een patroon van cirkels Ø60: mooi, maar de gaten zijn opstapjes (niet in een woning)' },
+      { id: 'H6', naam: 'Lasergesneden cirkels Ø60', vulling: 'plaat', patroon: 'cirkel', handregel: 'plat', uitleg: 'een patroon van cirkels Ø60 boven een dichte plint tot 450 mm; zonder plint zijn de gaten opstapjes (niet in een woning)' },
     ],
   },
   glasstaal: {

@@ -396,6 +396,7 @@ function tekenToestel() {
   for (const k of ['plafond', 'vloerB', 'vloerD']) { const v = opm[k], f = v == null ? null : grensFout(v, grens[k], { min: 'kleiner dan een gewone ruimte, meet opnieuw', max: 'groter dan een gewone ruimte, meet opnieuw' }) ?? rm.fout[k] ?? null; veldFout($(`o-${k}`), f); if (f) fouten.push(`${{ plafond: 'Plafondhoogte', vloerB: 'Vrije vloer, breedte', vloerD: 'Vrije vloer, diepte' }[k]}: ${f.tekst}`); }
   $('i-ruimte').textContent = rm.let.join(' ') || (opm.plafond || opm.vloerB || opm.vloerD ? `Het toestel staat op ${g(o.maten.B)} × ${g(o.maten.D)} mm en is ${g(o.maten.H)} mm hoog.` : '');
   huidigToestel = { t, o, k, fouten };
+  CTX.gewijzigd?.(); // de prijsbalk van de werkplaats volgt
   $('t-oef').innerHTML = `<span><b>Spieren:</b> ${esc(t.spieren)}</span>${t.oefeningen.map((x) => `<span>${esc(x)}</span>`).join('')}`;
   const last = o.maxLast ? `${o.maxLast} kg` : o.stapels.length ? `gewichtstapel ${o.stapels.map((x) => x.n * x.kg).join(' + ')} kg` : '-';
   $('t-feiten').innerHTML = [['Buitenmaten', `${o.maten.B} x ${o.maten.D} x ${o.maten.H} mm`], ['Vloeroppervlak', `${g(o.vloer, 2)} m²`], ['Gewicht', `± ${g(o.massa)} kg`], ['Max. gebruiker', `${o.V.gebruiker} kg`], ['Max. last', last], ['Staal', `${[...new Set(o.delen.filter((d) => d.soort === 'staaf' && d.P.vorm === 'koker').map((d) => d.P.naam))].slice(0, 2).join(', ')}`]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');

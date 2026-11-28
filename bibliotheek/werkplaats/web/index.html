@@ -137,6 +137,16 @@ td.acties .knop { min-height: var(--doel); padding: 6px 12px }
 .status { font-size: var(--f-s); color: var(--zacht); min-height: 1.4em; margin: 16px 0 0 }
 
 .laden { padding: 48px 0; color: var(--zacht); text-align: center }
+/* prijsbalk op tablet en gsm: prijs incl. en excl. btw en de klantsamenvatting, vast onderaan, boven de veilige zone */
+.prijsbalk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--vlak); border-top: 1px solid var(--lijn); box-shadow: 0 -4px 16px rgba(16, 22, 28, .08); padding-bottom: env(safe-area-inset-bottom, 0px) }
+.prijsbalk .wrap { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 64px; padding-block: 8px }
+.pb-prijs { display: grid; min-width: 0 }
+.pb-prijs span { font-size: var(--f-xs); color: var(--zacht) }
+.pb-prijs b { font: 600 var(--f-xl)/1.2 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em }
+.pb-prijs small { font-size: var(--f-xs); color: var(--zacht); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.prijsbalk.wacht .pb-prijs b { font: 600 var(--f-m)/1.3 var(--tekst); color: var(--fout) }
+@media (min-width: 1101px) { .prijsbalk { display: none !important } }
+@media (max-width: 1100px) { body.met-prijsbalk { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) } body.met-prijsbalk .melding { bottom: calc(88px + env(safe-area-inset-bottom, 0px)) } }
 .app { display: block } .app[hidden] { display: none !important }
 @media (max-width: 1100px) { .merk small { display: none } .hoofdnav a { padding: 0 12px } .ik:not(#klantknop) .tekst { display: none } .ik:not(#klantknop) { padding: 0 } }
 @media (max-width: 980px) { .producten { grid-template-columns: 1fr } .vs-grid { grid-template-columns: 1fr } .merk b { max-width: 220px; font-size: var(--f-m) } }
@@ -229,6 +239,10 @@ td.acties .knop { min-height: var(--doel); padding: 6px 12px }
 
 <p class="laden wrap" id="laden" hidden>Laden…</p>
 <div id="apps"></div>
+<div class="prijsbalk" id="prijsbalk" hidden><div class="wrap">
+  <div class="pb-prijs" aria-live="polite"><span id="pb-label">Prijs incl. btw</span><b id="pb-bedrag">–</b><small id="pb-excl"></small></div>
+  <a class="knop vol" id="pb-samen" href="#samenvatting/deuren"><span data-icoon="document"></span>Klantsamenvatting</a>
+</div></div>
 <div class="melding" id="toast" role="status" hidden></div>
 
 <script type="module">
@@ -449,7 +463,7 @@ function laad(id) {
       get klant() { return klantNu }, use,
       hash: () => (route.app === id && !route.pagina ? route.lokaal : APPS[id].start),
       opRoute: (f) => { luister[id] = f; }, opVernieuw: (f) => { luisterVernieuw[id] = f; },
-      registreer: (api) => { apis[id] = api; },
+      registreer: (api) => { apis[id] = api; }, gewijzigd: () => planPrijs(id),
     };
     await mount(root, host, CTX);
     return host;
@@ -489,6 +503,25 @@ $('vs-pdf').addEventListener('click', async () => {
   try { await dl.save({ filename: naam, data: new Blob([prijsDocPdf(doc)], { type: 'application/pdf' }) }); toast(`${naam} opgeslagen.`); } catch (e) { toast(e?.code === 'declined' ? 'Niet opgeslagen.' : 'Opslaan lukte niet.'); }
 });
 
+// ---------------------------------------------------------------- prijsbalk (tablet en gsm)
+let prijsPlan = 0;
+/** de prijs uit de samenvatting van de app; één keer per beeld, ook als de app vaak hertekent */
+function planPrijs(id) { if (route.app !== id) return; cancelAnimationFrame(prijsPlan); prijsPlan = requestAnimationFrame(() => tekenPrijsbalk(id)); }
+function tekenPrijsbalk(id) {
+  const api = apis[id], balk = $('prijsbalk');
+  const toon = !!api && route.app === id && !route.pagina && !route.inst && !/werkplaats|instellingen/.test(route.lokaal ?? '') && (id !== 'fitness' || /^toestel/.test(route.lokaal ?? ''));
+  balk.hidden = !toon; document.body.classList.toggle('met-prijsbalk', toon);
+  if (!toon) return;
+  let s; try { s = api.samenvatting(); } catch (e) { console.warn(e); return; }
+  const fout = s.fouten?.length;
+  balk.classList.toggle('wacht', !!fout);
+  $('pb-label').textContent = fout ? 'Nog niet klaar voor de klant' : `Prijs incl. ${s.prijs.btw} % btw${s.prijs.wat ? `, ${s.prijs.wat}` : ''}`;
+  $('pb-bedrag').textContent = fout ? `${fout} punt${fout > 1 ? 'en' : ''} nakijken` : eur0(s.prijs.incl);
+  $('pb-excl').textContent = fout ? s.fouten[0] : `${eur0(s.prijs.excl)} excl. btw`;
+  $('pb-excl').title = $('pb-excl').textContent;
+  $('pb-samen').href = `#samenvatting/${id}`;
+}
+
 // ---------------------------------------------------------------- tonen
 const PAGINAS = ['thuis', 'pg-opmetingen', 'pg-samenvatting', 'pg-bedrijf'];
 async function toon() {
@@ -506,6 +539,7 @@ async function toon() {
   const pg = r.pagina === 'opmetingen' ? 'pg-opmetingen' : r.pagina === 'samenvatting' ? 'pg-samenvatting' : r.pagina === 'bedrijf' ? 'pg-bedrijf' : !r.app ? 'thuis' : null;
   for (const p of PAGINAS) $(p).hidden = p !== pg;
   if (pg) {
+    $('prijsbalk').hidden = true; document.body.classList.remove('met-prijsbalk');
     document.querySelectorAll('.app').forEach((h) => { h.hidden = true; }); $('laden').hidden = true;
     document.title = `${{ 'pg-opmetingen': 'Opmetingen', 'pg-samenvatting': `Klantsamenvatting ${APPS[r.app]?.naam.toLowerCase() ?? ''}`, 'pg-bedrijf': 'Bedrijf', thuis: 'Nieuwe opmeting' }[pg]} · ${bedrijf.naam || 'Werkplaats'}`;
     if (pg === 'pg-opmetingen') tekenLijst();
@@ -522,6 +556,7 @@ async function toon() {
   $('laden').hidden = true;
   document.querySelectorAll('.app').forEach((h) => { h.hidden = h !== host; });
   luister[r.app]?.();
+  tekenPrijsbalk(r.app);
   document.title = `${APPS[r.app].naam} · ${bedrijf.naam || 'Werkplaats'}`;
 }
 // voor de tests en voor wie de pagina bestuurt: de apps en hun stand

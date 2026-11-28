@@ -541,7 +541,9 @@ const aantal = (W, d, g) => Math.max(1, g <= NORM.opening.v ? Math.ceil((W - g) 
 const uniek = (lijst) => { const m = new Map(); for (const x of lijst) { const y = m.get(x.wat); if (!y || x.mm > y.mm) m.set(x.wat, x); } return [...m.values()]; };
 /** plaatdikte (mm) van de vulling: 3 binnen, 4 buiten (verzinken: vlakke plaat ≥ 4 mm trekt minder krom, P2-10) */
 export const PLAATDIKTE = (k) => (k.plaats === 'buiten' ? 4 : 3);
-const plintAan = (k, o) => k.plint !== false && o.klim && STIJL(k.soort, k.stijl).vulling === 'staven';
+/** een dichte plint 50-450 mm: bij horizontale staven, en bij een plaat met een patroon dat een opstap is (cirkels Ø60):
+ * dan begint het patroon pas boven de klimzone (2026-11-28, zodat de stijl in een woning mag) */
+const plintAan = (k, o) => { const st = STIJL(k.soort, k.stijl); return k.plint !== false && o.klim && (st.vulling === 'staven' || (st.vulling === 'plaat' && (PATROON[st.patroon]?.klim ?? 0) > NORM.klimZone.max)); };
 
 function vulSpijlen(o, k, s, veld, hh, pa, pb, helling, cat, offN) {
   const sp = o.st.spijl, P = PROFIEL[sp], d = P.b, gDoel = Math.min(o.st.gat ?? k.tussenruimte, k.tussenruimte);
@@ -570,7 +572,12 @@ function vulStaven(o, k, s, veld, hh, pa, pb, helling, cat, offN, st) {
   const vlak = (z0, boven, extra) => { const v = paneelVorm(s, offN, z0, boven); return { ...extra, pts: v.pts, uv: v.uv, w: v.w, h: v.h, hA: v.hA, hB: v.hB, schuin: v.uv ? r1(Math.max(...boven.map(([t]) => o.vl(s, t).th))) : 0 }; };
   if (st.vulling === 'plaat') {
     o.delen.push({ rol: 'onderregel', prof: 'koker40x20x2', a: pa(hh.onderregel[0] + 10), b: pb(hh.onderregel[0] + 10), zaag: [helling, helling], zin: [1, -1], seg: s.i, N: s.N, cat });
-    const z0 = hh.onderregel[1];
+    // een patroon dat een opstap is: een dichte plint tot 450 mm en het patroon erboven (zoals de plint bij de staven)
+    const plint = plintAan(k, o), z0 = plint ? NORM.klimZone.tot : hh.onderregel[1];
+    if (plint) {
+      if (veld.schuin) o.panelen.push(vlak(hh.onderregel[1], stuklijn(kn, veld.ta + 2, veld.tb - 2, (t) => Math.min(NORM.klimZone.tot, top(t)), NORM.klimZone.tot, top), { rol: 'plint', patroon: 'vlak', dikte: 4, seg: s.i, N: s.N, helling, cat }));
+      else o.panelen.push({ rol: 'plint', patroon: 'vlak', pts: [pa(hh.onderregel[1]), pb(hh.onderregel[1]), pb(NORM.klimZone.tot), pa(NORM.klimZone.tot)].map((p, i) => add(p, s.d, i === 0 || i === 3 ? 2 : -2)), dikte: 4, seg: s.i, N: s.N, w: veld.wH - 4, h: NORM.klimZone.tot - hh.onderregel[1], helling, cat });
+    }
     if (veld.schuin) {
       const boven = stuklijn(kn, veld.ta + 2, veld.tb - 2, top);
       o.panelen.push(vlak(z0, boven, { rol: 'plaat', patroon: st.patroon, dikte: PLAATDIKTE(k), seg: s.i, N: s.N, helling, cat }));
@@ -580,7 +587,7 @@ function vulStaven(o, k, s, veld, hh, pa, pb, helling, cat, offN, st) {
     }
     const pat = PATROON[st.patroon];
     o.klimPatroon = pat.klim;
-    if (pat.klim > NORM.klimZone.max) o.openingen.push({ wat: `opstap in de plaat (${pat.naam}) tussen ${NORM.klimZone.van} en ${NORM.klimZone.tot} mm`, mm: pat.klim, max: NORM.klimZone.max, klim: true });
+    if (pat.klim > NORM.klimZone.max && !plint) o.openingen.push({ wat: `opstap in de plaat (${pat.naam}) tussen ${NORM.klimZone.van} en ${NORM.klimZone.tot} mm`, mm: pat.klim, max: NORM.klimZone.max, klim: true });
     return;
   }
   const P = PROFIEL[st.staaf], tbar = P.b, g = k.tussenruimte;

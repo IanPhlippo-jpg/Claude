@@ -163,6 +163,21 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
         <div class="veld breed"><label for="o-notities">Notities</label><textarea id="o-notities" rows="1" placeholder="bv. tegels nog te leggen, muur links is gipskarton" data-opm="notities"></textarea></div>
       </div>
       <p class="info" id="i-lijn"></p>
+      <div class="plaatsvak" id="g-plaats">
+        <h3>Plaats en vloer</h3>
+        <div class="plaats-rij">
+          <fieldset><legend>Binnen of buiten</legend><div class="keuze" id="k-plaats"></div></fieldset>
+          <fieldset id="f-bevestiging"><legend>Bevestiging</legend><div id="k-bevestiging"></div></fieldset>
+        </div>
+        <div class="opm-velden">
+          <div class="veld"><label for="ondergrond">Draagvloer</label><select id="ondergrond"></select></div>
+          <div class="veld"><label for="opbouw">Opbouw (chape en isolatie)</label><input id="opbouw" type="number" step="10" data-eenheid="mm"></div>
+          <div class="veld"><label for="cat">Gebruik (belasting, EN 1991-1-1)</label><select id="cat"></select></div>
+        </div>
+        <label class="schakel" for="hoog"><input type="checkbox" id="hoog"> Valhoogte 12 m of meer (H ≥ 1200, ook langs de trap)</label>
+        <div id="v-wind"><span class="lab">Wind buiten (EN 1991-1-4 en ANB)</span><div class="opm-velden"><div class="veld"><label for="windVb">vb,0 (m/s, postcode)</label><select id="windVb"></select></div><div class="veld"><label for="terrein">Terrein</label><select id="terrein"></select></div><div class="veld"><label for="windHoogte">Hoogte boven het maaiveld</label><input id="windHoogte" type="number" step="1" data-eenheid="m"></div></div><p class="info" id="i-wind"></p></div>
+        <div id="v-trap"><label class="schakel" for="trapboom"><input type="checkbox" id="trapboom"> Dichte trapboom tot boven de treden</label><label class="schakel" for="trapPlint"><input type="checkbox" id="trapPlint"> Trapplint die de treden volgt (driehoek ≤ 110)</label></div>
+      </div>
       <div class="dak" id="g-dak">
         <h3>Onder een schuin dak</h3><p class="info">Alleen als een uiteinde van de lijn onder een schuin dak ligt.</p>
         <div class="dakkant"><label class="schakel" for="dakBegin"><input type="checkbox" id="dakBegin"> Begin afschuinen</label><div class="opm-velden" id="v-dakBegin"><div class="veld"><label for="dakBeginHelling">Dakhelling</label><input id="dakBeginHelling" type="number" step="1" data-eenheid="°"></div><div class="veld"><label for="dakBeginMuur">Hoogte aan de muur</label><input id="dakBeginMuur" type="number" step="10" data-eenheid="mm"></div><div class="veld"><label for="dakBeginSpleet">Spleet tot het dak</label><input id="dakBeginSpleet" type="number" step="5" data-eenheid="mm"></div></div><p class="info dakinfo" id="i-dakBegin"></p></div>
@@ -175,16 +190,7 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
       <aside class="bon" aria-label="Keuzes">
         <header><span class="eyebrow" id="nr" style="color:var(--acc)"></span><h2 id="naam">…</h2><p class="uitleg" id="uitleg"></p></header>
         <div class="groep">
-          <fieldset><legend>Binnen of buiten</legend><div class="keuze" id="k-plaats"></div></fieldset>
-          <div class="veld"><label for="cat">Gebruik (belasting volgens EN 1991-1-1 en ANB)</label><select id="cat"></select></div>
-          <label class="schakel" for="hoog" style="margin-top:8px"><input type="checkbox" id="hoog"> Valhoogte 12 m of meer (H ≥ 1200, ook langs de trap)</label>
-          <div id="v-wind" style="margin-top:8px"><span class="lab">Wind buiten (EN 1991-1-4 en ANB)</span><div class="drie"><div class="veld"><label for="windVb">vb,0 (m/s, postcode)</label><select id="windVb"></select></div><div class="veld"><label for="terrein">Terrein</label><select id="terrein"></select></div><div class="veld"><label for="windHoogte">Hoogte boven het maaiveld</label><input id="windHoogte" type="number" step="1" data-eenheid="m"></div></div><p class="info" id="i-wind"></p></div>
-          <div id="v-trap" style="margin-top:8px"><label class="schakel" for="trapboom"><input type="checkbox" id="trapboom"> Dichte trapboom tot boven de treden</label><label class="schakel" for="trapPlint"><input type="checkbox" id="trapPlint"> Trapplint die de treden volgt (driehoek ≤ 110)</label></div>
-        </div>
-        <div class="groep">
-          <fieldset id="f-bevestiging"><legend>Bevestiging</legend><div id="k-bevestiging"></div></fieldset>
           <fieldset><legend>Anker</legend><div class="keuze" id="k-anker"></div><p class="info" id="i-anker" data-intern></p></fieldset>
-          <div class="twee"><div class="veld"><label for="ondergrond">Draagvloer</label><select id="ondergrond"></select></div><div class="veld"><label for="opbouw">Opbouw (chape en isolatie)</label><input id="opbouw" type="number" step="10" data-eenheid="mm"></div></div>
           <div class="veld" style="margin-top:8px" data-intern><label for="sectieMax">Grootste gelaste sectie</label><input id="sectieMax" type="number" step="100" data-eenheid="mm"></div>
         </div>
         <div class="groep">
@@ -295,7 +301,8 @@ footer { color: var(--zacht); font-size: 13px; padding-block: 30px }
 
 <script type="module">
 import { ontwerp, STD, VORMEN, GRENZEN, ONDERGRONDEN } from './js/model.mjs';
-import { SOORTEN, STIJL, RAL, AFWERKINGEN, GLASTINT, GLASOPBOUW, ANKER, PROFIEL } from './js/onderdelen.mjs';
+import { SOORTEN, STIJL, RAL, AFWERKINGEN, GLASTINT, GLASOPBOUW, ANKER, PROFIEL, PATROON } from './js/onderdelen.mjs';
+import { ICOON } from './js/werkplaats/huisstijl.mjs';
 import { NORM } from './js/normen.mjs';
 import { berekening, conformiteit } from './js/bereken.mjs';
 import { kostprijs, CAT, MARKT, MARKTBAND, STANDAARD, UURLOON_UITLEG } from './js/prijzen.mjs';
@@ -423,7 +430,8 @@ function teken() {
   $('f-handregel').hidden = true; // de leuning kies je met de tegels (opties-ui.mjs)
   $('k-handregel').innerHTML = radio('handregel', S.handregels.map((h) => [h, h === 'rond' && k.soort === 'glasU' ? 'U-handregel inox' : h === 'rond' && k.soort === 'glasstaal' ? 'Rond inox Ø42,4' : LEUNINGEN[h]?.titel ?? h])); const hr = $(`handregel-${k.hr}`); if (hr) hr.checked = true;
   $('v-tussenruimte').hidden = !(k.soort === 'spijlen' || (k.soort === 'staven' && sty.vulling === 'staven')); $('v-afstand').hidden = k.soort === 'glasU';
-  $('v-plint').hidden = !(k.soort === 'staven' && sty.vulling === 'staven'); $('plint').checked = k.plint !== false;
+  // de plint tegen opklimmen: bij horizontale staven en bij een plaat met een opstappatroon (cirkels Ø60)
+  $('v-plint').hidden = !(k.soort === 'staven' && (sty.vulling === 'staven' || (PATROON[sty.patroon]?.klim ?? 0) > NORM.klimZone.max)); $('plint').checked = k.plint !== false;
   $('v-glas').hidden = !o.glas; if (o.glas) { $('glas').innerHTML = opties([['auto', `Automatisch (${o.glas.auto})`], ...o.glas.toegelaten.map((x) => [x, GLASOPBOUW[x].naam])]); $('glas').value = k.glas === 'auto' || !o.glas.toegelaten.includes(k.glas) ? 'auto' : k.glas; }
   $('g-kleur').hidden = k.soort === 'glasU' || sty.staander === 'inox';
   const kleur = RAL.find((c) => c.code === k.ral) ?? RAL[0]; $('k-lak').style.setProperty('--kleur', kleur.hex);
@@ -454,6 +462,7 @@ function teken() {
   // meethulp bij de keuzes die je ter plaatse meet: uitloop, muur in het verlengde, straal van een gebogen hoek
   for (const [sel, sleutel] of [['[data-veld$="Uitloop"]', 'bal-uitloop'], ['[data-veld$="Wand"]', 'bal-wand'], ['[data-veld^="hoek"][data-veld$="R"]', 'bal-straal']]) for (const el of $('opties-vak').querySelectorAll(sel)) el.closest('label')?.after(meetKnop(ROOT, sleutel));
   schrijf('balustrades-keuze', st);
+  CTX.gewijzigd?.(); // de prijsbalk van de werkplaats volgt
 }
 /**
  * elk maatveld nagekeken: buiten het bereik of tegen de norm = rood op het veld met de reden en de norm; de lijst gaat
@@ -483,6 +492,11 @@ function toetsVelden(o, k, B) {
     veldFout($(id), f);
     if (f) fouten.push(`${naam}: ${f.tekst}`); else delete ruw[id];
   }
+  // zonder plint beklimbaar (woning): de reden bij de keuze zelf
+  const sty0 = STIJL(k.soort, k.stijl), klimbaar = k.soort === 'staven' && o.klim && k.plint === false && (sty0.vulling === 'staven' || (PATROON[sty0.patroon]?.klim ?? 0) > NORM.klimZone.max);
+  let pm = ROOT.getElementById('plint-fout');
+  if (klimbaar) { if (!pm) { pm = document.createElement('p'); pm.className = 'veldmelding'; pm.id = 'plint-fout'; pm.setAttribute('role', 'alert'); $('v-plint').after(pm); } pm.innerHTML = `${ICOON.let}<span>Zonder plint is deze balustrade beklimbaar: ${sty0.vulling === 'plaat' ? `gaten ${esc(PATROON[sty0.patroon].naam)}` : 'horizontale staven'} tussen ${NORM.klimZone.van} en ${NORM.klimZone.tot} mm.<small>Niet toegelaten in een woning (NBN B 03-004). Zet de plint aan of kies een andere stijl.</small></span>`; }
+  else pm?.remove();
   for (const e of o.dak.filter((x) => x.nodig)) { if (!e.past) fouten.push(`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'}): het schuine stuk past niet.`); else if (e.top0 < NORM.dakWand.v) fouten.push(`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'}): aan de muur lager dan ${NORM.dakWand.v} mm.`); }
   for (const id of ['L1', 'H']) { const v = $(id).closest('.veld'); let h = v.querySelector('.veldhint'); if (!k.gemeten && !st.gemeten && !v.querySelector('.veldmelding')) { if (!h) { h = document.createElement('p'); h.className = 'veldhint'; v.append(h); } h.textContent = 'Standaardmaat, nog niet opgemeten.'; } else h?.remove(); }
   if (!st.gemeten) fouten.push('De balustrade is nog niet opgemeten: vul lengte en hoogte in.');
@@ -499,7 +513,7 @@ function samenvatting() {
     beeld: vooraanzichtBlad(o).replace(/width="400mm" height="[\d.]+mm"/, 'width="800"'),
     foto: () => { if (foto == null) { try { foto = v3d && pagina === 'balustrade' ? v3d.beeld() : ''; } catch { foto = ''; } } return foto; },
     maten: [['Lengte', `${o.segs.map((x) => Math.round(x.Lh)).join(' + ')} mm${o.segs.length > 1 ? ` (samen ${g(o.lengte / 1000, 2)} m)` : ''}`], ['Hoogte', `${k.H} mm`], ...(o.hoeken ? [['Hoek', `${k.hoek}°`]] : []), ...(k.vorm === 'trap' ? [['Trap', `optrede ${k.optrede} mm, aantrede ${k.aantrede} mm, ${o.treden} treden`]] : []), ...o.dak.filter((e) => e.nodig).map((e) => [`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'})`, `helling ${e.hoek}°, schuin stuk ${Math.round(e.xs)} mm`]), ...(k.opbouw > 0 ? [['Opbouw van de vloer', `${k.opbouw} mm`]] : [])],
-    keuzes: [['Soort', S.naam], ['Stijl', `${sty.id} ${sty.naam}`], ['Bevestiging', k.bevestiging === 'zij' ? 'tegen de zijkant' : 'bovenop de vloer'], ['Begin', EINDEN[k.begin]?.titel ?? ''], ['Einde', k.eindZelfde ? 'zelfde als het begin' : EINDEN[k.eind]?.titel ?? ''], ...(o.hoeken ? [['Hoeken', [k.hoekAType, k.vorm === 'u' ? k.hoekBType : null].filter(Boolean).map((t) => (t === 'gebogen' ? 'gebogen' : 'verstek')).join(', ')]] : []), ['Leuning', k.soort === 'glasU' && k.hr === 'rond' ? 'U-handregel inox' : LEUNINGEN[k.hr]?.titel ?? k.hr], ...(o.glas ? [['Glas', o.glas.opbouw]] : []), ['Kleur', k.soort === 'glasU' || sty.staander === 'inox' ? 'inox' : `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${k.plaats === 'buiten' ? ', thermisch verzinkt' : ''}`], ['Gebruik (belasting)', NORM.lijnlast[k.cat].naam], ['Plaatsen', kp.plaatsen.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
+    keuzes: [['Soort', S.naam], ['Stijl', `${sty.id} ${sty.naam}`], ['Bevestiging', k.bevestiging === 'zij' ? 'tegen de zijkant' : 'bovenop de vloer'], ['Begin', EINDEN[k.begin]?.titel ?? ''], ['Einde', k.eindZelfde ? 'zelfde als het begin' : EINDEN[k.eind]?.titel ?? ''], ...(o.hoeken ? [['Hoeken', [k.hoekAType, k.vorm === 'u' ? k.hoekBType : null].filter(Boolean).map((t) => (t === 'gebogen' ? 'gebogen' : 'verstek')).join(', ')]] : []), ['Leuning', k.soort === 'glasU' && k.hr === 'rond' ? 'U-handregel inox' : LEUNINGEN[k.hr]?.titel ?? k.hr], ...(!$('v-plint').hidden ? [['Plint', k.plint !== false ? 'dicht, tot 450 mm' : 'geen']] : []), ...(o.glas ? [['Glas', o.glas.opbouw]] : []), ['Kleur', k.soort === 'glasU' || sty.staander === 'inox' ? 'inox' : `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${k.plaats === 'buiten' ? ', thermisch verzinkt' : ''}`], ['Gebruik (belasting)', NORM.lijnlast[k.cat].naam], ['Plaatsen', kp.plaatsen.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
     prijs: { excl: kp.verkoop, incl: kp.verkoop * f, btw: Math.round((f - 1) * 100), wat: kp.plaatsen.inbegrepen ? 'geplaatst' : 'zonder plaatsen' },
     fouten: [...fouten],
   };

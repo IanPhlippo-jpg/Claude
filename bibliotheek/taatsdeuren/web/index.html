@@ -555,6 +555,7 @@ function teken() {
   werkVuil = true; if (pagina === 'werkplaats') tekenWerk();
   kamerVuil = true; if (pagina === 'deur') toonKamer(o);
   schrijf(`taatsdeuren-${mat}`, st);
+  CTX.gewijzigd?.(); // de prijsbalk van de werkplaats volgt
 }
 
 // ---------- opmeting: velden, haaksheid, en de samenvatting voor de klant
