@@ -98,7 +98,9 @@ const wachtWerk = (page) => page.locator('.app:not([hidden]) [data-kern="kostpri
   // oude links en de inhoudsopgave
   await page.goto(`${URL0}/index.html#alu-werkplaats`); await wachtWerk(page);
   check('een oude link (#alu-werkplaats) wordt #deuren/alu-werkplaats', (await page.evaluate(() => location.hash)) === '#deuren/alu-werkplaats');
-  await tabNaar(page, 'schemas'); await page.locator('.app:not([hidden]) [data-naar="s-explode"]').click(); await page.waitForTimeout(900);
+  await tabNaar(page, 'schemas'); await page.locator('.app:not([hidden]) [data-naar="s-explode"]').click();
+  // vloeiend scrollen over een lange pagina: wachten tot de tekening in beeld is (hoogstens 4 s)
+  await page.waitForFunction(() => { const r = document.querySelector('.app:not([hidden])').shadowRoot.getElementById('s-explode').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, null, { timeout: 4000 }).catch(() => {});
   check('de inhoudsopgave springt naar de opengewerkte tekening', await page.locator('.app:not([hidden]) #s-explode').evaluate((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }));
   // een link in de configurator (#instellingen) wordt de gedeelde Instellingen
   await page.goto(`${URL0}/index.html#deuren/staal`); await page.locator('.app:not([hidden]) #nav-inst').click(); await page.waitForTimeout(500);
