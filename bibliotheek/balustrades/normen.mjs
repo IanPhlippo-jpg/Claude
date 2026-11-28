@@ -80,6 +80,17 @@ export const NORM = {
   toleranties: { bron: 'ISO 2768-m voor losse zaagstukken en laserdelen; gelaste samenstellingen ISO 13920-BF (B voor lengtes, F voor rechtheid); lassen ISO 5817-C' },
   uitvoering: { bron: 'lasproces 135 (MAG), kwaliteitsniveau ISO 5817-C, lasser gekwalificeerd volgens ISO 9606-1 (hoeklas, 135), 100 % visuele controle (ISO 17637). Geen uitvoeringsklasse EN 1090-2 vermeld: of een borstwering onder EN 1090-1 valt, navragen bij Buildwise of het BIL' },
 };
+// ---- uiteinden en leuning langs een trap (opgezocht op 2026-11-28; de NBN B 03-004 zegt hier niets over volgens Buildwise)
+const VTV = 'Vlaamse verordening toegankelijkheid (BVR 5 juni 2009), art. 20 §4: leuning aan beide kanten, doorlopend over tussenbordessen, "minstens 40 cm horizontaal verderlopen" voorbij de eerste en laatste trede; "Als de leuning in het ijle stopt, moet ze worden afgerond naar de grond of naar de wand" (ejustice.just.fgov.be, nm 2009035737); geldt voor publiek toegankelijke gebouwen';
+const INTER = 'Inter / Toegankelijk Vlaanderen, handboek leuningen (toegankelijkgebouw.be): 40 cm doorlopen, uiteinden naar de grond of de wand afbuigen "zodat we er niet aan blijven hangen met mouwen of tassen"';
+const CAWAB = 'CAWaB, Ontwerpgids voor toegankelijke gebouwen 2017, p. 62 en 112: leuning Ø 4 tot 5 cm, 3,5 tot 5 cm van de muur, 40 cm voorbij de eerste en laatste trede (assets.vlaanderen.be)';
+export const LEUNINGNORM = {
+  doorloop: { v: 400, bron: `${VTV}; ${CAWAB}. In een woning geen verplichting: goede praktijk (AANNAME)` },
+  einde: { bron: `${VTV}; ${INTER}; DIN 18040 (baunetzwissen.de): "Rundung zur Wand oder nach unten"` },
+  grijp: { min: 40, max: 50, bron: `${CAWAB}; DIN 18065 grijpbreedte 25-60 mm (baunetzwissen.de)` },
+  muur: { v: 40, bron: `${CAWAB}: 35-50 mm vrij tussen de leuning en de muur; DIN 18065: ≥ 50 mm (baunetzwissen.de)` },
+  hoogteTrapNL: { bron: 'Bbl art. 4.28 (iplo.nl): leuning 800-1000 mm boven de treden (ter vergelijking)' },
+};
 export const BRONNEN = { C2016, C2018, C2018B, M2023, ANB, WANB, EN1990 };
 
 /** de vereiste hoogte (mm) voor deze plaats; vanaf 12 m valhoogte overal 1200, ook langs de trap */

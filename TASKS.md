@@ -1769,3 +1769,15 @@ elease; README en docs/04 bijgewerkt
 - [ ] 4 Bedrijfsgegevens instelbaar (naam, logo, btw, contact) in plaats van "Ian"; ook op het prijsdocument en de PDF
 - [ ] 5 Controle over alle configuraties: geen fouten in de console, geen NaN/undefined, geen overlopende tekst, 3D en tekeningen kloppen, prijzen sluiten aan; test die dit afdwingt
 - [ ] 6 Fable-review (uiterlijk, juistheid, gebruik bij de klant), alles verwerken, publiceren op dezelfde link
+
+## Balustrades: uiteinden, hoeken, overgang trap-bordes en leuningprofiel als tegels met fototjes (2026-11-28)
+- [x] Onderdelen: leuningprofielen (Ø48,3, inox, eik op zadel), buigradii met bron, kappen, flenzen, drager, eik
+- [x] Optiecatalogus: elke optie met titel, uitleg en wanneer ze geldig is (soort, bevestiging, plaats, dak, profiel)
+- [x] Model: begin/einde (paal, kap, muurplaat, muurflens, terug, krul, afgerond, uitloop), hoek verstek of gebogen (binnen/buiten), trap-bordes knik/boog/zwanenhals
+- [x] Berekening: haakpunten, opening tot de muur, uitloop langs de trap, grijpbaar profiel, buigradius, niet beklimbaar
+- [x] Stuklijst, buiglijst, bestellijst, uren (buigen, krul smeden) en prijs volgen de opties
+- [~] Tekeningen (detailblad, gebogen stukken), montage per verbinding en de 3D
+- [ ] Fototjes: 3D-duim (licht en donker) en lijnschets per optie, deterministisch en gecachet
+- [ ] Configurator: tegels Begin/Einde (zelfde als begin), Hoeken, Overgang, Leuning; ongeldig grijs met reden
+- [ ] Tests (rooster van alle combinaties, normmeldingen) + e2e van de tegels + typecheck
+- [ ] EISEN, README, Normen-en-bronnen bijwerken; schermafbeeldingen gsm en tablet
