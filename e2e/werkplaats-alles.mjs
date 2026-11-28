@@ -91,6 +91,15 @@ for (const soort of Object.keys(BO.SOORTEN)) {
   for (const H of [1100, 1200, 1300]) FASE_B.push(balConf(x, { H }, ` H ${H}`));
   FASE_B.push(balConf(x, { dakBegin: true, dakEind: true }, ' dak begin en einde'), balConf(x, { vorm: 'hoek', dakBegin: true, dakBeginHelling: 45 }, ' hoek dak 45°'));
 }
+// de detailopties (balustrade-opties, 2026-11-28): elk geldig begin/einde, elke leuning, elke hoek en straal, elke overgang
+const BC = await B('balustrades/opties-catalogus.mjs');
+for (const soort of Object.keys(BO.SOORTEN)) for (const x of BAL.filter((b) => b.soort === soort).slice(0, SNEL ? 1 : 2)) for (const vorm of ['recht', 'hoek', 'trap']) {
+  const basis = { vorm, ...(vorm === 'trap' ? { H: 1100, L2: 1500 } : {}) }, C = BC.catalogus(BM.ontwerp({ ...BM.STD, soort, stijl: x.stijl, ...basis }).k);
+  for (const e of C.begin.filter((o) => o.ok)) FASE_B.push(balConf(x, { ...basis, begin: e.id, eindZelfde: true }, ` ${vorm} begin en einde ${e.id}`));
+  for (const l of C.leuning.filter((o) => o.ok)) FASE_B.push(balConf(x, { ...basis, handregel: l.id }, ` ${vorm} leuning ${l.id}`));
+  if (vorm === 'hoek') for (const h of C.hoek.filter((o) => o.ok)) for (const R of h.id === 'gebogen' ? BC.HOEKSTRALEN : [300]) for (const zijde of C.zijde.map((z) => z.id)) FASE_B.push(balConf(x, { ...basis, hoekAType: h.id, hoekAR: R, hoekAZijde: zijde }, ` hoek ${h.id} R${R} ${zijde}`));
+  if (vorm === 'trap') for (const g of C.overgang.filter((o) => o.ok)) FASE_B.push(balConf(x, { ...basis, overgang: g.id }, ` overgang ${g.id}`));
+}
 for (const t of FIT) {
   for (const versie of ['thuis', 'semi', 'pro']) FASE_B.push(fitConf(t, versie));
   for (const maat of (t.maten ?? []).filter((m) => m !== 'standaard')) FASE_B.push(fitConf(t, 'thuis', { maat }, ` maat ${maat}`));
@@ -272,7 +281,7 @@ const VELDEN = {
 };
 async function faseC(vp) {
   const w = await nieuwePagina(vp);
-  for (const [app, def] of Object.entries(VELDEN)) {
+  for (const [app, def] of Object.entries(VELDEN).filter(([a]) => !process.env.ALLEEN || a === process.env.ALLEEN)) {
     const lijst = [[null, def.velden], ...(def.extra ?? []).map(([soort, v, velden]) => [[soort, v], velden])];
     for (const [voor, velden] of lijst) {
       await naar(w.page, `#${app}/${def.route}`); await w.page.waitForFunction((id) => !!window.werkplaats?.app(id), app, { timeout: 90000 });
@@ -308,6 +317,8 @@ async function faseC(vp) {
 }
 
 const fasen = (process.env.FASEN ?? 'ABC').split('');
+// ALLEEN=balustrades (of deuren, fitness): alleen dat product
+if (process.env.ALLEEN) for (const l of [FASE_A, FASE_B]) l.splice(0, l.length, ...l.filter((c) => c.app === process.env.ALLEEN));
 if (fasen.includes('A')) { await Promise.all(VP.map((vp) => faseA(vp))); tel.perFase.A = `${FASE_A.length} configuraties x ${VP.length} schermen`; console.log(`fase A klaar (${Math.round((Date.now() - t0) / 1000)} s)`); }
 if (fasen.includes('B')) { const helft = (l, k) => l.filter((_, i) => i % 2 === k); await Promise.all([faseB(helft(FASE_B, 0), 'conf'), faseB(helft(FASE_B, 1), 'conf'), faseB(helft(FASE_B, 0), 'werk'), faseB(helft(FASE_B, 1), 'werk')]); tel.perFase.B = `${FASE_B.length} configuraties op 1440 x 900`; console.log(`fase B klaar (${Math.round((Date.now() - t0) / 1000)} s)`); }
 if (fasen.includes('C')) { await Promise.all([faseC(VP[0]), faseC(VP[1])]); tel.perFase.C = 'elk maatveld te klein en te groot, op gsm en tablet'; }

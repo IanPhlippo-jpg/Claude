@@ -16,8 +16,8 @@ export function toonOpties(vak, o, wijzig) {
   const k = o.k, C = catalogus(k), th = thema(), Rv = straalVoor(k, o.hrProf, 'verticaal'), uit = [];
   const wortel = vak.getRootNode();
   vak.replaceChildren();
-  const kop = document.createElement('h2'); kop.className = 'ot-kop'; kop.textContent = 'Details: begin, einde, hoeken en leuning'; kop.style.cssText = 'margin:20px 0 0;font-size:24px'; vak.appendChild(kop);
-  const p = document.createElement('p'); p.style.cssText = 'margin:4px 0 0;color:var(--zacht);font-size:14px'; p.textContent = 'Kies samen met de klant: elke tegel toont het detail in 3D en als schets. Grijs = past niet bij deze balustrade (de reden staat erbij).'; vak.appendChild(p);
+  const kop = document.createElement('h2'); kop.className = 'ot-kop'; kop.textContent = 'Details: begin, einde, hoeken en leuning'; kop.style.cssText = 'margin:24px 0 0;font-size:20px'; vak.appendChild(kop);
+  const p = document.createElement('p'); p.style.cssText = 'margin:4px 0 0;color:var(--zacht);font-size:13px'; p.textContent = 'Elke tegel toont het detail in 3D en als schets. Een grijze tegel past niet bij deze balustrade; de reden staat erbij.'; vak.appendChild(p);
   const maten = (wat, id, kant) => {
     if (wat === 'einde') return { H: k.H, uitloop: ['paal', 'krul', 'rond', 'terug-muur', 'terug-paal'].includes(id) ? k[`${kant}Uitloop`] : 0, R: id === 'krul' ? EINDMAAT.krulR.v : id === 'terug-muur' ? straalVoor(k, o.hrProf, 'plan') ?? undefined : Rv ?? undefined, terug: EINDMAAT.terugMuur.v };
     if (wat === 'overgang') return { H: k.H, Htrap: k.Htrap, R: Rv ?? undefined };

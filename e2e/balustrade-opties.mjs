@@ -81,7 +81,7 @@ const keuze = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bal
   await page.locator('.ot-sectie[data-sectie="begin"]').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: join(SHOTS, 'opties-begin-einde-desktop.png') });
   // hoek: vorm met een hoek -> hoektegels; gebogen
-  await page.locator('#vorm-hoek').check({ force: true }); await page.waitForTimeout(1200);
+  await page.locator('#k-vorm [data-waarde="hoek"]').click(); // de vorm is een keuzetegel (werkplaats/keuzetegels.mjs) await page.waitForTimeout(1200);
   check('vorm met een hoek: hoektegels en binnen/buiten', await page.locator('.ot-sectie[data-sectie="hoekA"]').count() === 1 && await page.locator('.ot-sectie[data-sectie="zijdeA"]').count() === 1);
   const b2 = await beeld3d(page);
   await tegel(page, 'hoekA', 'gebogen').click(); await page.waitForTimeout(1200);
@@ -92,7 +92,7 @@ const keuze = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bal
   await page.locator('.ot-sectie[data-sectie="hoekA"]').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: join(SHOTS, 'opties-hoek-desktop.png') });
   // trap met bordes: overgang
-  await page.locator('#vorm-trap').check({ force: true }); await page.waitForTimeout(1500);
+  await page.locator('#k-vorm [data-waarde="trap"]').click(); await page.waitForTimeout(1500);
   check('trap: overgangtegels', await page.locator('.ot-sectie[data-sectie="overgang"]').count() === 1);
   await tegel(page, 'overgang', 'zwanenhals').click(); await page.waitForTimeout(1200);
   check('zwanenhals gekozen', (await keuze(page)).overgang === 'zwanenhals');

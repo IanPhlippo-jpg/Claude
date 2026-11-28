@@ -122,6 +122,24 @@ function balWind() {
     + P('M280 210H312M280 88H312', 'hulp') + maat(306, 210, 306, 88, 'hoogte', true, -1)
     + T(135, 34, 'woning', { c: 'nm' }) + T(222, 236, 'maaiveld', { a: 'start' }) + T(250, 80, 'terras'), 'Hoogte van het terras boven de grond');
 }
+function balUitloop() {
+  return svg(R(16, 200, 300, 14, 'bouw2') + P('M16 200H316', 'lijn') + R(316, 30, 28, 184)
+    + P('M40 70H300', 'lijn dik') + P('M60 70V200M130 70V200M200 70V200', 'lijn') + P('M40 120H200', 'dun')
+    + P('M200 70V34M316 34V30', 'hulp') + maat(200, 40, 316, 40, 'vrije ruimte', true) + maat(200, 92, 300, 92, 'uitloop', false, -1)
+    + T(200, 230, 'laatste paal', { c: 'nm' }) + T(330, 24, 'muur, deur of looplijn', { a: 'end' }) + T(100, 190, 'vloer'), 'Uitloop van de leuning voorbij de laatste paal');
+}
+function balWand() {
+  return svg(R(20, 60, 230, 80, 'bouw2') + R(290, 40, 34, 170) + P('M40 140H230', 'lijn dik') + `<circle class="maatvlak" cx="230" cy="140" r="5"/>`
+    + P('M230 146V180M290 140V180', 'hulp') + maat(230, 172, 290, 172, 'opening', true, -1)
+    + T(135, 104, 'vloer') + T(135, 180, 'vide') + T(230, 128, 'laatste paal', { a: 'end', c: 'nm' }) + T(307, 30, 'muur in het verlengde'), 'Muur in het verlengde van de balustrade (bovenaanzicht)');
+}
+function balStraal() {
+  const cx = 90, cy = 210, r = 150, pt = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)];
+  const [x1, y1] = pt(12), [x2, y2] = pt(78), [xm, ym] = pt(45), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return svg(`<path class="bouw2" d="M${cx} ${cy}L${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}Z"/>` + P(`M${r1(cx + r)} ${cy}A${r} ${r} 0 0 0 ${cx} ${cy - r}`, 'lijn dik')
+    + maat(x1, y1, x2, y2, 'koord c', false, -1, 0.3) + maat(mx, my, xm, ym, 'pijl h', true, 1) + P(`M${cx} ${cy}L${r1(mx)} ${r1(my)}`, 'hulp')
+    + T(cx + 6, cy - 8, 'middelpunt', { a: 'start' }) + T(130, 196, 'vloer') + T(270, 70, 'vide') + T(250, 228, 'R = c² / (8 h) + h / 2', { c: 'nm' }), 'Straal van een gebogen hoek (bovenaanzicht)');
+}
 // ---------------------------------------------------------------- fitness
 function fitPlafond() {
   return svg(R(16, 196, 328, 16, 'bouw2') + P('M16 196H344', 'lijn') + R(16, 14, 328, 16) + R(196, 30, 46, 26) + P('M110 30V44', 'lijn') + `<circle class="dun" cx="110" cy="50" r="6"/>`
@@ -138,7 +156,7 @@ function fitVloer(n = 'B') {
 }
 
 /** de schetsen per soort; een functie met de maat die in het accent staat */
-export const SCHETS = { deurOpening, deurHaaks, deurMuur, deurVloer, deurPivot, balLengte, balHoek, balHoogte, vloerOpbouw, balTrap, balDak, balBevestiging, balWind, fitPlafond, fitVloer };
+export const SCHETS = { deurOpening, deurHaaks, deurMuur, deurVloer, deurPivot, balLengte, balHoek, balHoogte, vloerOpbouw, balTrap, balDak, balBevestiging, balWind, balUitloop, balWand, balStraal, fitPlafond, fitVloer };
 
 /** per maatveld: titel, één regel uitleg (en eventueel een tweede, kleiner) en de schets */
 export const MEETHULP = {
@@ -163,6 +181,9 @@ export const MEETHULP = {
   'bal-dak-muur': { titel: 'Hoogte aan de muur', regel: 'Van de afgewerkte vloer tot onder het dak, tegen het knieschot gemeten.', s: () => balDak('muur') },
   'bal-dak-spleet': { titel: 'Spleet tot het dak', regel: 'De gewenste ruimte tussen de bovenkant van de balustrade en het dak, loodrecht op het dak (max. 110 mm, min. 20 mm).', s: () => balDak('spleet') },
   'bal-bevestiging': { titel: 'Bovenop of tegen de zijkant', regel: 'Bovenop: de staander staat door de opbouw heen op de draagvloer; meet de opbouw. Zijkant: meet de hoogte van de betonrand, zonder pleister of steenstrip.', s: balBevestiging },
+  'bal-uitloop': { titel: 'Ruimte voor de uitloop', regel: 'Hoeveel vrije ruimte er is voorbij de laatste paal, horizontaal tot een muur, een deur of de looplijn. De leuning loopt 300 of 400 mm door en die ruimte moet vrij blijven.', s: balUitloop },
+  'bal-wand': { titel: 'Muur in het verlengde', regel: 'Van het einde van de balustrade (de laatste paal of het einde van de vloerrand) tot de muur die erachter komt. Tegen de muur is 0 mm.', sub: 'Een opening groter dan 110 mm moet dicht: een paal of een muurplaat (NBN B 03-004, openingen ≤ 110 mm).', s: balWand },
+  'bal-straal': { titel: 'Straal van de bocht', regel: 'Span een koord over de bocht van de vloerrand (c) en meet in het midden de pijl tot de rand (h). R = c² / (8 h) + h / 2.', sub: 'Voorbeeld: c = 1000 mm en h = 134 mm geeft R ≈ 1000 mm.', s: balStraal },
   'bal-wind': { titel: 'Hoogte boven het maaiveld', regel: 'Van de grond rond het huis tot de vloer van het terras of balkon, in meter. Tel de verdiepingen x 3 m als je niet kan meten.', s: balWind },
   'fit-plafond': { titel: 'Plafondhoogte', regel: 'Van de vloer tot het laagste punt boven de plaats van het toestel: balk, lamp of buis.', s: fitPlafond },
   'fit-B': { titel: 'Breedte van de vrije vloer', regel: 'Langs de muur waar het toestel komt, tot een kast, radiator of deur.', s: () => fitVloer('B') },
@@ -231,6 +252,15 @@ export function maatVelden(ROOT) {
       s.append(knop('−', -1, 'Min'), w, knop('+', 1, 'Plus'));
     }
   }
+}
+
+/** een losse knop "Hoe meten?" (voor velden die de app zelf opbouwt, zoals de keuzes onder de optietegels) */
+export function meetKnop(ROOT, sleutel) {
+  const b = (ROOT.ownerDocument ?? document).createElement('button');
+  b.type = 'button'; b.className = 'meetknop'; b.dataset.meet = sleutel; b.innerHTML = `${ICOON.meten}<span>Hoe meten?</span>`;
+  b.setAttribute('aria-label', `Hoe meten: ${MEETHULP[sleutel]?.titel ?? ''}`);
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toonMeethulp(ROOT, sleutel); });
+  return b;
 }
 
 /** rode rand en de reden onder het veld; fout = { tekst, sub } of null */

@@ -305,10 +305,10 @@ import { montageBladen } from './js/montage.mjs';
 import { dossierHtml, lijstenCsv, dossierBladen, btwFactor } from './js/dossier.mjs';
 import { prijsDocument } from './js/prijsdoc.mjs';
 import { zetWerkStijl, werkTabs, prijsDocHtml, prijsDocPdf } from './js/werkplaats/werkdoc.mjs';
-import { meethulp, maatVelden, veldFout, grensFout } from './js/werkplaats/meten.mjs';
+import { meethulp, meetKnop, maatVelden, veldFout, grensFout } from './js/werkplaats/meten.mjs';
 import { keuzeTegels, TEGELSCHETS } from './js/werkplaats/keuzetegels.mjs';
 import { toonOpties } from './js/opties-ui.mjs';
-import { LEUNINGEN } from './js/opties-catalogus.mjs';
+import { LEUNINGEN, EINDEN } from './js/opties-catalogus.mjs';
 const ROOT = document, HOST = document.body, CTX = { klant: document.documentElement.dataset.klant === '1' || new URLSearchParams(location.search).has('klant'), use: (n) => window.claude?.use?.(n), hash: () => location.hash.slice(1), opRoute: (f) => addEventListener('hashchange', f) }; // @wortel: in de werkplaats-app geeft mount(ROOT, HOST, CTX) deze drie (bibliotheek/werkplaats/maak-werkplaats.mjs)
 zetWerkStijl(ROOT);
 // klantweergave (klant.html, ?klant of de knop in de werkplaats): geen werkplaats, instellingen, kostprijs of marges
@@ -447,6 +447,8 @@ function teken() {
   werkVuil = true; if (pagina === 'werkplaats') tekenWerk();
   if (v3d) v3d.toon(o, { ral: k.ral, lak: k.lak, glasTint: k.glasTint });
   toonOpties($('opties-vak'), o, (w) => { Object.assign(st, w); teken(); }); // detailopties (2026-11-28)
+  // meethulp bij de keuzes die je ter plaatse meet: uitloop, muur in het verlengde, straal van een gebogen hoek
+  for (const [sel, sleutel] of [['[data-veld$="Uitloop"]', 'bal-uitloop'], ['[data-veld$="Wand"]', 'bal-wand'], ['[data-veld^="hoek"][data-veld$="R"]', 'bal-straal']]) for (const el of $('opties-vak').querySelectorAll(sel)) el.closest('label')?.after(meetKnop(ROOT, sleutel));
   schrijf('balustrades-keuze', st);
 }
 /**
@@ -491,7 +493,7 @@ function samenvatting() {
     beeld: vooraanzichtBlad(o).replace(/width="400mm" height="[\d.]+mm"/, 'width="800"'),
     foto: () => { if (foto == null) { try { foto = v3d && pagina === 'balustrade' ? v3d.beeld() : ''; } catch { foto = ''; } } return foto; },
     maten: [['Lengte', `${o.segs.map((x) => Math.round(x.Lh)).join(' + ')} mm${o.segs.length > 1 ? ` (samen ${g(o.lengte / 1000, 2)} m)` : ''}`], ['Hoogte', `${k.H} mm`], ...(o.hoeken ? [['Hoek', `${k.hoek}°`]] : []), ...(k.vorm === 'trap' ? [['Trap', `optrede ${k.optrede} mm, aantrede ${k.aantrede} mm, ${o.treden} treden`]] : []), ...o.dak.filter((e) => e.nodig).map((e) => [`Onder het dak (${e.kant === 'begin' ? 'begin' : 'einde'})`, `helling ${e.hoek}°, schuin stuk ${Math.round(e.xs)} mm`]), ['Opbouw van de vloer', `${k.opbouw} mm`]],
-    keuzes: [['Soort', S.naam], ['Stijl', `${sty.id} ${sty.naam}`], ['Bevestiging', k.bevestiging === 'zij' ? 'tegen de zijkant' : 'bovenop de vloer'], ['Handregel', { plat: 'plat 50 × 8', rond: k.soort === 'glasU' ? 'U-profiel inox' : 'rond Ø42,4', koker: 'koker 50 × 30', geen: 'geen' }[k.hr] ?? k.hr], ...(o.glas ? [['Glas', o.glas.opbouw]] : []), ['Kleur', k.soort === 'glasU' || sty.staander === 'inox' ? 'inox' : `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${k.plaats === 'buiten' ? ', thermisch verzinkt' : ''}`], ['Gebruik (belasting)', NORM.lijnlast[k.cat].naam], ['Plaatsen', kp.plaatsen.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
+    keuzes: [['Soort', S.naam], ['Stijl', `${sty.id} ${sty.naam}`], ['Bevestiging', k.bevestiging === 'zij' ? 'tegen de zijkant' : 'bovenop de vloer'], ['Begin', EINDEN[k.begin]?.titel ?? ''], ['Einde', k.eindZelfde ? 'zelfde als het begin' : EINDEN[k.eind]?.titel ?? ''], ...(o.hoeken ? [['Hoeken', [k.hoekAType, k.vorm === 'u' ? k.hoekBType : null].filter(Boolean).map((t) => (t === 'gebogen' ? 'gebogen' : 'verstek')).join(', ')]] : []), ['Leuning', k.soort === 'glasU' && k.hr === 'rond' ? 'U-handregel inox' : LEUNINGEN[k.hr]?.titel ?? k.hr], ...(o.glas ? [['Glas', o.glas.opbouw]] : []), ['Kleur', k.soort === 'glasU' || sty.staander === 'inox' ? 'inox' : `${kleur.code === 'brons' ? 'Brons' : `RAL ${kleur.code}`} ${kleur.naam}${k.plaats === 'buiten' ? ', thermisch verzinkt' : ''}`], ['Gebruik (belasting)', NORM.lijnlast[k.cat].naam], ['Plaatsen', kp.plaatsen.inbegrepen ? 'inbegrepen' : 'niet inbegrepen']],
     prijs: { excl: kp.verkoop, incl: kp.verkoop * f, btw: Math.round((f - 1) * 100), wat: kp.plaatsen.inbegrepen ? 'geplaatst' : 'zonder plaatsen' },
     fouten: [...fouten],
   };
