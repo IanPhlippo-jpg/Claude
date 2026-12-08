@@ -2,7 +2,7 @@
 // de vorm om te tekenen. Gelijke stukken (ook gespiegeld of omgedraaid) zijn één positie. Volgorde: kozijn, kader,
 // roeden en latten, glaslatten, lasergesneden delen, panelen, glas, beslag en klein materiaal (inkoop).
 // Werkt in Node en in de browser.
-import { veelhoek, lengte, kaderVan, opp, MATEN } from './deuren.mjs';
+import { veelhoek, lengte, kaderVan, opp, MATEN, OPBOUW_IAN, ZONDER_KOZIJN, lagenIan } from './deuren.mjs';
 import { STAAF } from './prijzen.mjs';
 import { telling } from './werkwijze.mjs';
 import { GLAS, OPBOUW, SCHARNIEREN } from './opties.mjs';
@@ -52,10 +52,11 @@ export function stuklijst(o, keuzes = {}) {
   const zoek = (sleutel) => lijst.find((p) => p.sleutel === sleutel);
   const voeg = (rij, plaats) => { const p = zoek(rij.sleutel); if (p) { p.n += rij.n; if (plaats) p.plaatsen.push(plaats); return; } lijst.push({ ...rij, plaats, plaatsen: plaats ? [plaats] : [] }); };
   const groepen = [['kozijn', o.kozijn, 0, 0, o.kozijn.B, o.kozijn.H], ...o.vleugels.map((v) => ['vleugel', v, v.x, v.y, v.B, v.H]), ...o.vast.map((v) => [v.soort ?? 'zijlicht', v, v.x, v.y, v.B, v.H])];
+  const H0 = () => (o.vleugels[0]?.H ?? 0) / 2;
   const naamVan = (wat, d) => {
     const st = Math.abs(d.a[0] - d.b[0]) < 1e-6, li = Math.abs(d.a[1] - d.b[1]) < 1e-6;
     if (d.soort === 'kozijn') return st ? (d.a[0] < 1 + sys.kozijn.zicht / 2 || d.a[0] > o.kozijn.B - sys.kozijn.zicht / 2 - 1 ? 'Kozijn: stijl' : 'Kozijn: tussenstijl') : d.a[1] > o.kozijn.H - sys.kozijn.zicht ? 'Kozijn: bovenregel' : d.a[1] < sys.kozijn.zicht ? 'Kozijn: onderregel zijlicht' : 'Kozijn: kalf';
-    if (d.soort === 'kader') return st ? 'Kader: staander' : 'Kader: regel';
+    if (d.soort === 'kader') return st ? 'Kader: staander' : sys.opbouwIan ? (d.a[1] < H0(d) ? 'Kader: onderregel' : 'Kader: bovenregel') : 'Kader: regel';
     return `${wat === 'vleugel' ? 'Roede' : `Roede ${wat}`}${d.tot ? ' tot in de boog' : st ? ' verticaal' : li ? ' horizontaal' : ': straal'}`;
   };
   // 1. staven (zaaglijst): echte vorm uit veelhoek(); bij roeden de kern en de 2 latten apart
@@ -80,8 +81,23 @@ export function stuklijst(o, keuzes = {}) {
     }
   }
   // 2. glaslatten 15x4: per ruitzijde langs de binnenkant van het kader of het kozijn, voor en achter
+  // Ian (2026-12-08): glasaanslag plat 20x4 voor (gelast) en een achterkader 20x10x1,5 achter, elk 4 stukken in verstek
+  if (sys.opbouwIan) for (const v of o.vleugels) {
+    const A = OPBOUW_IAN, sp = A.achterkader.speling, lg = lagenIan(o.glasDikte, sys.kader.diepte);
+    const verstek = (l, b) => [[0, 0], [l, 0], [l - b, b], [b, b]];
+    const zijden = [[v.H - 2 * k, 'staand', [v.x + k, v.y + v.H / 2]], [v.B - 2 * k, 'liggend', [v.x + v.B / 2, v.y + k]]];
+    for (const [l, nm, mid] of zijden) {
+      const sa = STAAF[A.aanslag.staaf], la = Math.round(l);
+      voeg({ sleutel: `aanslag|${la}`, soort: 'staaf', naam: `Glasaanslag ${nm}`, prof: A.aanslag.staaf, mat: matVan(A.aanslag.staaf), maat: `L = ${la}`, L: la, n: 2, kg: sa.kgm * la / 1000, opm: `verstek 45° · verstek 45° (in het vlak); op ${A.aanslag.vanVoor} mm achter de voorkant van de koker`, zagen: '45°/45°', vorm: { pts: verstek(la, A.aanslag.b), L: la, V: A.aanslag.b } }, mid);
+    }
+    for (const [l, nm, mid] of zijden) {
+      const sk = STAAF[A.achterkader.staaf], lk = Math.round(l - 2 * sp);
+      const gk = [{ u: lk / 2, v: A.achterkader.d / 2, vlak: 'zijde', d: A.schroef.door, verz: 9, door: 2, doel: 'verborgen schroef M4 x 25 zijdelings in de koker: kop verzonken aan de dagkant' }];
+      voeg({ sleutel: `achterkader|${lk}`, soort: 'staaf', naam: `Achterkader ${nm}`, prof: A.achterkader.staaf, mat: matVan(A.achterkader.staaf), maat: `L = ${lk}`, L: lk, n: 2, kg: sk.kgm * lk / 1000, opm: `verstek 45° · verstek 45° (in het vlak); 20 in zicht, 10 diep (z ${String(lg.k0).replace('.', ',')}-${String(lg.k1).replace('.', ',')})${gatenOpm(gk)}`, zagen: '45°/45°', vorm: { pts: verstek(lk, A.achterkader.b), L: lk, V: A.achterkader.b }, gaten: gk }, [mid[0] + (nm === 'staand' ? sp : 0), mid[1] + (nm === 'liggend' ? sp : 0)]);
+    }
+  }
   for (const [wat, g, dx, dy, B, H] of groepen) {
-    if (wat === 'kozijn') continue;
+    if (wat === 'kozijn' || sys.opbouwIan) continue;
     const r = wat === 'vleugel' ? k : 0, op = (q) => Math.abs(q[0] - r) < 0.01 || Math.abs(q[0] - (B - r)) < 0.01 || Math.abs(q[1] - r) < 0.01 || Math.abs(q[1] - (H - r)) < 0.01;
     for (const p of g.ruiten) p.forEach((a, i) => {
       const b = p[(i + 1) % p.length], lijn = (Math.abs(a[0] - b[0]) < 0.01 && (Math.abs(a[0] - r) < 0.01 || Math.abs(a[0] - (B - r)) < 0.01)) || (Math.abs(a[1] - b[1]) < 0.01 && (Math.abs(a[1] - r) < 0.01 || Math.abs(a[1] - (H - r)) < 0.01));
@@ -132,7 +148,8 @@ export function stuklijst(o, keuzes = {}) {
     if (o.scharnier !== 'verdekt' && !sys.pivot) {
       plaat('Taatsplaat onder', 36, 220, 8, 1, [[40, 18, 6.8], [180, 18, 6.8]], '2 x M8 tappen (boor Ø6,8) voor de deurplaat van de pivot; in de onderregel gelast', [xa, v.y + 20]);
       plaat('Taatsplaat boven', 36, 140, 8, 1, [[40, 18, 20]], 'Ø20 voor de bovenpen (die in de deur zit); in de bovenregel gelast', [xa, v.y + v.H - 20]);
-      plaat('Busplaat bovenpen (in het kozijn)', 30, 30, 8, 1, [[15, 15, 19.2]], 'boring Ø19,2 = glijbus voor de pen Ø19; binnen op de onderwand van de kozijnregel gelast, recht boven de taatsas', [xa, o.kozijn.H - 20]);
+      if (o.zonderKozijn) { const Lt = ZONDER_KOZIJN.latei; plaat('Ankerplaat bovenlager (latei)', Lt.b, Lt.l, Lt.t, 1, [[Lt.l / 2, Lt.b / 2, Lt.bus], [(Lt.l - Lt.afstand) / 2, Lt.b / 2, Lt.anker], [(Lt.l + Lt.afstand) / 2, Lt.b / 2, Lt.anker]], `Ø19,2 = glijbus voor de pen Ø19, recht boven de pot; 2 x Ø${Lt.anker} ⌵ Ø${Lt.verz} voor de ankers; gelijk met de onderkant van de latei ingelaten`, [xa, o.H + Lt.t / 2]); }
+      else plaat('Busplaat bovenpen (in het kozijn)', 30, 30, 8, 1, [[15, 15, 19.2]], 'boring Ø19,2 = glijbus voor de pen Ø19; binnen op de onderwand van de kozijnregel gelast, recht boven de taatsas', [xa, o.kozijn.H - 20]);
     }
     if (!sys.alu) plaat('Greephouder', 25, 40, 10, 2, [[20, 12.5, 6.8]], 'M8 tappen (boor Ø6,8); op de staander gelast', [xg, MATEN.greep.hoogte - MATEN.greep.lengte / 2 + 80]);
     else inkoop('Deurgreep 800 mm mat zwart, rug aan rug (voor en achter, Intersteel 800 x 40)', 'RVS', 1, 'doorgaande bouten M8 door de staander (Ø9 boren, hart 20 uit de sluitkant)', [xg, MATEN.greep.hoogte]);
@@ -149,7 +166,7 @@ export function stuklijst(o, keuzes = {}) {
     const pts = p.map(([x, y]) => [x - x0, y - y0]);
     // gespiegelde ruiten (links en rechts van een middenroede) hebben dezelfde maat en oppervlakte: één positie
     const key = `${recht ? 'r' : 'v'}|${b}|${h}|${Math.round(opp(p) / 200)}`;
-    voeg({ sleutel: `glas|${key}`, soort: 'glas', naam: recht ? 'Ruit' : 'Ruit met vorm (DXF)', mat: o.opbouw === 'dubbel' ? `${gl.soort} | 14 | 6 gehard` : gl.soort, maat: `${b} x ${h}`, n: 1, kg: ((opp(p) + ex * (x1 - x0 + y1 - y0)) / 1e6) * ob.kgm2, opm: recht ? 'veiligheidsglas; glasmaat = daglicht + 4 rondom' : 'veiligheidsglas; snijden op de DXF (daglicht + 4 rondom)', vorm: { pts, b: x1 - x0, h: y1 - y0, recht } }, [dx + (x0 + x1) / 2, dy + (y0 + y1) / 2]);
+    voeg({ sleutel: `glas|${key}`, soort: 'glas', naam: recht ? 'Ruit' : 'Ruit met vorm (DXF)', mat: o.opbouw === 'dubbel' ? `${gl.soort} | 14 | 6 gehard` : gl.soort, maat: `${b} x ${h}`, n: 1, kg: ((opp(p) + ex * (x1 - x0 + y1 - y0)) / 1e6) * ob.kgm2, opm: recht ? `veiligheidsglas; glasmaat = daglicht + ${ex / 2} rondom${sys.opbouwIan ? ` (${OPBOUW_IAN.glasSpeling} mm speling tot de koker)` : ''}` : 'veiligheidsglas; snijden op de DXF (daglicht + 4 rondom)', vorm: { pts, b: x1 - x0, h: y1 - y0, recht } }, [dx + (x0 + x1) / 2, dy + (y0 + y1) / 2]);
   }
   // 7. inkoop: scharnieren, klein materiaal
   const t = telling(o), sk = keuzes.scharnierModel ?? (o.scharnier === 'verdekt' ? 'verdekt' : sys.pivot ? 'revolta100' : SCHARNIEREN[keuzes.scharnier] ? keuzes.scharnier : 'budget'), sch = SCHARNIEREN[sk];
@@ -168,12 +185,15 @@ export function stuklijst(o, keuzes = {}) {
     if (o.scharnier !== 'verdekt') { inkoop('Inlegplaat pivot onder 30 x 220 x 6, 2 x M6', 'RVS', o.vleugels.length, 'in de onderregel geschoven voor de hoeken dicht gaan', null); inkoop('Pendrager 30 x 60 (holtehoogte): deur Ø20 voor de pen, kozijn Ø19,2 glijbus; zijdelings M6', 'aluminium of POM', 2 * o.vleugels.length, 'in de bovenregel van de deur en van het kozijn, vast met een stelschroef', null); inkoop('Bout M6 x 16 verzonken, inbus (ISO 10642)', 'RVS A2', 2 * o.vleugels.length, 'deurplaat onder in de inlegplaat', null); inkoop('Stelschroef M6 x 10 (ISO 4026)', 'RVS A2', 2 * o.vleugels.length, 'zet de pendragers vast (glaszijde en muurkant)', null); }
     if (!vb) inkoop('Boorschroef RVS 3,5 x 13 (achterste L-profielen)', 'A2', Math.ceil((t.latM * 1000) / 2 / 300), 'om de 300 mm', null);
   } else {
-    inkoop('Schroef M4 x 10 verzonken, RVS (ISO 10642)', 'A2', t.gaten, 'hoeklijnen achter en latten op de roeden, om de 250', null);
+    if (sys.opbouwIan) inkoop(`${OPBOUW_IAN.schroef.naam[0].toUpperCase()}${OPBOUW_IAN.schroef.naam.slice(1)}`, 'staal 8.8 zwart (of in de RAL-kleur)', 4 * o.vleugels.length, '1 in het midden van elke zijde van het achterkader, zijdelings in de koker (onzichtbaar)', null);
+    else inkoop('Schroef M4 x 10 verzonken, RVS (ISO 10642)', 'A2', t.gaten, 'hoeklijnen achter en latten op de roeden, om de 250', null);
     if (o.scharnier !== 'verdekt' && keuzes.scharnier !== 'premium') inkoop('Bout M8 x 20 verzonken, inbus (ISO 10642)', '8.8 verzinkt', 2 * o.vleugels.length, 'deurplaat van de pivot in de taatsplaat (M8)', null);
   }
   inkoop('Glasblokje 3 mm', 'kunststof', t.ruiten * 2, '2 onder elke ruit', null);
-  inkoop('Glaskit transparant (koker 310 ml)', 'MS-polymeer', Math.max(1, Math.ceil(t.latM / 12)), 'tegen de vaste lat', null);
-  inkoop('Kozijnanker Ø8', 'verzinkt', 6, '3 per stijl', null);
+  if (sys.opbouwIan) inkoop('Glaskit zwart (koker 310 ml)', 'MS-polymeer', 2 * o.vleugels.length, 'voeg tegen de aanslag, voeg tegen het glas achter en het bed van het achterkader', null);
+  else inkoop('Glaskit transparant (koker 310 ml)', 'MS-polymeer', Math.max(1, Math.ceil(t.latM / 12)), 'tegen de vaste lat', null);
+  if (o.zonderKozijn) { inkoop(`Anker ${ZONDER_KOZIJN.latei.ankerNaam}`, 'verzinkt', 2 * o.vleugels.length, 'ankerplaat in de latei of het plafond', null); inkoop('Afdekdopje Ø8 zwart', 'kunststof', o.vleugels.length, 'intrekgat van de bovenpen (achterkant bovenregel)', null); }
+  else inkoop('Kozijnanker Ø8', 'verzinkt', 6, '3 per stijl', null);
   lijst.forEach((p, i) => { p.pos = i + 1; });
   for (const s of stukken) s.pos = zoek(s.sleutel)?.pos;
   return { posities: lijst, stukken };

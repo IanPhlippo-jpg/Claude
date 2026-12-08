@@ -6,7 +6,9 @@ import { stuklijst } from './stuklijst.mjs';
 import { W, H, T, L, g, tabel, titelblok, esc } from './blad.mjs';
 
 export const ZAAGSNEDE = 4; // mm per snede (lintzaag of afkortzaag met een blad van 3-4 mm)
-export const STAAFLENGTE = 6000; // handelslengte als het profiel niets anders zegt
+// handelslengte als het profiel niets anders zegt: Ian koopt zijn eigen staven (koker, plat, rond) in staven van 3 m
+// (2026-12-08). Een stuk langer dan de staaf kan niet uit één staaf: het zaagplan zet het apart als 'langer dan de staaf'.
+export const STAAFLENGTE = 3000;
 const f = (v) => (Math.round(v * 100) / 100).toString();
 
 /** zaagplan: { profielen: [{ prof, naam, artikel, lengte, staven: [{ stukken: [{ pos, l }], rest }], n, m, prijs }] } */
@@ -65,7 +67,7 @@ export function bestelBlad(o, keuzes = {}, meta = {}) {
         else if (w > 3) el.push(T(x + w / 2, y + 3.6, String(sk.pos), 1.8, { anker: 'middle' }));
         x += w + ZAAGSNEDE * s;
       }
-      el.push(T(bx + bw + 2, y + 3.6, st.opMaat ? 'op maat' : `staaf ${i + 1} · rest ${Math.max(0, Math.round(st.rest))}`, 1.9, { kleur: '#555' }));
+      el.push(T(bx + bw + 2, y + 3.6, st.opMaat ? `LANGER DAN ${g(p.lengte / 1000, 1)} m: op maat` : `staaf ${i + 1} · rest ${Math.max(0, Math.round(st.rest))}`, 1.9, { kleur: '#555' }));
       y += 6.5;
     }
     y += 3;

@@ -26,8 +26,8 @@ function knipU(p, u0, u1) {
 function doorsnede(prof, x, y) {
   const n = STAAF[prof]?.naam ?? prof, el = [], Z = 15 * K;
   let m;
-  if ((m = n.match(/koker (\d+)x(\d+)x(\d+)/))) {
-    const [a, b, t] = m.slice(1).map(Number), s = Z / Math.max(a, b);
+  if ((m = n.match(/koker (\d+)x(\d+)x(\d+(?:,\d+)?)/))) {
+    const [a, b, t] = m.slice(1).map((x) => Number(x.replace(',', '.'))), s = Z / Math.max(a, b);
     el.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(a * s)}" height="${f(b * s)}" fill="#555" stroke="#111" stroke-width="0.2"/><rect x="${f(x + t * s)}" y="${f(y + t * s)}" width="${f((a - 2 * t) * s)}" height="${f((b - 2 * t) * s)}" fill="#fff" stroke="#111" stroke-width="0.15"/>`);
   } else if ((m = n.match(/platstaal (\d+)x(\d+)/))) {
     const [a, b] = m.slice(1).map(Number), s = Math.min(Z / a, (8 * K) / b);

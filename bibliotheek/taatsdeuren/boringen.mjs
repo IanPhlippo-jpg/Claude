@@ -9,7 +9,7 @@
 //  - altijd: kozijnankers (Ø10 aan de muurkant, Ø16 aan de deurkant voor de kop) en de bus van de bovenpen in het kozijn.
 // Een gat: { p: [x, y] in het vlak van de groep (vleugel of kozijn), vlak: 'voor' | 'achter' | 'zijde', z (diepte, bij
 // 'zijde'), d, verz (Ø verzinking 90°), draad ('M4'), door (1 of 2 wanden, of tekst), doel, rechthoek [b, h] }.
-import { MATEN } from './deuren.mjs';
+import { MATEN, lagenIan } from './deuren.mjs';
 import { STAAF } from './prijzen.mjs';
 
 const fm = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
@@ -80,6 +80,8 @@ export function gatenVan(o, { g, d, B, H, rol, vleugel, keuzes = {} }) {
       const l = Math.abs(tb - ta);
       for (const s of verdeel(l)) gat({ p: G.binnen(Math.min(ta, tb) + s), vlak: 'zijde', z: D / 2 + gd / 2 + 9, draad: 'M4', vloei: 3.7, doel: 'hoeklijn achter het glas (vloeiboren Ø3,7, rolltappen M4: ± 5 mm draad in 2 mm wand)' });
     }
+    // 3b. Ian: één M4 getapt in het midden van de binnenwand, op de diepte van het achterkader (de verborgen schroef)
+    if (sys.opbouwIan) gat({ p: G.binnen(G.L / 2), vlak: 'zijde', z: lagenIan(gd, D).schroefZ, draad: 'M4', doel: 'verborgen schroef M4 x 25 van het achterkader (zijdelings, in het vlak van het glas)' });
     // 4. de pivot (vleugel): onderregel en bovenregel aan de scharnierkant
     if (vleugel && o.scharnier !== 'verdekt' && !staand) {
       const ax = vleugel.taats === 'links' ? MATEN.taats : B - MATEN.taats, zin = vleugel.taats === 'links' ? 1 : -1, onder = G.buiten(G.L / 2)[1] < H / 2;
@@ -89,7 +91,8 @@ export function gatenVan(o, { g, d, B, H, rol, vleugel, keuzes = {} }) {
       else if (onder) for (const dx of [-20, 120]) gat({ p: G.buiten(tAx + zin * dx), vlak: 'zijde', z: D / 2, d: alu ? 6.6 : 9, doel: `doorgang voor de bout M${alu ? 6 : 8} van de deurplaat (pivot)` });
       else {
         gat({ p: G.buiten(tAx), vlak: 'zijde', z: D / 2, d: 20, doel: 'bovenpen van de pivot (de pen zit in de deur)' });
-        gat({ p: G.binnen(tAx + zin * 22), vlak: 'zijde', z: D / 2, d: 8, doel: 'intrekgat: de pen met een staafje indrukken om de deur uit te nemen (glaszijde)' });
+        if (sys.opbouwIan) gat({ p: G.op(tAx + zin * 22, 0), vlak: 'achter', d: 8, doel: 'intrekgat in de achterkant (aan de glaszijde zitten het glas en het achterkader): de pen met een staafje indrukken; afdekdopje Ø8' });
+        else gat({ p: G.binnen(tAx + zin * 22), vlak: 'zijde', z: D / 2, d: 8, doel: 'intrekgat: de pen met een staafje indrukken om de deur uit te nemen (glaszijde)' });
         if (alu) gat({ p: G.binnen(tAx - zin * 22), vlak: 'zijde', z: D / 2, d: 6.5, doel: 'stelschroef van de pendrager (glaszijde, verborgen)' });
       }
     }

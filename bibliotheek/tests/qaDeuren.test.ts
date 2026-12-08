@@ -11,7 +11,7 @@ import { echteBotsingen } from '../../src/qa/overlap';
 import { detectInterferences } from '../../src/core/assembly/interference';
 import type { Component, Document } from '../../src/core/document/types';
 // @ts-expect-error: de bibliotheek is plain JavaScript
-import { STIJLEN, ontwerp, lijsten, opp, kaderVan, veelhoek, minMaat } from '../taatsdeuren/deuren.mjs';
+import { STIJLEN, ontwerp, lijsten, opp, kaderVan, veelhoek, minMaat, OPBOUW_IAN } from '../taatsdeuren/deuren.mjs';
 // @ts-expect-error: idem
 import { band } from '../taatsdeuren/teken.mjs';
 // @ts-expect-error: idem
@@ -28,6 +28,8 @@ import { gewicht } from '../taatsdeuren/deuren.mjs';
 import { detailBladen, vorm3d, volume3d, profiel } from '../taatsdeuren/detail.mjs';
 // @ts-expect-error: idem
 import { zaagplan, bestelBlad } from '../taatsdeuren/bestel.mjs';
+// @ts-expect-error mjs zonder types
+import { schemaSet } from '../taatsdeuren/schemaset.mjs';
 // @ts-expect-error: idem
 import { kostprijs } from '../taatsdeuren/prijzen.mjs';
 
@@ -51,8 +53,10 @@ describe('taatsdeuren', () => {
         }
         // staal (de banden) + glas = de vorm van de vleugel, op 2 % (bogen als veelhoek, verstekken)
         const sys = o.sys, z = (d: { soort: string }) => (d.soort === 'roede' || d.soort === 'boog' ? sys.roede.zicht : sys.kader.zicht);
-        const staal = v.delen.reduce((t: number, d: { a?: P; soort: string }) => t + opp(d.a ? veelhoek(d, z(d), v.B, v.H) : band(d, z(d))), 0);
+        let staal = v.delen.reduce((t: number, d: { a?: P; soort: string }) => t + opp(d.a ? veelhoek(d, z(d), v.B, v.H) : band(d, z(d))), 0);
         for (const p of (v.panelen ?? []) as P[][]) { expect(opp(p)).toBeGreaterThan(5000); glas += opp(p); } // panelen vullen mee
+        // Ians opbouw (TD-01): de glasaanslag (plat 20) ligt binnen de koker; het daglicht is 2 x 20 kleiner
+        if (sys.opbouwIan) { const k = sys.kader.zicht, a = OPBOUW_IAN.aanslag.b; staal += (v.B - 2 * k) * (v.H - 2 * k) - (v.B - 2 * k - 2 * a) * (v.H - 2 * k - 2 * a); }
         const vorm = v.vorm ? opp(v.vorm) : v.B * v.H;
         if (o.vast.includes(v)) continue; // het zijlicht zit in het kozijn (geen eigen kader)
         expect(Math.abs(staal + glas - vorm) / vorm).toBeLessThan(0.02);
@@ -86,7 +90,7 @@ describe('taatsdeuren', () => {
       // van het kader en de 2 bovenhoeken van een recht kozijn zijn een verstek
       const v = verbindingen(o, k), V = v.verbindingen.filter((j: { soort: string }) => j.soort === 'V').length;
       expect(v.los.map((l: { stuk: { d: { soort: string } }; q: P }) => `${l.stuk.d.soort}@${l.q.map(Math.round)}`), id).toEqual([]);
-      expect(V, id).toBe(o.vleugels.reduce((t: number, l: { aanzet?: number }) => t + (l.aanzet !== undefined ? 2 : 4), 0) + (o.stijl.vorm === 'volleBoog' ? 0 : 2));
+      expect(V, id).toBe(o.vleugels.reduce((t: number, l: { aanzet?: number }) => t + (l.aanzet !== undefined ? 2 : 4), 0) + (o.stijl.vorm === 'volleBoog' || o.zonderKozijn ? 0 : 2)); // zonder kozijn (TD-01, Ian 2026-12-08): geen bovenhoeken van een kozijn
       expect(explodeBlad(o, k)).not.toMatch(/NaN|undefined/);
       // stuk per stuk: een detailblad A4 per positie (geen inkoop); de 3D-vorm weegt wat de stuklijst zegt (een staaf met
       // verstek of schuin uiteinde: gewicht per meter x gemiddelde lengte = oppervlakte van de vorm / zichtbreedte)
@@ -134,4 +138,25 @@ describe('taatsdeuren', () => {
     }).filter((f: { a: string; b: string; v: number }) => !(/^Greep/.test(f.a) && /^Greep/.test(f.b)) && !((/^Glas|^Paneel|boog/.test(f.a) || /^Glas|^Paneel|boog/.test(f.b)) && f.v < (/^Glas/.test(f.a) || /^Glas/.test(f.b) ? 6000 : 1000))).map((f: { t: string }) => f.t);
     expect(fout).toEqual([]);
   }, 120000);
+
+  // TD-01 zonder kozijn (Ian, 2026-12-08): de vleugel hangt in de opening (spleten 5/5/6/13 uit de Pivotica-fiche), Ians
+  // opbouw (aanslag 20x4, achterkader 20x10x1,5, 4 verborgen schroeven), staven van 3 m, en de schemaset van 2 A3-bladen
+  // zonder lasbladen en zonder prijzen
+  it('TD-01 Strak zonder kozijn: vleugel, stukken en de schemaset', () => {
+    const o = ontwerp('strak', 1000, 2400, { systeem: 'koker' }), v = o.vleugels[0];
+    expect(o.zonderKozijn).toBe(true);
+    expect([v.x, v.y, v.B, v.H]).toEqual([5, 13, 990, 2381]);
+    expect(o.kozijn.delen).toEqual([]);
+    const { posities } = stukBladen(o, {}), naam = (re: RegExp) => (posities as { naam: string; L?: number; n: number; maat: string }[]).find((p) => re.test(p.naam));
+    expect(posities.some((p: { naam: string }) => /Kozijn|kozijnanker/i.test(p.naam))).toBe(false);
+    expect([naam(/^Glasaanslag staand/)?.L, naam(/^Glasaanslag liggend/)?.L, naam(/^Achterkader staand/)?.L, naam(/^Achterkader liggend/)?.L]).toEqual([2301, 910, 2299, 908]);
+    expect(naam(/^Schroef M4 x 25/)?.n).toBe(4);
+    expect(naam(/^Ruit/)?.maat).toBe('904 x 2295');
+    expect(naam(/^Ankerplaat/)).toBeTruthy();
+    const z = zaagplan(o, {});
+    for (const p of z.profielen) { expect(p.lengte).toBe(3000); expect(p.staven.some((s: { opMaat?: boolean }) => s.opMaat)).toBe(false); }
+    const bladen = schemaSet(o, {}, { nr: 'TD-01' });
+    expect(bladen.length).toBe(2);
+    for (const b of bladen) { expect(b).not.toMatch(/NaN|undefined|Infinity/); expect(b).not.toMatch(/€|5817|lassen|TIG|MIG/); }
+  });
 });

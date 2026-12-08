@@ -105,6 +105,6 @@ export function titelblok(o, opts = {}) {
   veld(0, 0, 'Eigenaar', eigenaar(), 2.6, true); veld(70, 0, 'Bibliotheek', o.sys.alu ? 'Aluminium taatsdeuren' : 'Stalen taatsdeuren', 2.6);
   veld(0, 1, 'Titel', opts.titel ?? `Deur ${o.stijl.naam} · opening ${o.B} x ${o.H}`, 3, true);
   veld(0, 2, 'Systeem', o.sys.naam, 2.4); veld(70, 2, 'Tekeningnummer', opts.nr ?? `TD-${o.stijl.id}`, 2.6, true); veld(130, 2, 'Rev.', opts.rev ?? '1', 2.6); veld(150, 2, 'Uitgifte', opts.datum ?? '', 2.4);
-  veld(0, 3, 'Maten en toleranties', 'mm · ISO 2768-m · lassen ISO 5817-C', 2.3); veld(70, 3, 'Schaal', opts.schaal ?? '', 2.4); veld(100, 3, 'Opgesteld', eigenaar(), 2.3); veld(150, 3, 'Blad', opts.blad ?? '1 / 1', 2.4);
+  veld(0, 3, 'Maten en toleranties', opts.toleranties ?? 'mm · ISO 2768-m · lassen ISO 5817-C', 2.3); veld(70, 3, 'Schaal', opts.schaal ?? '', 2.4); veld(100, 3, 'Opgesteld', eigenaar(), 2.3); veld(150, 3, 'Blad', opts.blad ?? '1 / 1', 2.4);
   return el.join('');
 }

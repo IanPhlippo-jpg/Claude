@@ -33,7 +33,7 @@ export function sectie(o, rol) {
   if (!st.koop) {
     // eigen staven: koker AxBxT (hol) of platstaal (massief)
     let m;
-    if ((m = naam.match(/koker (\d+)x(\d+)x(\d+)/))) { const t = +m[3], Dk = rol === 'roede' && sys.roede.lat ? D - 6 : D; return { rol, prof, naam, V: rol === 'roede' && sys.roede.lat ? 20 : V, D: Dk, t, wanden: doos(rol === 'roede' && sys.roede.lat ? 20 : V, Dk, t), r: 2 * t }; } // koudgevormde koker: buitenstraal ± 2t (EN 10219-2)
+    if ((m = naam.match(/koker (\d+)x(\d+)x(\d+(?:,\d+)?)/))) { const t = +m[3].replace(',', '.'), Dk = rol === 'roede' && sys.roede.lat ? D - 6 : D; return { rol, prof, naam, V: rol === 'roede' && sys.roede.lat ? 20 : V, D: Dk, t, wanden: doos(rol === 'roede' && sys.roede.lat ? 20 : V, Dk, t), r: 2 * t }; } // koudgevormde koker: buitenstraal ± 2t (EN 10219-2)
     if ((m = naam.match(/platstaal (\d+)x(\d+)/))) { const [a, b] = [+m[1], +m[2]], vv = Math.min(a, rol === 'roede' && sys.roede.lat ? 20 : V), dd = a === vv ? b : a; return { rol, prof, naam, V: vv, D: dd, t: 0, wanden: [{ v0: 0, v1: vv, z0: 0, z1: dd }], massief: true, lat: rol === 'roede' ? sys.roede.lat : null }; }
     return { rol, prof, naam, V, D, t: 0, wanden: [{ v0: 0, v1: V, z0: 0, z1: D }], massief: true };
   }

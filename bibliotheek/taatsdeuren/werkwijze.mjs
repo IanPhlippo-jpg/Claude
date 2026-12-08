@@ -1,6 +1,7 @@
 // Werkwijze en uren van een taatsdeur (deuren.mjs): de stappen om hem zelf te maken met een lastafel, MIG/MAG en TIG,
 // en het aantal uren per stap (voor de kostprijs). De uren zijn ervaringswaarden voor één lasser en instelbaar (UREN).
-import { lijsten, lengte } from './deuren.mjs';
+import { lijsten, lengte, MATEN, ZONDER_KOZIJN } from './deuren.mjs';
+const MATEN_AS = () => ZONDER_KOZIJN.spleet.scharnier + MATEN.taats;
 
 /** uren per handeling (instelbaar in de configurator) */
 export const UREN = {
@@ -40,7 +41,8 @@ export function telling(o) {
     if (d.soort === 'boogkader') { boogV += 2; boogKaderM += lengte(d) / 1000; }
   }
   for (const d of o.kozijn.delen) if (d.soort === 'boogkozijn') { boogV += 2; boogKaderM += lengte(d) / 1000; }
-  const latM = L.zaag.filter((r) => /lat/.test(r.wat)).reduce((s, r) => s + (r.l / 1000) * r.n, 0) + L.laser.filter((r) => /lat/.test(r.wat)).reduce((s, r) => s + ((r.hoek * Math.PI) / 180) * r.r / 1000 * r.n, 0);
+  const isLat = (w) => /lat|glaslat|glasaanslag|achterkader/.test(w); // niet: latei, plaat
+  const latM = L.zaag.filter((r) => isLat(r.wat)).reduce((s, r) => s + (r.l / 1000) * r.n, 0) + L.laser.filter((r) => isLat(r.wat) && r.vorm === 'boog').reduce((s, r) => s + ((r.hoek * Math.PI) / 180) * r.r / 1000 * r.n, 0);
   const stukken = L.zaag.reduce((s, r) => s + r.n, 0);
   const ruiten = alle.reduce((s, v) => s + v.ruiten.length, 0), panelen = alle.reduce((s, v) => s + (v.panelen?.length ?? 0), 0);
   return { hoeken, tees, boogV, boogKaderM, latM, stukken, ruiten, panelen, gaten: Math.ceil((latM * 1000) / 2 / 250) };
@@ -72,13 +74,17 @@ export function stappen(o, keuzes = {}, U = UREN) {
     `Las de taatsplaat onder in de onderregel en de taatsplaat boven in de bovenregel. Leg ze op het hart van de taatsas: ${'100'} mm uit de scharnierkant. Boor en tap de gaten volgens het scharnier. Las 2 greephouders op de staander aan de sluitkant (hart 20 uit de rand).`, 'MIG');
   stap('Glaslatten en latten op de roeden', t.latM * U.latPerM + t.gaten * U.tappenPerGat,
     `Hecht de vaste latten aan de voorkant om de 150 mm (${(Math.round(t.latM * 10) / 10).toString().replace('.', ',')} m lat). Achter: boor de hoeklijnen 15x15x2 en de latten van de roeden Ø4,5 en verzink ze 90° tot Ø9. Tap de binnenwand van het kader en de kern van de roeden M4 om de 250 mm (${t.gaten} gaten).`, 'TIG punten');
+  // Ians opbouw (TD-01): de aanslag wordt mee op het kader gezet, het achterkader is een los kader in verstek, de ruit gaat
+  // er van achteren in op kit en het achterkader wordt verlijmd en met 4 verborgen schroeven M4 vastgezet
+  if (o.sys.opbouwIan) { const s = S[S.length - 1]; s.titel = 'Glasaanslag en achterkader'; s.uren = Math.round((t.latM * U.latPerM + 4 * U.tappenPerGat + 4 * U.hoekTig * 0.5) * 100) / 100; s.tekst = `Zet de glasaanslag (plat 20x4, in verstek) 10 mm achter de voorkant op de binnenkant van de koker. Zaag het achterkader (koker 20x10x1,5) in verstek en maak er één rechthoek van, 1 mm vrij van de koker rondom. Boor in het midden van elke zijde van het achterkader Ø4,5 en verzink de dagkant 90° tot Ø9; boor en tap de koker op dezelfde plaats M4 (Ø3,3), 31,8 mm uit de voorkant (4 gaten).`; s.proces = ''; }
   stap('Richten en nameten', U.richten * nv, 'Meet de vlakheid op de lastafel (ten hoogste 2 mm over de hoogte) en de diagonalen. Richt zo nodig koud of met een kleine vlam. Breek alle randen.');
   if (nat) stap('Zelf natlakken', U.natlakken, 'Ontvetten met siliconenverwijderaar, 2K-epoxyprimer, 2 lagen 2K-PU-lak zwart mat. Laat 24 uur drogen voor het glazen.');
   else stap('Klaarmaken voor de coater', U.coatKlaar, 'Ontvetten, de getapte gaten afstoppen (siliconenpluggen), merken. Laten stralen (SA 2½) en poedercoaten in RAL 9005 structuur.');
   stap('Glazen', 0.5 + t.ruiten * U.glasPerRuit,
     `${t.ruiten} ruiten ${o.opbouw === 'dubbel' ? 'dubbel glas 44.2 | 14 | 6 gehard (veiligheidsglas aan beide kanten)' : 'veiligheidsglas'}. Leg glasblokjes (3 mm) onder elke ruit, kit tegen de vaste lat (transparante glaskit), zet de losse latten met M4 verzonken RVS.`);
+  if (o.sys.opbouwIan) { const s = S[S.length - 1]; s.tekst = `${t.ruiten === 1 ? 'De ruit' : `${t.ruiten} ruiten`} veiligheidsglas 44.2, van achteren: 2 glasblokjes 3 mm onderaan, een kitvoeg van 2 mm tegen de aanslag, de ruit erin, kit achter het glas en een kitbed voor het achterkader. Druk het achterkader in de kit en draai de 4 schroeven M4 x 25 verzonken (zwart) zijdelings in de koker, met een haakse schroevendraaier of een bitverlenger. Van voren en van achteren zie je geen schroef.`; }
   stap('Plaatsen', verdekt ? (U.plaatsenVerdekt ?? 2.5) : premium ? U.plaatsenPremium : U.plaatsen,
-    verdekt ? 'Stel het kozijn waterpas en loodrecht in de opening en veranker het (6 x 8 mm). Hang de deur aan de scharnieren en stel ze af in de drie richtingen (spleet rondom 4 mm, 10 mm onder de deur).' : `Stel het kozijn waterpas en loodrecht in de opening en veranker het (6 x 8 mm). Boor de taatspot in de vloer op het hart van de as, monteer de bovenpen in het kozijn, en hang en stel de deur. ${premium ? 'FritsJurgens: volgens de handleiding van het systeem frezen en de demping instellen.' : 'Budgetscharnier: de stelschroef op 1-2 mm speling onder de deur.'}`);
+    o.zonderKozijn ? `Zonder kozijn: zet de pot in de afgewerkte vloer (uitsparing Ø65 x 40, bovenkant = vloer) op ${MATEN_AS()} mm uit de muur aan de scharnierkant, in het midden van de deurdikte. Breng de as met een laser of een schietlood loodrecht naar de latei en laat daar de ankerplaat 40 x 160 x 10 gelijk in (2 betonschroeven 7,5 x 80): het hart van de bus Ø19,2 recht boven de pot. Zet de deur op de pot, druk de bovenpen in (intrekgat achter in de bovenregel) en laat ze in de bus veren. Spleten: 5 opzij, 6 boven, 13 onder. Dopje Ø8 in het intrekgat.` : verdekt ? 'Stel het kozijn waterpas en loodrecht in de opening en veranker het (6 x 8 mm). Hang de deur aan de scharnieren en stel ze af in de drie richtingen (spleet rondom 4 mm, 10 mm onder de deur).' : `Stel het kozijn waterpas en loodrecht in de opening en veranker het (6 x 8 mm). Boor de taatspot in de vloer op het hart van de as, monteer de bovenpen in het kozijn, en hang en stel de deur. ${premium ? 'FritsJurgens: volgens de handleiding van het systeem frezen en de demping instellen.' : 'Budgetscharnier: de stelschroef op 1-2 mm speling onder de deur.'}`);
   // koopprofielen: de verwerking volgens de fabrikant (zagen, lassen, roeden, glazen)
   const V = o.sys.verwerking;
   if (V) for (const s of S) {

@@ -301,6 +301,56 @@ export const MATEN = {
   inloop: 6, // glas loopt 6 mm onder de lat of in de sponning, 2 mm speling rondom
 };
 
+// ---------------------------------------------------------------- zonder kozijn (Ian, 2026-12-08)
+/**
+ * Ian: een stalen deur krijgt nooit een eigen kozijn. Ofwel een taatsdeur rechtstreeks in de opening (de pot in de
+ * afgewerkte vloer, de bovenpen in een stalen ankerplaat in de latei of het plafond), ofwel scharnieren in een bestaand
+ * kozijn (later). Eerst enkel TD-01 Strak in koker 40x40 met een pivot; de andere stijlen en systemen volgen: zet ze in
+ * 'stijlen' en 'systemen' (het ontwerp, de lijsten en de tekeningen lezen o.zonderKozijn).
+ * Spleten (bron): Argenta Pivotica Pro E 150, montagehandleiding 91500150.9 V1.1 06/2023
+ * (web.ostermann.eu/mamdata/PDF_Daten/533_Pivotbänder/MA_Pivotica_Pro_E_150kg.pdf) en de Pivotica Pro-handleiding
+ * L6000118 08/16 (media.trenois.com): 13 mm onder de deur; boven A = 6 ± 1 mm met het lateideel (4 ± 1 met het
+ * plafonddeel); opzij X = 4 aan de scharnierkant en Y = 3 aan de sluitkant bij een (de)centrale as op ten minste 92,5 mm
+ * uit de scharnierkant. Hier opzij 5 en 5: AANNAME, + 1 en + 2 op de fiche voor een gepleisterde dag en de poedercoat.
+ * Draaicirkel aan de scharnierkant: sqrt(100² + 20²) - 100 = 2,0 mm < 5 (de hoek van de koker raakt de muur niet).
+ * Let op (2026-12-08): de Pivotica Pro E heeft de sluiter in de deur (uitsparing 212 x 40 x 101 onderaan, deur 50-70
+ * dik) en een vloerplaatje op de vloer; dat past niet in een koker 40x40. Ian wil een pot in de vloer: de maten van de
+ * pot hieronder zijn een AANNAME tot de pivot gekozen is.
+ */
+export const ZONDER_KOZIJN = {
+  stijlen: ['strak'],
+  systemen: ['koker'],
+  spleet: { scharnier: 5, sluit: 5, boven: 6, vloer: 13 },
+  asMin: 92.5, // fiche: as ten minste 92,5 uit de scharnierkant
+  bron: 'Argenta Pivotica Pro E 150, handleiding 91500150.9 V1.1 06/2023 (13 onder, 6 ± 1 boven, X 4 / Y 3, as ≥ 92,5); opzij 5: AANNAME',
+  // de pot in de afgewerkte vloer (chape): uitsparing Ø x diep, bovenkant pot = afgewerkte vloer (AANNAME, volgens de fiche van de pot)
+  pot: { d: 65, diep: 40, aanname: true },
+  // ankerplaat bovenlager in de latei of het plafond: lasergesneden, met de glijbus Ø19,2 voor de bovenpen Ø19 en 2 ankers M8
+  latei: { b: 40, l: 160, t: 10, bus: 19.2, anker: 9, verz: 18, afstand: 120, ankerNaam: 'betonschroef 7,5 x 80 verzonken (of chemisch anker M8)', aanname: true },
+};
+/** komt deze deur zonder kozijn? (eerst enkel de stijlen en systemen in ZONDER_KOZIJN, met een pivot) */
+export const zonderKozijn = (stijl, sysKey, scharnier) => ZONDER_KOZIJN.stijlen.includes(stijl.id) && ZONDER_KOZIJN.systemen.includes(sysKey) && scharnierSoort(scharnier) !== 'verdekt';
+
+/**
+ * Ians vleugelopbouw (2026-12-08) voor de eigen koker zonder kozijn: koker 40x40x2 met scherpe hoeken, voor een
+ * glasaanslag (plat 20 breed, 10 mm achter de voorkant op de binnenkant van de koker gelast), het glas 44.2 op kit, en
+ * achter een los achterkader uit koker 20x10x1,5 (scherp, in verstek) dat in kit gezet wordt en per zijde met één
+ * verborgen schroef zijdelings in de binnenwand van de koker vastzit. Zichtlijn voor en achter: 40 + 20 = 60.
+ * Diepte vanaf de voorkant: aanslag 10-14, kit 2, glas 16-24,8, kit 2, achterkader 26,8-36,8: 3,2 binnen de achterkant.
+ */
+export const OPBOUW_IAN = {
+  aanslag: { staaf: 'plat20x4', b: 20, t: 4, vanVoor: 10 }, // b = 20 (Ian); t = 4: AANNAME
+  kit: 2, // kitvoeg tussen aanslag en glas en tussen glas en achterkader: AANNAME
+  achterkader: { staaf: 'koker20x10x1.5', b: 20, d: 10, t: 1.5, speling: 1 }, // 20 in zicht, 10 diep; 1 mm speling per zijde in de koker
+  schroef: { naam: 'schroef M4 x 25 verzonken, zwart (ISO 10642 inbus, of ISO 7046 kruis)', m: 'M4', l: 25, kop: 8.96, k: 2.48, door: 4.5, boor: 3.3, perZijde: 1 }, // AANNAME
+  glasSpeling: 3, // rand van het glas tot de binnenkant van de koker (glasblokjes 3 mm)
+};
+/** de diepte (z vanaf de voorkant) van elke laag in de opbouw van Ian */
+export function lagenIan(glasDikte = 8.8, D = 40) {
+  const A = OPBOUW_IAN, a0 = A.aanslag.vanVoor, a1 = a0 + A.aanslag.t, g0 = a1 + A.kit, g1 = g0 + glasDikte, k0 = g1 + A.kit, k1 = k0 + A.achterkader.d;
+  return { a0, a1, g0, g1, k0, k1, schroefZ: (k0 + k1) / 2, achterUit: k1 - D };
+}
+
 // ---------------------------------------------------------------- vlakke meetkunde
 const rad = (g) => (g * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -499,6 +549,15 @@ function ontwerpRuw(id, B, H, opts = {}) {
   const sys = opbouw === 'dubbel' && !basis.koop ? { ...basis, roede: ROEDE_DUBBEL, boog: { ...basis.boog, roedeLagen: 3 } } : basis;
   const extra = { sysKey, opbouw, gebruik: opts.gebruik === 'buiten' ? 'buiten' : 'binnen', scharnier: scharnierSoort(opts.scharnier), glasDikte: OPBOUW[opbouw].dikte, glasKgm2: OPBOUW[opbouw].kgm2 };
   const kz = sys.kozijn.zicht, M = MATEN;
+  if (zonderKozijn(stijl, sysKey, opts.scharnier) && stijl.vleugels === 1 && !stijl.zijlicht && !stijl.bovenlicht && stijl.vorm !== 'volleBoog') {
+    // zonder kozijn: de vleugel hangt rechtstreeks in de opening; de opening is het referentiekader (o.kozijn zonder delen)
+    const S = ZONDER_KOZIJN.spleet, A = OPBOUW_IAN, VB = B - S.scharnier - S.sluit, VH = H - S.vloer - S.boven;
+    const sysI = { ...sys, opbouwIan: true, kader: { ...sys.kader, uitleg: 'koker 40x40x2 met scherpe hoeken, hoeken in verstek (45°)' }, glaslat: { staaf: A.aanslag.staaf, achterkader: A.achterkader.staaf, uitleg: `glasaanslag plat ${A.aanslag.b}x${A.aanslag.t} op ${A.aanslag.vanVoor} mm achter de voorkant; achterkader koker 20x10x1,5 in verstek, in kit gezet en per zijde met een verborgen schroef M4` }, inloop: A.aanslag.b - A.glasSpeling + 2 };
+    const v = { x: S.scharnier, y: S.vloer, B: VB, H: VH, taats: 'links', ...vleugel(stijl, VB, VH, sysI) };
+    // het daglicht (wat je van het glas ziet) ligt binnen de aanslag: de ruit is 2 x 20 kleiner dan de binnenmaat van de koker
+    v.ruiten = v.ruiten.map((p) => { const [x0, y0, x1, y1] = kaderVan(p); return rechthoek(x0 + A.aanslag.b, y0 + A.aanslag.b, x1 - A.aanslag.b, y1 - A.aanslag.b); });
+    return { stijl, B, H, sys: sysI, ...extra, zonderKozijn: true, kozijn: { B, H, delen: [], vorm: rechthoek(0, 0, B, H), geen: true }, vleugels: [v], vast: [] };
+  }
   const KB = B - 2 * M.montage, KH = H - M.montage;
   const kozijn = [], vleugels = [], vast = [];
   const P = (a, b) => kozijn.push({ soort: 'kozijn', a, b });
@@ -614,7 +673,13 @@ export function lijsten(o) {
       const zelfde = (Math.abs(a[0] - b[0]) < 0.01 && (Math.abs(a[0] - k) < 0.01 || Math.abs(a[0] - xi1) < 0.01)) || (Math.abs(a[1] - b[1]) < 0.01 && Math.abs(a[1] - k) < 0.01);
       return t + (op(a) && op(b) && zelfde ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0); }, 0), 0);
     // koopprofielen: één glaslat rondom elke ruit (de andere kant is de sponning van het profiel, ook bij de roeden)
-    if (sys.koop) staaf(`${deel}: glaslatten rondom elke ruit`, sys.glaslat.staaf, v.ruiten.reduce((s, p) => s + p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + (Math.abs(a[0] - b[0]) < 0.01 || Math.abs(a[1] - b[1]) < 0.01 ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0); }, 0), 0), sys.glaslatRondom ?? 1, sys.glaslat.uitleg);
+    if (sys.opbouwIan) {
+      // Ian: glasaanslag (plat 20x4) en achterkader (koker 20x10x1,5), elk 4 stukken in verstek; lengte = buitenmaat
+      for (const [l, nm] of [[v.H - 2 * k, 'staand'], [v.B - 2 * k, 'liggend']]) {
+        staaf(`${deel}: glasaanslag ${nm} (voor, gelast)`, sys.glaslat.staaf, l, 2, 'verstek 45° aan beide kanten (in het vlak van de deur)');
+        staaf(`${deel}: achterkader ${nm}`, sys.glaslat.achterkader, l - 2 * OPBOUW_IAN.achterkader.speling, 2, 'verstek 45° aan beide kanten; 1 gat Ø4,5 ⌵ Ø9 in het midden');
+      }
+    } else if (sys.koop) staaf(`${deel}: glaslatten rondom elke ruit`, sys.glaslat.staaf, v.ruiten.reduce((s, p) => s + p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + (Math.abs(a[0] - b[0]) < 0.01 || Math.abs(a[1] - b[1]) < 0.01 ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0); }, 0), 0), sys.glaslatRondom ?? 1, sys.glaslat.uitleg);
     else if (sys.glaslat.achter) { staaf(`${deel}: glaslatten voor (gelast)`, sys.glaslat.staaf, recht - langsPaneel, 1, 'in stukken op maat zagen bij het glazen'); staaf(`${deel}: glaslatten achter (hoeklijn, geschroefd)`, sys.glaslat.achter, recht - langsPaneel, 1, 'op maat zagen; Ø4,5 boren en 90° verzinken om de 250'); }
     else staaf(`${deel}: glaslatten in het kader (voor en achter)`, sys.glaslat.staaf, recht - langsPaneel, 2, 'in stukken op maat zagen bij het glazen');
     for (const p of v.panelen ?? []) { const [x0, y0, x1, y1] = kaderVan(p); voeg(laser, `paneel|${deel}|${Math.round(x1 - x0)}|${Math.round(y1 - y0)}`, { wat: `${deel}: paneel (ingelast)`, vorm: 'plaat', b: Math.round(y1 - y0 - 2), l: Math.round(x1 - x0 - 2), t: 3, n: 1, mat: 'S235, plaat 3 mm', opm: '1 mm speling rondom, hechten om de 100' }); }
@@ -629,7 +694,8 @@ export function lijsten(o) {
     if (o.scharnier === 'verdekt' && !sys.koop) staaf('kozijn: aanslag (boven en 2 zijden)', 'plat15x4', 2 * v.H + v.B, 1, 'op het kozijn gelast, de deur valt ertegen');
     else if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'taatsplaat onder', { wat: 'taatsplaat onder (in de onderregel)', vorm: 'plaat', b: 36, l: 220, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: '2 x M8 tappen (boor Ø6,8) op 40 en 180' });
     if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'taatsplaat boven', { wat: 'taatsplaat boven (in de bovenregel)', vorm: 'plaat', b: 36, l: 140, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø20 voor de bovenpen' });
-    if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'busplaat bovenpen', { wat: 'busplaat bovenpen (glijbus in het kozijn)', vorm: 'plaat', b: 30, l: 30, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø19,2 (glijbus voor de pen Ø19)' });
+    if (o.scharnier !== 'verdekt' && !sys.pivot && o.zonderKozijn) { const Lt = ZONDER_KOZIJN.latei; voeg(laser, 'ankerplaat latei', { wat: 'ankerplaat bovenlager (in de latei of het plafond)', vorm: 'plaat', b: Lt.b, l: Lt.l, t: Lt.t, n: 1, mat: `S235, plaat ${Lt.t} mm`, opm: `boring Ø${String(Lt.bus).replace('.', ',')} (glijbus voor de pen Ø19) in het midden; 2 x Ø${Lt.anker} ⌵ Ø${Lt.verz} op ${Lt.afstand} voor de ankers` }); }
+    else if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'busplaat bovenpen', { wat: 'busplaat bovenpen (glijbus in het kozijn)', vorm: 'plaat', b: 30, l: 30, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø19,2 (glijbus voor de pen Ø19)' });
     if (!sys.alu) voeg(laser, 'greephouder', { wat: 'greephouder (afstandsstuk)', vorm: 'plaat', b: 25, l: 40, t: 10, n: o.stijl.vleugels === 2 ? 2 : 2, mat: 'S235, plaat 10 mm', opm: 'boring M8 voor de greep' });
   }
   return { zaag, laser, glas };

@@ -15,6 +15,8 @@ export const STAAF = {
   koker30x20x2: { naam: 'koker 30x20x2', kgm: 1.44, prijs: 6.9, omtrek: 100, bron: 'schatting: € 4,79/kg zoals koker 60x40x2' },
   plat20x10: { naam: 'platstaal 20x10', kgm: 1.57, prijs: 8.64, omtrek: 60, bron: 'schatting: € 5,50/kg zoals platstaal 30x8 bij metallshopper.de' },
   plat30x3: { naam: 'platstaal 30x3', kgm: 0.71, prijs: 3.9, omtrek: 66, bron: 'schatting: € 5,50/kg' },
+  plat20x4: { naam: 'platstaal 20x4', kgm: 0.63, prijs: 3.45, omtrek: 48, bron: 'schatting: € 5,50/kg (platstaal 20x4: 0,63 kg/m)' },
+  'koker20x10x1.5': { naam: 'koker 20x10x1,5 (scherp)', kgm: 0.64, prijs: 3.84, omtrek: 60, bron: 'schatting: € 6/kg (koker 20x10x1,5: 81 mm² = 0,64 kg/m)' },
   plat15x4: { naam: 'platstaal 15x4', kgm: 0.47, prijs: 2.6, omtrek: 38, bron: 'schatting: € 5,50/kg' },
   hoek15x15x2: { naam: 'hoeklijn 15x15x2', kgm: 0.44, prijs: 2.42, omtrek: 60, bron: 'schatting: € 5,50/kg (hoeklijn 15x15x2: 0,44 kg/m)' },
   hoek15x15x3: { naam: 'hoeklijn 15x15x3', kgm: 0.64, prijs: 3.52, omtrek: 60, bron: 'schatting: € 5,50/kg (hoeklijn 15x15x3: 0,64 kg/m, EN 10056-1)' },

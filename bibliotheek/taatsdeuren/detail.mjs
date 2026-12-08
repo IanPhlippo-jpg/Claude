@@ -75,7 +75,7 @@ export function profiel(prof, V) {
   let m;
   // koopprofiel: hol met wand 1,5 (vereenvoudigd: zonder sponning), eventueel met een isolatiezone; een glaslat als strip
   if (st?.koop) return st.diepte ? { soort: 'koker', koop: true, naam: n, zicht: V, diepte: st.diepte, t: st.wand ?? 1.5, iso: st.iso } : { soort: 'plat', koop: true, naam: n, zicht: V, diepte: 4 };
-  if ((m = n.match(/koker (\d+)x(\d+)x(\d+)/))) { const [a, b, t] = m.slice(1).map(Number); return { soort: 'koker', naam: n, zicht: V, diepte: Math.abs(a - V) < 0.6 ? b : a, t }; }
+  if ((m = n.match(/koker (\d+)x(\d+)x(\d+(?:,\d+)?)/))) { const [a, b, t] = m.slice(1).map((x) => Number(x.replace(',', '.'))); return { soort: 'koker', naam: n, zicht: V, diepte: Math.abs(a - V) < 0.6 ? b : a, t }; }
   if ((m = n.match(/platstaal (\d+)x(\d+)/))) { const [a, b] = m.slice(1).map(Number); return { soort: 'plat', naam: n, zicht: V, diepte: Math.abs(a - V) < 0.6 ? b : a }; }
   if ((m = n.match(/hoeklijn (\d+)x(\d+)x(\d+)/))) { const [a, b, t] = m.slice(1).map(Number); return { soort: 'hoek', naam: n, zicht: V, diepte: b, t, been: a }; }
   if ((m = n.match(/rond Ø(\d+)/))) return { soort: 'rond', naam: n, d: +m[1], zicht: +m[1], diepte: +m[1] };

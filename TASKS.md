@@ -1800,8 +1800,11 @@ elease; README en docs/04 bijgewerkt
 
 ## Stalen taatsdeur zonder kozijn: eerst TD-01 Strak (2026-12-08)
 Ian: bij staal nooit een eigen kozijn. Ofwel taatsdeur (pot in de vloer, bovenpen in latei/plafond), ofwel scharnieren in een bestaand kozijn. Eerst deze deur.
-- [ ] Generator: stalen systemen zonder kozijn (geen pos 1, 2, 21); vleugel = opening min spleten; bovenlager in de latei
-- [ ] Werkblad: maten taatsas, greep, spleten; geen roede bij Strak; geen prijzen op de werkbladen
-- [ ] Opengewerkt, profielen, stuklijst, bestellijst en stukbladen nagelopen voor TD-01
+- [x] Generator: stalen systemen zonder kozijn (geen pos 1, 2, 21); vleugel = opening min spleten; bovenlager in de latei
+- [x] Werkblad: vervangen door de 2 bladen (hoofdmaten 1:50 met taatsas, greep, spleten; geen roede; geen prijzen)
+- [~] Opengewerkt, profielen, stuklijst, bestellijst en stukbladen: stuklijst en bestellijst bijgewerkt; de oude bladen volgen na Ians akkoord
+- [x] Ians vleugelopbouw: koker 40x40 scherp, glasaanslag plat 20x4 op 10 uit de voorkant, achterkader 20x10x1,5 in verstek, verborgen schroef M4 zijdelings
+- [x] Schemaset TD-01 = 2 A3-bladen: explosietekening (alle versteken, ballonnen, lengtes, hoofdmaten) en zaagschema (staven van 3 m); geen lasbladen, geen prijzen
+- [ ] Werkplaats: opmeting zonder kozijn; Schema's toont de 2 bladen eerst (wacht op Ians akkoord over de 2 bladen)
 - [ ] Tests (qaDeuren, werkplaatsPrijzen), typecheck, schema's opnieuw naar Ian
 - [ ] Daarna: alle stalen stijlen en de variant "scharnieren in bestaand kozijn"
