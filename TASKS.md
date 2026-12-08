@@ -1797,3 +1797,11 @@ elease; README en docs/04 bijgewerkt
 - [x] Configurator: tegels Begin/Einde (zelfde als begin), Hoeken, Overgang, Leuning; ongeldig grijs met reden
 - [x] Tests (rooster van alle combinaties, normmeldingen) + e2e van de tegels + typecheck
 - [x] EISEN, README, Normen-en-bronnen bijwerken; schermafbeeldingen gsm en tablet
+
+## Stalen taatsdeur zonder kozijn: eerst TD-01 Strak (2026-12-08)
+Ian: bij staal nooit een eigen kozijn. Ofwel taatsdeur (pot in de vloer, bovenpen in latei/plafond), ofwel scharnieren in een bestaand kozijn. Eerst deze deur.
+- [ ] Generator: stalen systemen zonder kozijn (geen pos 1, 2, 21); vleugel = opening min spleten; bovenlager in de latei
+- [ ] Werkblad: maten taatsas, greep, spleten; geen roede bij Strak; geen prijzen op de werkbladen
+- [ ] Opengewerkt, profielen, stuklijst, bestellijst en stukbladen nagelopen voor TD-01
+- [ ] Tests (qaDeuren, werkplaatsPrijzen), typecheck, schema's opnieuw naar Ian
+- [ ] Daarna: alle stalen stijlen en de variant "scharnieren in bestaand kozijn"
