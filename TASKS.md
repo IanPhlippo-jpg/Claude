@@ -1841,8 +1841,8 @@ Aanvaardingscriteria (Fable keurt na elke fase):
 
 ## Keuzepagina: maten + 5 deurtypes, live 3D (2026-12-10)
 Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03 Raster acht, TD-04 Japandi, TD-05 Boog). Live 3D met fotoechte materialen; een Blender-foto op aanvraag. Grenzen zoals de configurator.
-- [ ] Live 3D (three.js): zelfde kamer, licht en AgX als Blender; PBR-materialen voor RAL, finish en glas
-- [ ] Geometrie uit deuren.mjs ontwerp() voor de 5 types, met Ians opbouw (geen kozijn, 40x40, glaslat 20x10, achterkader, System One Slim)
-- [ ] Maten ingeven met de grenzen per type; de deur past zich meteen aan
-- [ ] Fotoechte lagen blijven voor TD-01 op standaardmaat; knop "configuratie kopiëren" voor een foto op aanvraag
-- [ ] Getest op gsm en laptop, nagekeken naast de Blender-render, dan online op dezelfde link
+- [x] Live 3D (three.js): zelfde kamer, licht en AgX als Blender; PBR-materialen voor RAL, finish en glas
+- [x] Geometrie uit deuren.mjs ontwerp() voor de 5 types, met Ians opbouw (geen kozijn, 40x40, glaslat 20x10, achterkader, System One Slim)
+- [x] Maten ingeven met de grenzen per type; de deur past zich meteen aan
+- [x] Fotoechte lagen blijven voor TD-01 op standaardmaat; knop "configuratie kopiëren" voor een foto op aanvraag
+- [x] Getest op gsm en laptop, nagekeken naast de Blender-render, dan online op dezelfde link
