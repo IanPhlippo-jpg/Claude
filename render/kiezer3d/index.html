@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taatsdeur op maat · live 3D</title>
+<meta name="claude:search" content="Live 3D-kiezer voor een stalen glazen taatsdeur zonder kozijn. Kies een van vijf stijlen, typ de breedte en hoogte van de opening in mm, kies een RAL-kleur, afwerking en glassoort, en draai rond de deur in een kamer. Voor TD-01 op 1000 x 2400 is er ook een fotoechte Blender-weergave.">
+<style>
+  :root { --ink: #1d1d1b; --mute: #6f6d68; --line: #e3e0da; --bg: #f6f4f0; --card: #fff; --acc: #1d1d1b; --fout: #a8321e; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; max-width: 1320px; margin: 0 auto; padding: 24px; min-height: 100vh; }
+  .beeld { position: relative; display: flex; align-items: flex-start; justify-content: center; }
+  .doek { position: sticky; top: 24px; width: 100%; max-width: calc((100vh - 48px) * 0.8); aspect-ratio: 4 / 5; background: #ecebe8; border-radius: 6px; overflow: hidden; }
+  .doek canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .doek canvas.live { cursor: grab; touch-action: none; }
+  .doek canvas.live:active { cursor: grabbing; }
+  .doek .foto { display: none; }
+  .doek.fotomodus .foto { display: block; }
+  .doek.fotomodus .live, .doek.fotomodus .draaiknop, .doek.fotomodus .herstel { display: none; }
+  .doek.draait { outline: 3px solid #b8760f; outline-offset: -3px; }
+  .laden { position: absolute; inset: auto 12px 12px auto; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.85); font-size: 12px; color: var(--mute); transition: opacity .2s; pointer-events: none; }
+  .laden.weg { opacity: 0; }
+  .draaiknop, .herstel { position: absolute; top: 10px; z-index: 3; font: 500 13px/1 inherit; padding: 9px 12px; min-height: 36px; border: 1px solid var(--line); background: rgba(255,255,255,.92); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .draaiknop { right: 10px; min-height: 44px; }
+  .herstel { left: 10px; }
+  .etiket { position: absolute; left: 10px; bottom: 10px; font-size: 11.5px; color: var(--mute); background: rgba(255,255,255,.8); border-radius: 99px; padding: 3px 9px; pointer-events: none; }
+  aside { padding-top: 4px; min-width: 0; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .sub { color: var(--mute); margin: 0 0 16px; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 22px 0 10px; display: flex; justify-content: space-between; gap: 8px; }
+  h2 span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink); text-align: right; }
+  .seg { display: inline-flex; background: #e9e6e0; border-radius: 8px; padding: 3px; }
+  .seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 6px; font: inherit; color: var(--mute); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .rij { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+  .stijlen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .stijlen button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px 2px 6px; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+  .stijlen svg { display: block; height: 72px; width: auto; color: #3b3a37; }
+  .stijlen b { font-size: 11px; font-weight: 600; }
+  .stijlen small { font-size: 10.5px; color: var(--mute); line-height: 1.2; text-align: center; }
+  .stijlen button[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .maten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .veld label { display: block; font-size: 12px; color: var(--mute); margin-bottom: 4px; }
+  .invoer { display: flex; align-items: center; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 0 10px; }
+  .invoer:focus-within { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .veld { min-width: 0; }
+  .invoer input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; padding: 9px 0; color: var(--ink); -moz-appearance: textfield; }
+  .invoer input::-webkit-outer-spin-button, .invoer input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .invoer span { color: var(--mute); font-size: 13px; }
+  .veld.fout .invoer { border-color: var(--fout); box-shadow: inset 0 0 0 1px var(--fout); }
+  .melding { min-height: 18px; font-size: 12px; color: var(--fout); margin-top: 4px; }
+  .grens { font-size: 11.5px; color: var(--mute); }
+  .vleugel { margin-top: 2px; font-size: 13px; }
+  .ral { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 10px 8px; }
+  .ral button { border: 0; padding: 0; background: none; cursor: pointer; text-align: center; font: inherit; color: var(--ink); }
+  .ral i { display: block; width: 100%; max-width: 40px; margin: 0 auto; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); box-shadow: inset 0 -6px 10px rgba(0,0,0,.08); }
+  .ral i.met { background-image: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,0) 45%, rgba(0,0,0,.15)); }
+  .ral b { display: block; font-size: 10.5px; font-weight: 500; margin-top: 4px; color: var(--mute); }
+  .ral button[aria-pressed="true"] i { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .ral button[aria-pressed="true"] b { color: var(--ink); }
+  .lijst { display: grid; gap: 6px; }
+  .lijst button { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 9px 12px; font: inherit; color: var(--ink); cursor: pointer; }
+  .lijst button[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .lijst small { display: block; color: var(--mute); font-size: 12px; }
+  .glas { grid-template-columns: 1fr 1fr; }
+  .glas img { width: 34px; height: 34px; border-radius: 5px; flex: none; object-fit: cover; border: 1px solid rgba(0,0,0,.1); }
+  .samen { margin-top: 24px; padding: 12px 14px; border-radius: 8px; background: #ecebe8; font-size: 13px; }
+  .kopie { margin-top: 10px; width: 100%; border: 0; border-radius: 8px; background: var(--acc); color: #fff; font: inherit; font-weight: 500; padding: 11px 14px; cursor: pointer; }
+  .kopie:disabled { opacity: .35; cursor: not-allowed; }
+  .kopieveld { display: none; width: 100%; margin-top: 8px; font: inherit; font-size: 12.5px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  .kopieveld.toon { display: block; }
+  .kopiemelding { font-size: 12px; color: var(--mute); min-height: 18px; margin-top: 4px; }
+  .noot { color: var(--mute); font-size: 12px; margin-top: 14px; }
+  .noot li { margin-bottom: 3px; }
+  .noot ul { padding-left: 16px; margin: 6px 0 0; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 16px; } .doek { position: static; max-width: 560px; margin: 0 auto; } }
+  @media (max-width: 420px) { .wrap { padding: 12px; gap: 18px; } .stijlen svg { height: 60px; } .stijlen small { display: none; } .glas { grid-template-columns: 1fr; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="beeld">
+    <div class="doek" id="doek">
+      <canvas class="foto" id="foto" width="1200" height="1500"></canvas>
+      <button class="herstel" id="herstel" type="button">Zicht herstellen</button>
+      <div class="etiket" id="etiket">Live 3D · sleep om rond te kijken</div>
+      <div class="laden" id="laden">laden…</div>
+    </div>
+  </div>
+  <aside>
+    <h1 id="titel">TD-01 Strak</h1>
+    <p class="sub">Stalen taatsdeur zonder kozijn, koker 40 × 40, glas 44.2, FritsJurgens System One Slim</p>
+
+    <h2>Stijl <span id="stijlNaam"></span></h2>
+    <div class="stijlen" id="stijlen"></div>
+
+    <h2>Maten van de opening</h2>
+    <div class="maten">
+      <div class="veld" id="veldB">
+        <label for="inB">Breedte</label>
+        <div class="invoer"><input id="inB" type="number" inputmode="numeric" step="1" value="1000" aria-describedby="meldB"><span>mm</span></div>
+        <div class="melding" id="meldB" role="status"></div>
+      </div>
+      <div class="veld" id="veldH">
+        <label for="inH">Hoogte</label>
+        <div class="invoer"><input id="inH" type="number" inputmode="numeric" step="1" value="2400" aria-describedby="meldH"><span>mm</span></div>
+        <div class="melding" id="meldH" role="status"></div>
+      </div>
+    </div>
+    <div class="vleugel" id="vleugel"></div>
+    <div class="grens" id="grens"></div>
+
+    <h2>Weergave</h2>
+    <div class="rij">
+      <div class="seg" id="view">
+        <button type="button" data-v="hoofd" aria-pressed="true">Half open</button>
+        <button type="button" data-v="vooraanzicht" aria-pressed="false">Gesloten</button>
+      </div>
+      <div class="seg" id="modus" hidden>
+        <button type="button" data-m="live" aria-pressed="true">Live 3D</button>
+        <button type="button" data-m="foto" aria-pressed="false">Fotoecht</button>
+      </div>
+    </div>
+
+    <h2>Kleur <span id="ralNaam"></span></h2>
+    <div class="ral" id="ral"></div>
+    <h2>Afwerking</h2>
+    <div class="lijst" id="afw"></div>
+    <h2>Glas</h2>
+    <div class="lijst glas" id="glas"></div>
+
+    <div class="samen" id="samen"></div>
+    <button class="kopie" id="kopie" type="button">Configuratie kopiëren voor een fotoechte render</button>
+    <input class="kopieveld" id="kopieveld" readonly aria-label="Configuratie om te kopiëren">
+    <div class="kopiemelding" id="kopiemelding" role="status"></div>
+
+    <div class="noot">
+      De live 3D-weergave benadert de Blender-render; kleuren op het scherm zijn bij benadering, vraag een staal voor de echte kleur.
+      <ul>
+        <li>Vleugel = opening min de spleten: 5 links, 5 rechts, 6 boven, 11 onder. Taatsas 100 uit de scharnierkant.</li>
+        <li>Opbouw in de 40 diep, gecentreerd: glasaanslag plat 20 × 10, kit 2, gelaagd glas 44.2, kit 2, achterkader koker 20 × 10 × 1,5.</li>
+        <li>Roeden: platstaal op één doorlopende ruit, voor en achter gelijmd. De maat 20 × 5 is een aanname.</li>
+        <li>Fotoecht (Blender) bestaat enkel voor TD-01 Strak op 1000 × 2400.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
