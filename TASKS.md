@@ -1830,9 +1830,10 @@ Aanvaardingscriteria (Fable keurt na elke fase):
 - B: per stijl een render in lagen (masker, licht, reflectie per structuur, glas per glassoort); de tool stelt elke RAL x glas x structuur samen zonder zichtbare naden; elk beeld < 0,5 MB.
 - C: video's 1080p (16:9 en 9:16) en een kleurwissel-clip, cinematisch, zonder flikkering of ruis.
 - [~] 0. TD-01: taats System One Slim in de schema's en de render
-- [ ] A. Generator: nieuwe opbouw voor alle stalen stijlen
+- [ ] A. Generator: nieuwe opbouw voor alle stalen stijlen (WACHT: Ian keurt eerst TD-01 volledig)
+- [ ] B0. TD-01: lagen-render + keuzepagina (RAL x glas x structuur) ter goedkeuring
 - [ ] B1. Export van de deurgeometrie naar JSON + algemeen Blender-script (roeden, bogen, zijlicht)
-- [ ] B2. Lagen-render voor 5 populaire stijlen
+- [ ] B2. Lagen-render voor 5 populaire stijlen (na goedkeuring TD-01)
 - [ ] B3. De tool stelt RAL x glas x structuur samen uit de lagen
 - [ ] C1. Video's TD-01: 16:9, 9:16 en kleurwissel
 - [ ] C2. Video's voor de andere 4 stijlen na akkoord van Ian
