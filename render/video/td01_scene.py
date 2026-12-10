@@ -268,7 +268,7 @@ def bouw(ASSETS, engine='EEVEE', leven=True):
         e.use_raytracing = True; e.ray_tracing_method = 'SCREEN'
         o = e.ray_tracing_options; o.resolution_scale = '1'; o.use_denoise = True; o.trace_max_roughness = 0.7
         o.screen_trace_quality = 1.0
-        e.use_fast_gi = True; e.fast_gi_method = 'GLOBAL_ILLUMINATION'; e.fast_gi_quality = 1.0
+        e.use_fast_gi = False; e.fast_gi_method = 'GLOBAL_ILLUMINATION'; e.fast_gi_quality = 1.0  # screen-space GI gaf vlekken op de muren
         e.fast_gi_distance = 1.5
         e.use_shadows = True; e.shadow_ray_count = 4; e.shadow_step_count = 16; e.shadow_resolution_scale = 1.0
         e.gi_diffuse_bounces = 3
