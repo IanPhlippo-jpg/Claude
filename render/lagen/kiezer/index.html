@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TD-01 Strak · kleur, afwerking en glas</title>
+<meta name="claude:search" content="Keuzepagina voor een stalen glazen taatsdeur. Kies een RAL-kleur, een afwerking en een glassoort en zie meteen een fotoechte render van de deur, half open of gesloten. Een productconfigurator met kleurstalen en glastegels naast een groot beeld.">
+
 <style>
   :root { --ink: #1d1d1b; --mute: #6f6d68; --line: #e3e0da; --bg: #f6f4f0; --card: #fff; --acc: #1d1d1b; }
   * { box-sizing: border-box; }
@@ -161,7 +163,7 @@ function laadTex(url) {
 }
 const metas = {};
 function meta(view) { return metas[view] ??= fetch(`assets/${view}/lagen.json`).then((r) => r.json()); }
-const tabellen = Promise.all([fetch('assets/agx.json').then((r) => r.json()), fetch('assets/agx.bin').then((r) => r.arrayBuffer())]).then(([m, buf]) => {
+const tabellen = Promise.all([fetch('assets/agx.json').then((r) => r.json()), fetch('assets/agx.b64.txt').then((r) => r.text()).then((t) => Uint8Array.from(atob(t.trim()), (ch) => ch.charCodeAt(0)).buffer)]).then(([m, buf]) => {
   const a = new Float32Array(buf);
   const dec = tex2d(256, 1, gl.R32F, gl.RED, gl.FLOAT, a.subarray(m.dec[0], m.dec[0] + m.dec[1]));
   const fwd = tex2d(1024, 1, gl.R32F, gl.RED, gl.FLOAT, a.subarray(m.fwd[0], m.fwd[0] + m.fwd[1]));
