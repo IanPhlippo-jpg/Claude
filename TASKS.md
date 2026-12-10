@@ -1831,7 +1831,7 @@ Aanvaardingscriteria (Fable keurt na elke fase):
 - C: video's 1080p (16:9 en 9:16) en een kleurwissel-clip, cinematisch, zonder flikkering of ruis.
 - [x] 0. TD-01: taats System One Slim in de schema's en de render (89ee331)
 - [ ] A. Generator: nieuwe opbouw voor alle stalen stijlen (WACHT: Ian keurt eerst TD-01 volledig)
-- [~] B0. TD-01: lagen-render + keuzepagina (RAL x glas x structuur) ter goedkeuring
+- [x] B0. TD-01: lagen-render + keuzepagina (https://claude.ai/artifact/2poP7wwYHGQiAuGw1J5yuW) (RAL x glas x structuur) ter goedkeuring
 - [ ] B1. Export van de deurgeometrie naar JSON + algemeen Blender-script (roeden, bogen, zijlicht)
 - [ ] B2. Lagen-render voor 5 populaire stijlen (na goedkeuring TD-01)
 - [ ] B3. De tool stelt RAL x glas x structuur samen uit de lagen
