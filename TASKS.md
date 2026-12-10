@@ -1814,3 +1814,26 @@ Ian: bij staal nooit een eigen kozijn. Ofwel taatsdeur (pot in de vloer, bovenpe
 - [ ] Blender-script: deur uit de echte maten (koker 40x40 in verstek, glaslat 20x10, glas 44.2, achterkader 20x10, greep Ø25, taats System One Slim), kamer met opening, latei en vloer
 - [ ] Materialen: poedercoat RAL 9005 fijnstructuur mat, gelaagd glas, pleister, eiken vloer
 - [ ] Cycles-render op CPU, deur half open; foto's naar Ian
+
+## TD-01: taats FritsJurgens System One Slim (2026-12-10)
+- [ ] deuren.mjs: ZONDER_KOZIJN naar System One Slim (spleten 5/5/6/11, vloerplaat 80x40x9, lateiplaat 70x40x23, uitsparing 114 x 32,4, 2 x M6), bron fritsjurgens.com; vleugel 2383 hoog
+- [ ] Stuklijst, bestellijst, boringen: set System One Slim + 2 x M6 verzonken; pot, Pivotica, taatsplaten en ankerplaat weg
+- [ ] Werkwijze en montage: uitsparing onderregel, Top pivot Slim in de bovenregel, vloerplaat (2 of 4 pennen Ø8) te lood onder de lateiplaat
+- [ ] Prijsdocument: set als AANNAME (geen publieke prijs)
+- [ ] Schemaset: blad 1 en 2 de nieuwe delen, tabel 5/5/6/11 en as 100/105, blad 4 de gaten; notitie handleiding nakijken
+- [ ] Renderen (overlap 0), elk PNG bekijken; TD-01-tests en tsc; commit
+
+## Stalen deuren: nieuwe opbouw, Blender-renders in lagen, video's (2026-12-10)
+Ian: alle stalen deuren met de nieuwe opbouw; in de tool RAL-kleur, glas en structuur kiezen op Blender-beelden (lagen per deur); video's 16:9, 9:16 en een kleurwissel-clip; eerst 5 populaire stijlen.
+Aanvaardingscriteria (Fable keurt na elke fase):
+- A: elke stalen stijl zonder kozijn, koker 40x40, glaslat 20x10, achterkader 20x10x1,5, System One Slim; 4 schemabladen per deur met 0 overlap; tests groen.
+- B: per stijl een render in lagen (masker, licht, reflectie per structuur, glas per glassoort); de tool stelt elke RAL x glas x structuur samen zonder zichtbare naden; elk beeld < 0,5 MB.
+- C: video's 1080p (16:9 en 9:16) en een kleurwissel-clip, cinematisch, zonder flikkering of ruis.
+- [~] 0. TD-01: taats System One Slim in de schema's en de render
+- [ ] A. Generator: nieuwe opbouw voor alle stalen stijlen
+- [ ] B1. Export van de deurgeometrie naar JSON + algemeen Blender-script (roeden, bogen, zijlicht)
+- [ ] B2. Lagen-render voor 5 populaire stijlen
+- [ ] B3. De tool stelt RAL x glas x structuur samen uit de lagen
+- [ ] C1. Video's TD-01: 16:9, 9:16 en kleurwissel
+- [ ] C2. Video's voor de andere 4 stijlen na akkoord van Ian
+- [ ] Fable-review na A, B en C
