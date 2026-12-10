@@ -1829,12 +1829,12 @@ Aanvaardingscriteria (Fable keurt na elke fase):
 - A: elke stalen stijl zonder kozijn, koker 40x40, glaslat 20x10, achterkader 20x10x1,5, System One Slim; 4 schemabladen per deur met 0 overlap; tests groen.
 - B: per stijl een render in lagen (masker, licht, reflectie per structuur, glas per glassoort); de tool stelt elke RAL x glas x structuur samen zonder zichtbare naden; elk beeld < 0,5 MB.
 - C: video's 1080p (16:9 en 9:16) en een kleurwissel-clip, cinematisch, zonder flikkering of ruis.
-- [~] 0. TD-01: taats System One Slim in de schema's en de render
+- [x] 0. TD-01: taats System One Slim in de schema's en de render (89ee331)
 - [ ] A. Generator: nieuwe opbouw voor alle stalen stijlen (WACHT: Ian keurt eerst TD-01 volledig)
-- [ ] B0. TD-01: lagen-render + keuzepagina (RAL x glas x structuur) ter goedkeuring
+- [~] B0. TD-01: lagen-render + keuzepagina (RAL x glas x structuur) ter goedkeuring
 - [ ] B1. Export van de deurgeometrie naar JSON + algemeen Blender-script (roeden, bogen, zijlicht)
 - [ ] B2. Lagen-render voor 5 populaire stijlen (na goedkeuring TD-01)
 - [ ] B3. De tool stelt RAL x glas x structuur samen uit de lagen
-- [ ] C1. Video's TD-01: 16:9, 9:16 en kleurwissel
+- [~] C1. Video's TD-01: 16:9, 9:16 en kleurwissel (scripts 523cc25, EEVEE; eindrender na de lagen, ca. 7-8 u)
 - [ ] C2. Video's voor de andere 4 stijlen na akkoord van Ian
 - [ ] Fable-review na A, B en C
