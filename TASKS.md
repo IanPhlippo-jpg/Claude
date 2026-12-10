@@ -1808,3 +1808,9 @@ Ian: bij staal nooit een eigen kozijn. Ofwel taatsdeur (pot in de vloer, bovenpe
 - [ ] Werkplaats: opmeting zonder kozijn; Schema's toont de 2 bladen eerst (wacht op Ians akkoord over de 2 bladen)
 - [ ] Tests (qaDeuren, werkplaatsPrijzen), typecheck, schema's opnieuw naar Ian
 - [ ] Daarna: alle stalen stijlen en de variant "scharnieren in bestaand kozijn"
+
+## Realistische Blender-render TD-01 Strak (2026-12-10)
+- [ ] HDRI en texturen (Poly Haven, CC0) ophalen
+- [ ] Blender-script: deur uit de echte maten (koker 40x40 in verstek, glaslat 20x10, glas 44.2, achterkader 20x10, greep Ø25, taats System One Slim), kamer met opening, latei en vloer
+- [ ] Materialen: poedercoat RAL 9005 fijnstructuur mat, gelaagd glas, pleister, eiken vloer
+- [ ] Cycles-render op CPU, deur half open; foto's naar Ian
