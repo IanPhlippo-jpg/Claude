@@ -333,13 +333,13 @@ export const zonderKozijn = (stijl, sysKey, scharnier) => ZONDER_KOZIJN.stijlen.
 
 /**
  * Ians vleugelopbouw (2026-12-08) voor de eigen koker zonder kozijn: koker 40x40x2 met scherpe hoeken, voor een
- * glasaanslag (plat 20 breed, 10 mm achter de voorkant op de binnenkant van de koker gelast), het glas 44.2 op kit, en
+ * glasaanslag (plat 20x10, op de binnenkant van de koker gelast), het glas 44.2 op kit, en
  * achter een los achterkader uit koker 20x10x1,5 (scherp, in verstek) dat in kit gezet wordt en per zijde met één
- * verborgen schroef zijdelings in de binnenwand van de koker vastzit. Zichtlijn voor en achter: 40 + 20 = 60.
- * Diepte vanaf de voorkant: aanslag 10-14, kit 2, glas 16-24,8, kit 2, achterkader 26,8-36,8: 3,2 binnen de achterkant.
+ * verborgen schroef zijdelings in de binnenwand van de koker vastzit. Zichtlijn voor 40 + 20 = 60, achter 40 + 1 + 20.
+ * Diepte: aanslag 10 + kit 2 + glas 8,8 + kit 2 + achterkader 10 = 32,8, in het midden van de 40: 3,6 vrij voor en achter.
  */
 export const OPBOUW_IAN = {
-  aanslag: { staaf: 'plat20x4', b: 20, t: 4, vanVoor: 10 }, // b = 20 (Ian); t = 4: AANNAME
+  aanslag: { staaf: 'plat20x10', b: 20, t: 10 }, // Ian (2026-12-10): plat 20x10, 20 in zicht en 10 diep, net als het achterkader
   kit: 2, // kitvoeg tussen aanslag en glas en tussen glas en achterkader: AANNAME
   achterkader: { staaf: 'koker20x10x1.5', b: 20, d: 10, t: 1.5, speling: 1 }, // 20 in zicht, 10 diep; 1 mm speling per zijde in de koker
   schroef: { naam: 'schroef M4 x 25 verzonken, zwart (ISO 10642 inbus, of ISO 7046 kruis)', m: 'M4', l: 25, kop: 8.96, k: 2.48, door: 4.5, boor: 3.3, perZijde: 1 }, // AANNAME
@@ -347,8 +347,9 @@ export const OPBOUW_IAN = {
 };
 /** de diepte (z vanaf de voorkant) van elke laag in de opbouw van Ian */
 export function lagenIan(glasDikte = 8.8, D = 40) {
-  const A = OPBOUW_IAN, a0 = A.aanslag.vanVoor, a1 = a0 + A.aanslag.t, g0 = a1 + A.kit, g1 = g0 + glasDikte, k0 = g1 + A.kit, k1 = k0 + A.achterkader.d;
-  return { a0, a1, g0, g1, k0, k1, schroefZ: (k0 + k1) / 2, achterUit: k1 - D };
+  // de hele opbouw (aanslag, kit, glas, kit, achterkader) in het midden van de diepte van de koker (Ian, 2026-12-10)
+  const A = OPBOUW_IAN, stapel = A.aanslag.t + 2 * A.kit + glasDikte + A.achterkader.d, a0 = (D - stapel) / 2, a1 = a0 + A.aanslag.t, g0 = a1 + A.kit, g1 = g0 + glasDikte, k0 = g1 + A.kit, k1 = k0 + A.achterkader.d;
+  return { a0, a1, g0, g1, k0, k1, schroefZ: (k0 + k1) / 2, achterUit: k1 - D, voorVrij: a0, achterVrij: D - k1, stapel };
 }
 
 // ---------------------------------------------------------------- vlakke meetkunde
@@ -552,7 +553,7 @@ function ontwerpRuw(id, B, H, opts = {}) {
   if (zonderKozijn(stijl, sysKey, opts.scharnier) && stijl.vleugels === 1 && !stijl.zijlicht && !stijl.bovenlicht && stijl.vorm !== 'volleBoog') {
     // zonder kozijn: de vleugel hangt rechtstreeks in de opening; de opening is het referentiekader (o.kozijn zonder delen)
     const S = ZONDER_KOZIJN.spleet, A = OPBOUW_IAN, VB = B - S.scharnier - S.sluit, VH = H - S.vloer - S.boven;
-    const sysI = { ...sys, opbouwIan: true, kader: { ...sys.kader, uitleg: 'koker 40x40x2 met scherpe hoeken, hoeken in verstek (45°)' }, glaslat: { staaf: A.aanslag.staaf, achterkader: A.achterkader.staaf, uitleg: `glasaanslag plat ${A.aanslag.b}x${A.aanslag.t} op ${A.aanslag.vanVoor} mm achter de voorkant; achterkader koker 20x10x1,5 in verstek, in kit gezet en per zijde met een verborgen schroef M4` }, inloop: A.aanslag.b - A.glasSpeling + 2 };
+    const sysI = { ...sys, opbouwIan: true, kader: { ...sys.kader, uitleg: 'koker 40x40x2 met scherpe hoeken, hoeken in verstek (45°)' }, glaslat: { staaf: A.aanslag.staaf, achterkader: A.achterkader.staaf, uitleg: `glasaanslag plat ${A.aanslag.b}x${A.aanslag.t}, de opbouw in het midden van de diepte; achterkader koker 20x10x1,5 in verstek, in kit gezet en per zijde met een verborgen schroef M4` }, inloop: A.aanslag.b - A.glasSpeling + 2 };
     const v = { x: S.scharnier, y: S.vloer, B: VB, H: VH, taats: 'links', ...vleugel(stijl, VB, VH, sysI) };
     // het daglicht (wat je van het glas ziet) ligt binnen de aanslag: de ruit is 2 x 20 kleiner dan de binnenmaat van de koker
     v.ruiten = v.ruiten.map((p) => { const [x0, y0, x1, y1] = kaderVan(p); return rechthoek(x0 + A.aanslag.b, y0 + A.aanslag.b, x1 - A.aanslag.b, y1 - A.aanslag.b); });
@@ -674,7 +675,7 @@ export function lijsten(o) {
       return t + (op(a) && op(b) && zelfde ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0); }, 0), 0);
     // koopprofielen: één glaslat rondom elke ruit (de andere kant is de sponning van het profiel, ook bij de roeden)
     if (sys.opbouwIan) {
-      // Ian: glasaanslag (plat 20x4) en achterkader (koker 20x10x1,5), elk 4 stukken in verstek; lengte = buitenmaat
+      // Ian: glasaanslag (plat 20x10) en achterkader (koker 20x10x1,5), elk 4 stukken in verstek; lengte = buitenmaat
       for (const [l, nm] of [[v.H - 2 * k, 'staand'], [v.B - 2 * k, 'liggend']]) {
         staaf(`${deel}: glasaanslag ${nm} (voor, gelast)`, sys.glaslat.staaf, l, 2, 'verstek 45° aan beide kanten (in het vlak van de deur)');
         staaf(`${deel}: achterkader ${nm}`, sys.glaslat.achterkader, l - 2 * OPBOUW_IAN.achterkader.speling, 2, 'verstek 45° aan beide kanten; 1 gat Ø4,5 ⌵ Ø9 in het midden');

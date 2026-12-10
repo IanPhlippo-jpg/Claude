@@ -92,7 +92,7 @@ function deurDelen(o, nr, ex) {
     const l = holte(prisma(s.p, 'z', 0, D, { verstek: s.v }), 2, [{ p: pin, n: [-s.uit[0], -s.uit[1], 0], r: 1.65, r2: 2, vul: '#333' }]);
     deel(`koker-${s.z}`, staand ? nr.staander : s.z === 'onder' ? nr.regOnder : nr.regBoven, [l], STAAL, [s.uit[0] * ex.E1, s.uit[1] * ex.E1, 0], [mid[0], mid[1], D / 2]);
   }
-  // 2. de glasaanslag (plat 20x4, 10 achter de voorkant), voor de koker uit
+  // 2. de glasaanslag (plat 20x10, de opbouw in het midden van de diepte), voor de koker uit
   for (const s of verstekKader(B, Hh, k, A.aanslag.b)) {
     const staand = s.z === 'links' || s.z === 'rechts';
     deel(`aanslag-${s.z}`, staand ? nr.aanslag : nr.aanslagL, [prisma(s.p, 'z', lg.a0, lg.a1, { verstek: s.v })], AANSLAG, [s.uit[0] * ex.E2, s.uit[1] * ex.E2, -ex.Z1], [(s.p[0][0] + s.p[2][0]) / 2, (s.p[0][1] + s.p[2][1]) / 2, lg.a0]);
@@ -335,16 +335,16 @@ function doorsnedeAA(o, box, d) {
   const pR = n(/^Kader: onderregel|^Kader: regel/), pA = n(/^Glasaanslag liggend/), pK = n(/^Glaskit/), pG = n(/^Ruit/), pB = n(/^Glasblokje/), pC = n(/^Achterkader liggend/), pS = n(/^Schroef M4/);
   el.push(bal(X(10), Y(20), pR), T(X(zc) - 16, Y(27), 'M4 getapt', 2.5, { anker: 'middle' }), L(X(zc) - 13, Y(28.6), X(zc) - 3.2, Y(39), 0.18), `<circle cx="${f(X(zc) - 3.2)}" cy="${f(Y(39))}" r="0.4" fill="#111"/>`);
   el.push(wijs(X(zc), Y(36.3), X(zc), Y(28), pS));
-  el.push(wijs(X(lg.a0), Y(50), X(5), Y(50), pA));
+  el.push(wijs(X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b), X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b) - 6, pA));
   el.push(wijs(X((lg.g0 + lg.g1) / 2), Y(top), X((lg.g0 + lg.g1) / 2), Y(top) - 5, pG));
   el.push(wijs(X(lg.g1 + 1), Y(ky1 - 0.6), X(lg.k0) + 6.4, Y(ky1) - 6, pK));
   el.push(wijs(X(lg.k1 - 0.3), Y(ky1 - 0.3), X(lg.k1) - 3.8, Y(ky1) - 6, pC));
   const leg = [
-    [pR, 'koker 40x40x2, scherp'], [pA, `aanslag ${A.aanslag.b}x${A.aanslag.t}, ${A.aanslag.vanVoor} achter voor`], [pK, `kit ${A.kit} voor en achter`], [pG, 'glas gelaagd 44.2 (8,8)'],
+    [pR, 'koker 40x40x2, scherp'], [pA, `aanslag plat ${A.aanslag.b}x${A.aanslag.t}`], [pK, `kit ${A.kit} voor en achter`], [pG, 'glas gelaagd 44.2 (8,8)'],
     [pB, `glasblokje ${A.glasSpeling} (donker, onder het glas)`], [pC, 'achterkader 20x10x1,5'], [pS, `schroef M4 x ${sc.l} verz., zwart`], ['', `M4 getapt Ø3,3 op ${gk(zc)}`],
   ];
   leg.forEach(([l, t2], i) => { const cx = bx0 + 4 + (i % 2) * 69, cy = by0 + 196 + Math.floor(i / 2) * 6.2; el.push(l === '' ? '' : bal(cx, cy, l), T(cx + 4.5, cy + 0.9, t2, 2.5)); });
-  el.push(T(bx0 + 1, by0 + 189, `Zichtlijn voor 40 + ${A.aanslag.b} = 60; achter 60 + ${sp} mm speling.`, 2.5));
+  el.push(T(bx0 + 1, by0 + 189, `Opbouw ${gk(lg.stapel)} in het midden van de 40: ${gk(lg.voorVrij)} vrij voor en achter. Zicht 60 voor, 60 + ${sp} achter.`, 2.5));
   return el.join('');
 }
 

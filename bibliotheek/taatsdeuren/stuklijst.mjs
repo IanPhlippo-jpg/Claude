@@ -81,19 +81,19 @@ export function stuklijst(o, keuzes = {}) {
     }
   }
   // 2. glaslatten 15x4: per ruitzijde langs de binnenkant van het kader of het kozijn, voor en achter
-  // Ian (2026-12-08): glasaanslag plat 20x4 voor (gelast) en een achterkader 20x10x1,5 achter, elk 4 stukken in verstek
+  // Ian (2026-12-08): glasaanslag plat 20x10 voor (gelast) en een achterkader 20x10x1,5 achter, elk 4 stukken in verstek
   if (sys.opbouwIan) for (const v of o.vleugels) {
     const A = OPBOUW_IAN, sp = A.achterkader.speling, lg = lagenIan(o.glasDikte, sys.kader.diepte);
     const verstek = (l, b) => [[0, 0], [l, 0], [l - b, b], [b, b]];
     const zijden = [[v.H - 2 * k, 'staand', [v.x + k, v.y + v.H / 2]], [v.B - 2 * k, 'liggend', [v.x + v.B / 2, v.y + k]]];
     for (const [l, nm, mid] of zijden) {
       const sa = STAAF[A.aanslag.staaf], la = Math.round(l);
-      voeg({ sleutel: `aanslag|${la}`, soort: 'staaf', naam: `Glasaanslag ${nm}`, prof: A.aanslag.staaf, mat: matVan(A.aanslag.staaf), maat: `L = ${la}`, L: la, n: 2, kg: sa.kgm * la / 1000, opm: `verstek 45° · verstek 45° (in het vlak); op ${A.aanslag.vanVoor} mm achter de voorkant van de koker`, zagen: '45°/45°', vorm: { pts: verstek(la, A.aanslag.b), L: la, V: A.aanslag.b } }, mid);
+      voeg({ sleutel: `aanslag|${la}`, soort: 'staaf', naam: `Glasaanslag ${nm}`, prof: A.aanslag.staaf, mat: matVan(A.aanslag.staaf), maat: `L = ${la}`, L: la, n: 2, kg: sa.kgm * la / 1000, opm: `verstek 45° · verstek 45° (in het vlak); ${String(Math.round(lg.voorVrij * 10) / 10).replace('.', ',')} mm achter de voorkant van de koker (opbouw in het midden)`, zagen: '45°/45°', vorm: { pts: verstek(la, A.aanslag.b), L: la, V: A.aanslag.b } }, mid);
     }
     for (const [l, nm, mid] of zijden) {
       const sk = STAAF[A.achterkader.staaf], lk = Math.round(l - 2 * sp);
       const gk = [{ u: lk / 2, v: A.achterkader.d / 2, vlak: 'zijde', d: A.schroef.door, verz: 9, door: 2, doel: 'verborgen schroef M4 x 25 zijdelings in de koker: kop verzonken aan de dagkant' }];
-      voeg({ sleutel: `achterkader|${lk}`, soort: 'staaf', naam: `Achterkader ${nm}`, prof: A.achterkader.staaf, mat: matVan(A.achterkader.staaf), maat: `L = ${lk}`, L: lk, n: 2, kg: sk.kgm * lk / 1000, opm: `verstek 45° · verstek 45° (in het vlak); 20 in zicht, 10 diep (z ${String(lg.k0).replace('.', ',')}-${String(lg.k1).replace('.', ',')})${gatenOpm(gk)}`, zagen: '45°/45°', vorm: { pts: verstek(lk, A.achterkader.b), L: lk, V: A.achterkader.b }, gaten: gk }, [mid[0] + (nm === 'staand' ? sp : 0), mid[1] + (nm === 'liggend' ? sp : 0)]);
+      voeg({ sleutel: `achterkader|${lk}`, soort: 'staaf', naam: `Achterkader ${nm}`, prof: A.achterkader.staaf, mat: matVan(A.achterkader.staaf), maat: `L = ${lk}`, L: lk, n: 2, kg: sk.kgm * lk / 1000, opm: `verstek 45° · verstek 45° (in het vlak); 20 in zicht, 10 diep (z ${String(Math.round(lg.k0 * 10) / 10).replace('.', ',')}-${String(Math.round(lg.k1 * 10) / 10).replace('.', ',')})${gatenOpm(gk)}`, zagen: '45°/45°', vorm: { pts: verstek(lk, A.achterkader.b), L: lk, V: A.achterkader.b }, gaten: gk }, [mid[0] + (nm === 'staand' ? sp : 0), mid[1] + (nm === 'liggend' ? sp : 0)]);
     }
   }
   for (const [wat, g, dx, dy, B, H] of groepen) {

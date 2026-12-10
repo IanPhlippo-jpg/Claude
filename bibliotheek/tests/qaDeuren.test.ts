@@ -140,7 +140,7 @@ describe('taatsdeuren', () => {
   }, 120000);
 
   // TD-01 zonder kozijn (Ian, 2026-12-08): de vleugel hangt in de opening (spleten 5/5/6/13 uit de Pivotica-fiche), Ians
-  // opbouw (aanslag 20x4, achterkader 20x10x1,5, 4 verborgen schroeven), staven van 3 m, en de schemaset van 2 A3-bladen
+  // opbouw (aanslag 20x10, achterkader 20x10x1,5, 4 verborgen schroeven), staven van 3 m, en de schemaset van 2 A3-bladen
   // zonder lasbladen en zonder prijzen
   it('TD-01 Strak zonder kozijn: vleugel, stukken en de schemaset', () => {
     const o = ontwerp('strak', 1000, 2400, { systeem: 'koker' }), v = o.vleugels[0];
