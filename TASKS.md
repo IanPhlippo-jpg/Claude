@@ -1862,3 +1862,10 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 - [ ] Rekenblad: debiet, vangst en geluid met de nieuwe ventilator en het grotere filter
 - [~] Snelle tests (mesh/maten/overlap/luchtdicht), daarna volledige set (STL, tekeningen, PDF): één body + niets botst + cassette vrij OK; maten-, luchtdicht- en tekeningtests nog naar v8 (ronde 2)
 - [ ] Foto's naar Ian, commit en push
+
+## Afzuiging v8: schema's en detailfoto's ter controle voor Ian (2026-12-10)
+- [x] Fotoscript met detailbeelden: elk onderdeel apart, opengewerkt beeld, close-ups (klauw, ledgoot, vak, bodem)
+- [x] Aansluitschema naar v8: 48 V-adapter GST120A48, C225 op 48 V, 5 V- en 24 V-regelaar, ledstrip 24 V met data, USB-C-knop, schakelaar
+- [x] Gaatjesprint en klemmenplan naar v8
+- [x] Schema-PDF opnieuw maken en elk blad nakijken (14 bladen, revisie 8.0)
+- [x] Foto's en schema's naar Ian, commit en push

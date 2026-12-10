@@ -1,10 +1,18 @@
 // één revisie voor alle uitvoer van de afzuiging: tekeningen, bouwschema, aansluitschema, freesmallen en README.
 // Verhoog dit bij elke wijziging van het ontwerp; de meetresultaten verwijzen naar deze revisie en de git-commit.
-export const REVISIE = { versie: '7.4', datum: '2026-11-17' };
+export const REVISIE = { versie: '8.0', datum: '2026-12-10' };
 export const REVISIE_TEKST = `versie ${REVISIE.versie} · ${REVISIE.datum}`;
 
 /** wat er per revisie veranderde (nieuwste eerst); de README en het meetplan verwijzen hiernaar */
 export const CHANGELOG = [
+  ['8.0', '2026-12-10', [
+    'Groter voor de printer van 300 x 300 (vraag Ian): frame en RVS-plaat 296, één rechte bak 284 x 284 met een bodemplaat, geen ronde kuip.',
+    'Ventilator San Ace C225 9TS48P0H001 (48 V, 99,8 W) star op de bodemplaat; uitblaas langs bodem- en zijsleuven.',
+    'Alles in één doos: Mean Well GST120A48-P1M en de besturingsprint in een vak achter de ventilator; geen voedingsbox en geen M8-kabel meer.',
+    'Nagelfilter 175 x 175 x 10 in een cassette (200 x 220) die van boven uitgaat; ledstrip 24 V (WS2811) in een goot rond de cassette met een melkwitte kap.',
+    'Elektriek op 48 V: Pololu D42V55F5 (5 V) en D42V55F24 (24 V leds), P-FET IRF5210, BC546B, SB5100; -Q4 schakelt alleen EN; niveauomzetter 74AHCT125 voor de leddata.',
+    'Klauwen in de 4 hoeken, RVS-plaat op magneten zonder persbouten, zijventilatie, module 143,5 mm onder het blad.',
+  ]],
   ['7.4', '2026-11-17', [
     'Advies Fable 5.2 (v1, docs/Advies-Fable-5.2-v1.md) verwerkt; de statustabel staat onderaan dat advies.',
     'M8-verbinding (P1-1, P1-2): de bus van de module zit verticaal naar onder in een console onderaan de romp, binnen de omtrek van 210 x 210 (de module zakt nu door de uitsparing); de stekker van de box zit in de linkerwand (kopse wand). Haakse kabel van 0,3 m; stekkers en kabel als onderdelen in de assemblage. De sleuf naar de module in het blad vervalt (de kabel hangt 24 mm of meer onder het blad).',
