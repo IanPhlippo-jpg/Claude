@@ -1835,7 +1835,7 @@ Aanvaardingscriteria (Fable keurt na elke fase):
 - [ ] B1. Export van de deurgeometrie naar JSON + algemeen Blender-script (roeden, bogen, zijlicht)
 - [ ] B2. Lagen-render voor 5 populaire stijlen (na goedkeuring TD-01)
 - [ ] B3. De tool stelt RAL x glas x structuur samen uit de lagen
-- [~] C1. Video's TD-01: 16:9, 9:16 en kleurwissel (scripts 523cc25, EEVEE; eindrender na de lagen, ca. 7-8 u)
+- [x] C1. Video's TD-01: 16:9, 9:16 en kleurwissel (scripts 523cc25, EEVEE; eindrender na de lagen, ca. 7-8 u)
 - [ ] C2. Video's voor de andere 4 stijlen na akkoord van Ian
 - [ ] Fable-review na A, B en C
 
@@ -1848,11 +1848,17 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 - [x] Getest op gsm en laptop, nagekeken naast de Blender-render, dan online op dezelfde link
 
 ## Afzuiging nageltafel v8: groter (bed 300x300), sterker en stiller, RGB-leds (2026-12-10)
-- [~] Eisen v8 vastleggen (voorbeelden/afzuiging/EISEN-v8.md): rooster tot 300x300, meer zuiging + stiller, leds via de knop, filter-vol rood, kleur volgt stand
+- [x] Eisen v8 vastleggen (voorbeelden/afzuiging/EISEN-v8.md): rooster tot 300x300, meer zuiging + stiller, leds via de knop, filter-vol rood, kleur volgt stand
 - [ ] Kooponderdelen kiezen: ventilator San Ace C225 9TS48P0H001 (48 V), filter MANN CU 26 010 (254x224x36), 48V-adapter, ledstrip + voeding, connector
-- [ ] Generator: frame/RVS-plaat/romp/uitsparing groter, torens/klauwen/magneten mee, kuip en instroom voor Ø225, filtergeleiding
-- [ ] Ledgoot met diffuser langs de binnenwand onder het rooster
+- [x] Generator: frame/RVS-plaat/romp/uitsparing groter, torens/klauwen/magneten mee, kuip en instroom voor Ø225, filtergeleiding
+- [x] Ledgoot met diffuser langs de binnenwand onder het rooster
+- [x] Extra vraag Ian: alles in één doos (adapter GST120A48 in een vak achter de ventilator, voedingsbox weg)
+- [x] Extra vraag Ian: nagelfilter 175x175x10 in een cassette die van boven uit de module gaat
+- [x] Extra vraag Ian: geen ronde kuip, één rechte bak 284x284 met bodemplaat
+- [x] Extra vraag Ian: ledstrip in een goot met kap rond de cassette, klauwen in de hoeken, RVS-plaat zonder persbouten
+- [x] Extra vraag Ian: cassette kleiner (200x220), breder ledkanaal
+- [x] Extra vraag Ian: zijventilatie (sleuven links en rechts) en 11 mm minder hoog
 - [ ] Elektriek 48 V + leddata (schema, bestellijst) en firmware: ledmenu op de knop, kleur volgt stand, filter vol rood knipperen
 - [ ] Rekenblad: debiet, vangst en geluid met de nieuwe ventilator en het grotere filter
-- [ ] Snelle tests (mesh/maten/overlap/luchtdicht), daarna volledige set (STL, tekeningen, PDF)
+- [~] Snelle tests (mesh/maten/overlap/luchtdicht), daarna volledige set (STL, tekeningen, PDF): één body + niets botst + cassette vrij OK; maten-, luchtdicht- en tekeningtests nog naar v8 (ronde 2)
 - [ ] Foto's naar Ian, commit en push

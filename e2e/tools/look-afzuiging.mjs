@@ -22,7 +22,7 @@ const asm = lees('voorbeelden/afzuiging/Afzuiging.kcad');
 await open(asm);
 await kijk('Control+7', 'afzuiging-iso');
 await kijk('Control+6', 'afzuiging-onder');
-await kijk('Control+3', 'afzuiging-links'); // de wipschakelaar in de kom van de linkerzijwand
+await kijk('Control+3', 'afzuiging-links'); // 8.0: de USB-C en de schakelaar in de linkerwand van het vak
 // de draaiknop alleen: houder, deksel, VIEWE-knop, adapterprint, klauwen en schroeven
 const knop = lees('voorbeelden/afzuiging/Afzuiging.kcad');
 knop.components = knop.components.filter((c) => /^a(7|8|12|14|15|dk\d|sd\d|sk\d|sdk\d|su\d)$/.test(c.id));
@@ -36,7 +36,7 @@ await page.evaluate(() => window.__phlippoStore.setState({ sectionView: null }))
 const uit = lees('voorbeelden/afzuiging/Afzuiging.kcad');
 for (const c of uit.components) {
   if (c.id === 'a2') c.position = [0, 140, 0];
-  if (c.id === 'a3') c.position = [0, 70, 0];
+  if (c.id === 'a3' || c.id === 'a3n') c.position = [0, 70, 0];
 }
 await open(uit);
 await kijk('Control+7', 'afzuiging-filter-uit');

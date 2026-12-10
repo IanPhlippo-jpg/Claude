@@ -1,16 +1,16 @@
 {
  "format": "phlippo-cad",
  "version": 1,
- "name": "Adapterklem",
+ "name": "Mean Well GST120A48-P1M",
  "units": "mm",
  "planes": {
-  "klem": {
-   "id": "klem",
-   "name": "Plane klem",
+  "adapterachter": {
+   "id": "adapterachter",
+   "name": "Plane achterkant adapter",
    "origin": [
     0,
-    1.1,
-    0
+    0,
+    -137.5
    ],
    "u": [
     1,
@@ -19,40 +19,40 @@
    ],
    "v": [
     0,
-    0,
-    -1
+    1,
+    0
    ],
    "n": [
     0,
-    1,
-    0
+    0,
+    1
    ],
    "kind": "reference"
   },
-  "klemtop": {
-   "id": "klemtop",
-   "name": "Plane klemtop",
+  "c14": {
+   "id": "c14",
+   "name": "Face C14",
    "origin": [
+    121,
     0,
-    4.1,
     0
    ],
    "u": [
-    1,
-    0,
-    0
-   ],
-   "v": [
     0,
     0,
     -1
    ],
-   "n": [
+   "v": [
     0,
     1,
     0
    ],
-   "kind": "reference"
+   "n": [
+    1,
+    0,
+    0
+   ],
+   "kind": "face"
   }
  },
  "variables": {},
@@ -61,63 +61,63 @@
   "s1": {
    "id": "s1",
    "name": "Sketch1",
-   "plane": "klem",
+   "plane": "adapterachter",
    "points": {
     "origin_s1": {
      "x": 0,
      "y": 0
     },
     "s1p0": {
-     "x": -63,
-     "y": -32.5
+     "x": -40,
+     "y": -115
     },
     "s1p1": {
-     "x": -57,
-     "y": -32.5
+     "x": 115,
+     "y": -115
     },
     "s1p2": {
-     "x": -55.5,
-     "y": -31
+     "x": 121,
+     "y": -109
     },
     "s1p3": {
-     "x": -55.5,
-     "y": -17.5
+     "x": 121,
+     "y": -54
     },
     "s1p4": {
-     "x": -57,
-     "y": -16
+     "x": 115,
+     "y": -48
     },
     "s1p5": {
-     "x": -63,
-     "y": -16
+     "x": -40,
+     "y": -48
     },
     "s1p6": {
-     "x": -64.5,
-     "y": -17.5
+     "x": -46,
+     "y": -54
     },
     "s1p7": {
-     "x": -64.5,
-     "y": -31
+     "x": -46,
+     "y": -109
     },
     "s1p8": {
-     "x": -57,
-     "y": -31
+     "x": 115,
+     "y": -109
     },
     "s1p9": {
-     "x": -57,
-     "y": -17.5
+     "x": 115,
+     "y": -54
     },
     "s1p10": {
-     "x": -63,
-     "y": -17.5
+     "x": -40,
+     "y": -54
     },
     "s1p11": {
-     "x": -63,
-     "y": -31
+     "x": -40,
+     "y": -109
     }
    },
    "scalars": {
-    "s1s12": 1.5
+    "s1s12": 6
    },
    "entities": {
     "s1e13": {
@@ -206,68 +206,147 @@
   "s2": {
    "id": "s2",
    "name": "Sketch2",
-   "plane": "klemtop",
+   "plane": "c14",
    "points": {
     "origin_s2": {
      "x": 0,
      "y": 0
     },
     "s2p0": {
-     "x": -60,
-     "y": -28.5
+     "x": 107,
+     "y": -93.5
+    },
+    "s2p1": {
+     "x": 131,
+     "y": -93.5
+    },
+    "s2p2": {
+     "x": 133,
+     "y": -91.5
+    },
+    "s2p3": {
+     "x": 133,
+     "y": -71.5
+    },
+    "s2p4": {
+     "x": 131,
+     "y": -69.5
+    },
+    "s2p5": {
+     "x": 107,
+     "y": -69.5
+    },
+    "s2p6": {
+     "x": 105,
+     "y": -71.5
+    },
+    "s2p7": {
+     "x": 105,
+     "y": -91.5
+    },
+    "s2p8": {
+     "x": 131,
+     "y": -91.5
+    },
+    "s2p9": {
+     "x": 131,
+     "y": -71.5
+    },
+    "s2p10": {
+     "x": 107,
+     "y": -71.5
+    },
+    "s2p11": {
+     "x": 107,
+     "y": -91.5
     }
    },
    "scalars": {
-    "s2s1": 3.2
+    "s2s12": 2
    },
    "entities": {
-    "s2e2": {
-     "id": "s2e2",
+    "s2e13": {
+     "id": "s2e13",
      "construction": false,
-     "kind": "circle",
-     "center": "s2p0",
-     "r": "s2s1"
+     "kind": "line",
+     "p1": "s2p0",
+     "p2": "s2p1"
+    },
+    "s2e14": {
+     "id": "s2e14",
+     "construction": false,
+     "kind": "arc",
+     "center": "s2p8",
+     "start": "s2p1",
+     "end": "s2p2",
+     "r": "s2s12",
+     "ccw": true
+    },
+    "s2e15": {
+     "id": "s2e15",
+     "construction": false,
+     "kind": "line",
+     "p1": "s2p2",
+     "p2": "s2p3"
+    },
+    "s2e16": {
+     "id": "s2e16",
+     "construction": false,
+     "kind": "arc",
+     "center": "s2p9",
+     "start": "s2p3",
+     "end": "s2p4",
+     "r": "s2s12",
+     "ccw": true
+    },
+    "s2e17": {
+     "id": "s2e17",
+     "construction": false,
+     "kind": "line",
+     "p1": "s2p4",
+     "p2": "s2p5"
+    },
+    "s2e18": {
+     "id": "s2e18",
+     "construction": false,
+     "kind": "arc",
+     "center": "s2p10",
+     "start": "s2p5",
+     "end": "s2p6",
+     "r": "s2s12",
+     "ccw": true
+    },
+    "s2e19": {
+     "id": "s2e19",
+     "construction": false,
+     "kind": "line",
+     "p1": "s2p6",
+     "p2": "s2p7"
+    },
+    "s2e20": {
+     "id": "s2e20",
+     "construction": false,
+     "kind": "arc",
+     "center": "s2p11",
+     "start": "s2p7",
+     "end": "s2p0",
+     "r": "s2s12",
+     "ccw": true
     }
    },
    "constraints": {},
    "entityOrder": [
-    "s2e2"
+    "s2e13",
+    "s2e14",
+    "s2e15",
+    "s2e16",
+    "s2e17",
+    "s2e18",
+    "s2e19",
+    "s2e20"
    ],
    "constraintOrder": [],
    "origin": "origin_s2"
-  },
-  "s3": {
-   "id": "s3",
-   "name": "Sketch3",
-   "plane": "klemtop",
-   "points": {
-    "origin_s3": {
-     "x": 0,
-     "y": 0
-    },
-    "s3p0": {
-     "x": -60,
-     "y": -28.5
-    }
-   },
-   "scalars": {
-    "s3s1": 1.7
-   },
-   "entities": {
-    "s3e2": {
-     "id": "s3e2",
-     "construction": false,
-     "kind": "circle",
-     "center": "s3p0",
-     "r": "s3s1"
-    }
-   },
-   "constraints": {},
-   "entityOrder": [
-    "s3e2"
-   ],
-   "constraintOrder": [],
-   "origin": "origin_s3"
   }
  },
  "features": [
@@ -281,12 +360,12 @@
   {
    "id": "f2",
    "type": "extrude",
-   "name": "Klem",
+   "name": "Behuizing",
    "sketchId": "s1",
    "suppressed": false,
    "op": "boss",
    "end": "blind",
-   "depth": 3,
+   "depth": 35,
    "reverse": false
   },
   {
@@ -299,40 +378,18 @@
   {
    "id": "f4",
    "type": "extrude",
-   "name": "Verzinking M3",
+   "name": "C14-inlaat",
    "sketchId": "s2",
    "suppressed": false,
    "op": "cut",
    "end": "blind",
-   "depth": 1.6,
-   "reverse": true,
-   "draft": {
-    "angle": 45,
-    "outward": false
-   }
-  },
-  {
-   "id": "ks3",
-   "type": "sketch",
-   "name": "Sketch3",
-   "sketchId": "s3",
-   "suppressed": false
-  },
-  {
-   "id": "f6",
-   "type": "extrude",
-   "name": "Gat M3",
-   "sketchId": "s3",
-   "suppressed": false,
-   "op": "cut",
-   "end": "blind",
-   "depth": 4,
+   "depth": 8,
    "reverse": true
   }
  ],
  "material": {
-  "name": "PA12-CF, zwart",
-  "density": 1100,
-  "color": "#2b2b2d"
+  "name": "PC, zwart",
+  "density": 1400,
+  "color": "#1f1f21"
  }
 }

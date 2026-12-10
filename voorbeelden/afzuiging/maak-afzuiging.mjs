@@ -44,16 +44,17 @@ export const M = {
   bladMin: 10,
   bladMax: 50,
   // bovenframe: smalle omranding van 2,5 mm (5 mm voorbij de uitsparing), de RVS-plaat ligt erop en is even groot
-  frame: { b: 222, d: 222, r: 6, dikte: 2.5, opening: { x: 100.5, z: 100.5, r: 4 } },
+  frame: { b: 296, d: 296, r: 8, dikte: 2.5, opening: { x: 137.5, z: 137.5, r: 4 } }, // 8.0: bed 300 x 300 (Bambu Lab): één print
   // vierkante romp rond de radiale ventilator: past op een printbed van 225 x 225
-  romp: { b: 210, d: 210, r: 6, wand: 4, onder: -70 }, // 7.2: de romp stopt hier, de ventilator zit in de kuip (M.kuip)
-  uitsparing: { b: 212, d: 212, r: 6 }, // te frezen in het blad
+  romp: { b: 284, d: 284, r: 6, wand: 4, onder: -72 }, // 8.0: rond de C225; hieronder lopen de wanden recht door tot de bodemplaat (één bak) // 7.2: de romp stopt hier, de ventilator zit in de kuip (M.kuip)
+  uitsparing: { b: 286, d: 286, r: 6 }, // te frezen in het blad
   // klauwen in de hoeken (daar is ruimte naast de ronde waaier); geprint in PETG (100 % vulling), 6 mm dik, met een
   // M5-moer (DIN 934) die van onderen in een zeskantkamer gaat: de moer draait niet, dus de klauw draait mee
   // rubber: neopreen (CR) Shore A 40, 4 mm, 7,5 x 8 op de arm buiten de romp (tot het rubber het blad raakt, dan een halve slag)
-  klauw: { x: 96.5, z: 72, naaf: 6.5, arm: 18, breed: 8, dik: 6, moer: { s: 8, m: 4, speling: 0.3 }, rubber: { x: [9.5, 17], h: 4 } }, // ingetrokken blijft de naaf 2 mm binnen de romp
-  toren: { binnen: 87.5, top: -9, zwaai: -49, bodem: -61 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
-  lip: { x: 91, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M5-schroef
+  // 8.0 (Ian: compacter): de klauwen zitten in de 4 hoeken; ingetrokken wijst de arm naar het midden van de zijwand
+  klauw: { x: 133, z: 128.5, naaf: 6.5, arm: 18, breed: 8, dik: 6, moer: { s: 8, m: 4, speling: 0.3 }, rubber: { x: [9.5, 17], h: 4 } }, // ingetrokken blijft de naaf 2 mm binnen de romp
+  toren: { binnen: 123.5, top: -9, zwaai: -49, bodem: -61 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
+  lip: { x: 128, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M5-schroef
   // filter (keuze Ian, 2026-11-08): interieurfilter MANN CU 20 013 (Toyota Aygo II, Peugeot 108, Citroën C1 II), 195 x 145 x 30,
   // geplooid deeltjesfilter; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (196 x 145 x 30).
   // Langs Z (195), tussen de torens (x 87,5). Het ligt op een zachte foamband (6 x 4) op een steunrand van 6 mm van de
@@ -63,14 +64,34 @@ export const M = {
   // het filter: het filter buigt hem bij het inleggen naar onder en hij ligt rondom tegen de zijkant (getekend in die
   // stand). De foamband draagt het filter alleen nog zacht; de onderdruk drukt de lip in de spleet (zelfversterkend).
   // 7.2: 3 mm lager (steun -35,5): bovenkant -1,5, dus 4 mm (3 tot 5 bij een filter van 29 tot 31) onder de RVS-plaat
-  filter: { naam: 'Interieurfilter MANN CU 20 013', x: 72.5, z: 97.5, h: 30, speling: 1, foam: { b: 6, h: 4 },
-    steun: -35.5, rand: 3.5, gids: { dik: 1.5, h: 6 }, plooi: 4.2, lip: { dik: 0.5, over: 2.5, neer: 2.5 } },
+  // 8.0 (keuze Ian, 2026-12-10): een dun accordeonfilter van een nagelafzuiger (gangbaar vierkant vervangfilter 175 x 175 x 10,
+  // wit, geplooid) in een geprinte cassette die van boven uitneembaar is (rooster eraf, cassette aan de twee grepen
+  // eruit). 'filter' is nu de buitenmaat van de cassette: ze ligt op de foamband op de steunrand van de instroomplaat, de
+  // geleiderand met de afdichtlip houdt ze rondom dicht (zoals het autofilter in 7.x). De lucht gaat alleen door het venster.
+  filter: { naam: 'Filtercassette', x: 100, z: 110, // 8.0 (Ian): kleiner, meer plaats voor de leds; z >= 106: de kraag van de tuit blijft binnen de steunrand
+    h: 12, speling: 1, foam: { b: 6, h: 4 },
+    steun: -21.5, rand: 3.5, gids: { dik: 1.5, h: 6 }, lip: { dik: 0.5, over: 2.5, neer: 2.5 },
+    // nagelfilter in een kom van 176 x 176 op een bodemrooster (vakjes 18 x 18 op steek 20, stegen 2 mm)
+    nagel: { b: 175, h: 10, kom: 0.5, bodem: 2, vak: 18, steek: 20 },
+    greep: { b: 30, d: 8, h: 2.5, z: 100 } },
+  // 8.0: RGB-leds rondom langs de binnenwand, net onder het bovenframe: een adresseerbare 24 V-strip van 10 mm staat
+  // rechtop tegen de wand (de leds kijken naar binnen, over het filter), in een geprinte diffuser van melkwit PETG
+  // (C-profiel, open naar de wand, bovenkant in treden van 45°: print zonder support). Het licht valt op de witte plooien
+  // van het filter en schijnt door het rooster. De aders gaan langs de wand naar beneden en door een doorvoer (kit) in de
+  // instroomplaat naar de ruimte onder de plaat.
+  // 8.0 (Ian): de ledstrip ligt rondom de filtercassette in een goot (wit PETG) op de instroomplaat, plat met de leds naar
+  // boven, met een melkwitte kap erover: rondom de cassette een lichtende rand onder het rooster; de cassette gaat er
+  // los tussenuit. Maten vanaf de buitenkant van de geleiderand (gids): kanaal en strip als banden rondom
+  led: { top: -4, kap: 2.5, kanaal: [1.3, 17.8], bodem: -17, strip: { b: [4.55, 14.55], h: 2.5 }, lip: [1.5, 2.7, 2],
+    doorvoer: { x: -115, z: -40, r: 2.2 } },
   // radiale ventilator met achterwaarts gebogen schoepen: San Ace C175 9TG24P0S01 (Ø175 x 69, 24 V, 56 W, PWM 25 kHz);
   // waaier 60,5 hoog, instroomoog Ø131, motor 4 x M4 op Ø58 (schroefdiepte 4 tot 6 mm)
   // datasheet (Sanyo Denki-catalogus C1111B002, Farnell 2003019): 3900 min-1 bij 100 %, 0 % PWM = stilstand, 750 g, tacho 2 pulsen/omw
   // 7.4 (P1-4): de waaier hangt 4 mm onder de instroomplaat (was 2): hoogte 69 ± 1 mm (datasheet) plus printtoleranties,
   // maatketen in docs/Berekeningen.md 6b
-  fan: { d: 175, waaier: 60.5, h: 69, oog: 131, naaf: 36, gat: 29, top: -55 },
+  // 8.0: San Ace C225 9TS48P0H001 (Ø225 x 99, 48 V, 99,8 W, 2900 min-1, 1362 m³/h vrij, 590 Pa, 70,5 dB(A); motor Ø104 met
+  // 4 x M4 op Ø58; instroomoog Ø153; datasheet Sanyo Denki 9TS-type)
+  fan: { naam: 'San Ace C225 9TS48P0H001', d: 225, waaier: 90.4, h: 99, oog: 153, naaf: 52, gat: 29, top: -34.5 }, // 8.0 (Ian: minder hoog): 9 mm hoger dan eerst
   // instroomplaat (los geprint, op een richel gelijmd); verdeelruimte 12,5 + 3 = 15,5 mm onder het filter.
   // 7.4 (P1-3): een losse instroomtuit (instroomtuit()) naar de vorm van de Sanyo-nozzle 109-1073 (waarmee de curve gemeten
   // is): keel Ø125, afronding R6, wand 1,2 mm, 2 mm in het oog (Ø131) van de waaier; radiaal 1,8 mm speling; ze ligt met een
@@ -78,7 +99,7 @@ export const M = {
   // met de printtolerantie hoogstens 5,9), tot 21 mm boven de waaier: de
   // bovenkant ligt 21 mm boven de waaier (EN ISO 13857 tabel 5, vanaf 3 jaar, sleuf 4 < e <= 6 mm: 20 mm, AANNAME na te
   // kijken in de norm; docs/Berekeningen.md 6b)
-  inlaat: { top: -48, dikte: 3, gat: 63.5, tuit: { keel: 62.5, wand: 1.2, R: 6 }, vinger: { rib: 1.6, steek: 7.2, n: 9, h: 23, ringen: [24, 44] } }, // h: van 2 mm in het oog tot 21 mm erboven
+  inlaat: { top: -27.5, dikte: 3, gat: 74, tuit: { keel: 73, wand: 1.2, R: 7 }, vinger: { rib: 1.6, steek: 7.2, n: 10, h: 23, ringen: [24, 44, 64] } }, // 8.0: keel Ø146 (Sanyo-nozzle 109-1134) // 8.0: het vingerrooster tot 10 mm boven de waaier (EN ISO 13857 tabel 4: sleuf 4 < e <= 6 mm: >= 10 mm; spleten 5,6)
   // de ronde kuip onder de romp (PETG, rechtop geprint, de bodem op het bed): binnen Ø183, wand 3; rand tegen de onderkant
   // van de instroomplaat (een celband 6 x 2 dicht af, getekend 1,5 ingedrukt), wand recht tot -110, dan een bolle rand
   // (boog R30 tot 45°, dan 45° naar de bodem: print zonder support), bodem 4 dik op -136. 4 oren op de wandbussen van de
@@ -88,25 +109,35 @@ export const M = {
   // 7.4: lamellen 2,5 mm dik (sleuf 3,5 op steek 6, P2-11); 8 spaken met daarop 8 ribben (stijve bodem, P2-2); de
   // ventilator staat star op 4 bussen Ø12 x 8 op de ribben (M4 x 16 verzonken van onderen, 4 mm in de motor); de aders
   // lopen in een goot in de wand achteraan (hoek -100°) naar de dode ruimte van de romp (P2-5)
-  kuip: { binnen: 91.5, wand: 3, rand: -52.5, recht: -110, boog: 30, bodem: -136, vloer: 4,
-    oor: { r: [92, 103], b: 10, top: -70, schroef: 98.25, kom: 6.5 },
-    lamel: { hoeken: [15, 37.5, 60], breed: 32, rijen: 10, steek: 6, sleuf: 3.5, boven: -57.5 },
-    ringen: [[46, 50], [54, 58], [62, 66], [70, 74]], spaken: 8, spaak: 6,
-    rib: { r: 84, naaf: 37.5, laag: 7.5, hoog: 15 }, bus: { d: 12, h: 8 },
+  // 8.0: de kuip staat 22 mm naar voren (z), zodat achter de ventilator het vak met de adapter en de print past; 4 oren onder
+  // 10° naast de X-as (vrij van de goot en de lamellen), op bussen in de zijwanden van de romp
+  kuip: { z: 18, binnen: 116.5, wand: 3, rand: -41, recht: -128.5, boog: 30, bodem: -143.5, vloer: 4,
+    oor: { r: [117, 131], b: 10, top: -66, schroef: 126, hoeken: [10, -10, 170, -170], kom: 6.5 },
+    lamel: { hoeken: [30, 50, 70], breed: 40, rijen: 15, steek: 6, sleuf: 3.5, boven: -46 },
+    ringen: [[60, 64], [68, 72], [76, 80], [84, 88], [92, 96]], spaken: 8, spaak: 6,
+    rib: { r: 109, naaf: 53.5, laag: 5.5, hoog: 13 }, bus: { d: 12, h: 6 }, // 8.0: bussen 6 (was 8): 2 mm minder hoog
     // goot (7.4b): een strook van 5 mm die de buitenkant van de kuip volgt (van het bed tot onder de rand), 10 breed, met
     // binnenin een kanaal 5 x 3 tegen de wand van de kuip; niets steekt onder of naast de bolle vorm uit
-    goot: { hoek: -100, dik: 5, b: 10, kanaal: { r: [0.3, 3.3], b: 5 }, onder: -128, boven: -53, uit: [-62, -57], in: [-127, -121] } },
+    goot: { hoek: -125, dik: 5, b: 10, kanaal: { r: [0.3, 3.3], b: 5 }, onder: -146.5, boven: -41.5, uit: [-50.5, -45.5], in: [-145.5, -139.5] } },
   // rubberbuffer Ø15 x 10 M4 (7.2 en de ronde variant): in 7.4 niet meer gebruikt (dwars en kantelend eigenfrequenties in het
   // werkgebied 13 tot 65 Hz, docs/Berekeningen.md 3d)
   buffer: { d: 15, h: 10, draad: 4 },
   // RVS-persbouten PEM FH4-M3-6 in de plaat (zie logo/rooster.py): wereldcoordinaten [x, z]
-  persbouten: [[98.7, 0], [-98.7, 0], [85, 98.7], [-85, -98.7]],
+  persbouten: [[135.7, 0], [-135.7, 0], [116, 135.7], [-116, -135.7]],
   // Ø8 x 1,5 in een gat van 1,6 diep: 0,9 mm bodem onder de magneet (4 lagen van 0,2 plus marge); gat Ø8,2 voor de lijm
-  magneten: { d: 8, h: 1.5, plaats: [[105.75, 30], [105.75, -30], [-105.75, 30], [-105.75, -30]] }, // verzonken in het frame, onder de plaat
+  magneten: { d: 8, h: 1.5, plaats: [[142.75, 40], [142.75, -40], [-142.75, 40], [-142.75, -40]] }, // verzonken in het frame, onder de plaat
   // onder de instroomplaat staat de ruimte op kamerdruk (buiten de luchtweg). 7.4 (P1-1, P1-2): de M8-bus zit verticaal
   // naar onder in een console onderaan de romp, achter links (binnen 210 x 210: de module zakt door de uitsparing); het
   // slangetje gaat door een gat Ø6 in de achterwand; het meetpunt is een messingbuisje in de instroomplaat
-  achter: { m8: { x: -60, z: -91.5, console: { x: [-70, -50], z: -82, dik: 3 } }, slang: { x: -78, y: -62, r: 3 }, meet: [-55, -85] },
+  achter: { m8: { x: -60, z: -128.5, console: { x: [-70, -50], z: -119, dik: 3 } }, slang: { x: -100, y: -68, r: 3 }, meet: [-55, -95] },
+  ventilatie: { y: [-122, -72] }, // 8.0: sleuven in de zijwanden (onder de klauwen, boven de bussen van de bodemplaat)
+  // 8.0 (vraag Ian: alles in één doos): het vak achter de ventilator, onder de instroomplaat, met de netadapter
+  // Mean Well GST120A48-P1M (167 x 67 x 35, 48 V 2,5 A, C14) rechtop tegen de achterwand en de besturingsprint links.
+  // Zijwanden en achterwand van de romp lopen er tot -120 door; onderaan een los deksel met sleuven (4 x M3).
+  // Rechts in de zijwand het gat voor de C13-stekker van het netsnoer, links de USB-C naar de knop en de schakelaar.
+  vak: { z: [-142, -95], onder: -120, wand: 3, deksel: 2.5,
+    adapter: { x: [-46, 121], z: [-137.5, -102.5], y: [-115, -48], c14: { b: 28, h: 24, z: -119 } },
+    print: { x: [-120, -62], z: -132, y: [-112, -52] }, usb: { y: -66, z: -122 }, schakelaar: { y: -95, z: -122 } },
   // 7.4: haakse M8-kabelstekkers, AANNAME (de gekochte maat is niet gekend): lengte vanaf het paneel 20 tot 32 mm, doorsnede
   // 12 x 12 mm, kabel Ø4,5, buigstraal statisch 5 x Ø; gemodelleerd met de bovengrens
   m8kabel: { lengte: [20, 32], b: 12, kabel: 4.5, buig: 5, l: 300 },
@@ -120,7 +151,7 @@ export const M = {
   // Maten t.o.v. de onderkant van het blad (Y = 0) en het midden van de box. Netadapter Mean Well GST90A24-P1M
   // (145 x 60 x 32, C14-inlaat); de C13-stekker zit onder het blad.
   // 7.2: hoeken R10 en onderaan een afschuining van 3 mm (45°): ronder en print zonder support; uitsparing R6 (frees Ø12)
-  box: { x: 0, z: -195, b: 210, d: 100, wand: 3, boven: 14, onder: -36, frees: { b: 212, d: 102, diep: 15, r: 6 }, hoek: 10, schuin: 3,
+  box: { x: 0, z: -228, b: 210, d: 100, wand: 3, boven: 14, onder: -36, frees: { b: 212, d: 102, diep: 15, r: 6 }, hoek: 10, schuin: 3,
     // rand onder het blad: opzij 5 (7.4: de box is 220 breed op een printbed van 230), voor en achter 12 met de 4 schroeven;
     // 4 spaanplaatschroeven 4 x 16 verzonken in de onderhuid van het blad (voorboren Ø2,5 x 14, 2 mm naast de
     // uitsparing); geen pluggen: de box weegt 0,7 kg (docs/Berekeningen.md, hoofdstuk 6)
@@ -138,7 +169,7 @@ export const M = {
   mdf: { dikte: 12, ring: 17, frees: 12, plaat: { afzuiging: [400, 400], voedingsbox: [400, 260] } },
   // 7.2: houten latten tussen de huiden van LAGKAPTEN (AANNAME huiden 3 mm, kern 28 mm): rond de uitsparing van de module
   // 4 x 28 x 44 x 212 (vuren, geschaafd), rond die van de box 2 x 10 x 30 x 200 (multiplex of beuken) tegen de onderhuid
-  latten: { huid: 3, module: { h: 28, b: 44, l: 212 }, box: { h: 10, b: 30, l: 200 } },
+  latten: { huid: 3, module: { h: 28, b: 44, l: 286 }, box: { h: 10, b: 30, l: 200 } },
   // sleuf onderaan het blad: box -> knop (USB-C, 5 x 5). 7.4: de sleuf naar de module (29 x 7) vervalt: de M8-kabel en het
   // slangetje lopen vrij onder het blad (de connectoren zitten 21 tot 47 mm onder het blad)
   sleuven: { knop: { z: -30, breed: 5, diep: 5 } },
@@ -170,22 +201,25 @@ const yv = (id, y, kind = 'face', name) => vlak(id, name ?? (kind === 'face' ? `
 const assen = () => [M.klauw.x, -M.klauw.x].flatMap((x) => [M.klauw.z, -M.klauw.z].map((z) => [x, z]));
 /** rechts ligt de arm ingetrokken naar achteren (-Z), links naar voren: aandraaien met de klok mee zwaait hem uit */
 const intrek = (x) => (x > 0 ? -1 : 1);
+/** 8.0: de klauwen van de module zitten in de hoeken: ingetrokken wijst de arm naar het midden van de zijwand */
+const intrekHoek = (z) => (z > 0 ? -1 : 1);
 /** de vier schroeven van de kuip (M3 x 12 cilinderkop van onderen): in een bus midden in elke wand van de romp */
-const kuipSchroeven = () => { const w = M.kuip.oor.schroef; return [[w, 0], [-w, 0], [0, w], [0, -w]]; };
+const kuipSchroeven = (wereld = true) => {
+  const O = M.kuip.oor, dz = wereld ? M.kuip.z : 0;
+  return O.hoeken.map((h) => { const a = (h * Math.PI) / 180; return [O.schroef * Math.cos(a), O.schroef * Math.sin(a) + dz]; });
+};
 /** de vier M4-schroeven van de ventilator (Ø58, onder 45°) */
 const fanGaten = () => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([kx, kz]) => [kx, kz].map((k) => k * Math.round(M.fan.gat * Math.SQRT1_2 * 1000) / 1000));
 /** de vorm van het luchtkanaal: binnenkant van de romp min de vier torens (m = speling naar binnen) */
 const kanaalLus = (m = 0) => {
+  // 8.0: de torens vullen de 4 hoeken (van zt tot de voor- en achterwand, van tb tot de zijwand)
   const { romp: R, klauw: C, toren: T } = M;
-  const xi = R.b / 2 - R.wand - m, zi = R.d / 2 - R.wand - m, tb = T.binnen - m;
-  const zij = (k) => [C.z, -C.z].map((z) => toren(k * C.x, z)).sort((a, b) => a[0] - b[0]).map(([a, b]) => [a - m, b + m]);
-  const rechts = [[xi, -zi], ...zij(1).flatMap(([a, b]) => [[xi, a], [tb, a], [tb, b], [xi, b]]), [xi, zi]];
-  const links = [[-xi, zi], ...zij(-1).reverse().flatMap(([a, b]) => [[-xi, b], [-tb, b], [-tb, a], [-xi, a]]), [-xi, -zi]];
-  return [...rechts, ...links];
+  const xi = R.b / 2 - R.wand - m, zi = R.d / 2 - R.wand - m, tb = T.binnen - m, zt = toren(C.x, C.z)[0] - m;
+  return [[tb, -zi], [tb, -zt], [xi, -zt], [xi, zt], [tb, zt], [tb, zi], [-tb, zi], [-tb, zt], [-xi, zt], [-xi, -zt], [-tb, -zt], [-tb, -zi]];
 };
 /** de z-grenzen van een toren */
 const toren = (x, z) => {
-  const C = M.klauw, d = intrek(x), reik = C.arm + 0.5 + 2.5, voor = C.naaf + 0.5 + 2.5;
+  const C = M.klauw, d = intrekHoek(z), reik = C.arm + 0.5 + 2.5, voor = C.naaf + 0.5 + 2.5;
   return d < 0 ? [z - reik, z + voor] : [z - voor, z + reik];
 };
 
@@ -209,14 +243,6 @@ export function romp() {
     });
     o.extrude('boss', 1, { omkeren: true, naam: `Richel instroomplaat ${i + 1}` });
   });
-  // bussen midden in de wanden voor de oren van de kuip (van de onderkant tot 0,5 mm onder de richel); ze staan buiten
-  // de luchtweg (onder de instroomplaat, naast de kuip)
-  const kb = M.kuip.binnen + M.kuip.wand + 1; // 1 mm vrij van de kuip
-  o.schets(yv('onderkant', R.onder, 'reference', 'Plane onderkant'), (s) => kuipSchroeven().forEach(([x, z]) => {
-    if (x) s.rrectW([Math.sign(x) * kb, 0, -4.5], [Math.sign(x) * (xi + 0.5), 0, 4.5]);
-    else s.rrectW([-4.5, 0, Math.sign(z) * kb], [4.5, 0, Math.sign(z) * (zi + 0.5)]);
-  }));
-  o.extrude('boss', yb - 3.5 - R.onder, { naam: 'Bussen kuip' });
   // M5 x 70 verzonken (DIN 7991) van bovenaf: de kop zit in het bovenframe, de schacht door de toren en het klauwkanaal.
   // Gat Ø5,4 (7.3, vraag van Ian: "gaan de vijzen niet te veel naar links en rechts bij het aandraaien?"): 9 mm geleiding
   // boven het kanaal en een blind gat onder het kanaal tot 1 mm boven de onderkant, de punt zit er 6,5 mm in
@@ -226,12 +252,12 @@ export function romp() {
   o.schets(yv('kanaal', T.top, 'reference', 'Plane top klauwkanaal'), (s) =>
     assen().forEach(([x, z]) => s.rrectW([x - C.naaf - 0.5, 0, z - C.naaf - 0.5], [x + C.naaf + 0.5, 0, z + C.naaf + 0.5])));
   o.extrude('cut', T.top - T.bodem, { omkeren: true, naam: 'Klauwkanalen' });
-  assen().forEach(([x, z], i) => zwaaikamer(o, `romp${i}`, { ...C, dik: C.dik + C.rubber.h }, x, z, Math.sign(x) * (R.b / 2 + 1), T.bodem));
+  assen().forEach(([x, z], i) => zwaaikamer(o, `romp${i}`, { ...C, dik: C.dik + C.rubber.h }, x, z, Math.sign(x) * (R.b / 2 + 1), T.bodem, intrekHoek(z)));
   // in de buitenwand: venster onderaan (klauw erin schuiven en uitzwaaien) en de lange sleuf voor de arm
   for (const kant of [1, -1]) {
     const pl = vlak(kant > 0 ? 'wandR' : 'wandL', kant > 0 ? 'Face wand rechts' : 'Face wand links', [kant * R.b / 2, 0, 0], [kant, 0, 0]);
     o.schets(pl, (s) => [C.z, -C.z].forEach((z) => {
-      const d = intrek(kant), b = C.breed / 2 + 0.5;
+      const d = intrekHoek(z), b = C.breed / 2 + 0.5;
       const a = z + d * (C.arm + 0.5), c = z - d * (C.naaf + 1);
       const lo = Math.min(a, c), hi = Math.max(a, c);
       const y0 = T.bodem - 0.5, yw = T.zwaai, y1 = T.top;
@@ -239,24 +265,46 @@ export function romp() {
     }));
     o.extrude('cut', R.wand + 1, { omkeren: true, naam: kant > 0 ? 'Sleuven rechts' : 'Sleuven links' });
   }
-  // gaten voor de schroeven van de kuip: 7.4 (P3-9) een messing inzetmoer M3 (Ø4,0 x 7, met de soldeerbout ingeperst) en
-  // daarboven Ø3,2 voor de punt van de M3 x 12
-  o.schets(vlak('onder', 'Face onderkant', [0, R.onder, 0], [0, -1, 0]), (s) => kuipSchroeven().forEach(([x, z]) => s.cirkelW([x, R.onder, z], 1.6)));
-  o.extrude('cut', 12, { omkeren: true, naam: 'Gaten kuip' });
-  o.schets(vlak('onder', 'Face onderkant', [0, R.onder, 0], [0, -1, 0]), (s) => kuipSchroeven().forEach(([x, z]) => s.cirkelW([x, R.onder, z], 2)));
-  o.extrude('cut', 7, { omkeren: true, naam: 'Gaten inzetmoeren' });
-  // achterwand, onder de instroomplaat: het gat voor het slangetje van de drukmeting
-  o.schets(vlak('achterwand', 'Face achterwand', [0, 0, -R.d / 2], [0, 0, -1]), (s) => s.cirkelW([A.slang.x, A.slang.y, -R.d / 2], A.slang.r));
-  o.extrude('cut', R.wand + 1, { omkeren: true, naam: 'Gat slangetje' });
-  // 7.4: console onderaan tegen de achterwand (op het bed: geen overhang) met het gat Ø10,2 voor de M8-bus (binder 718,
-  // M10 x 0,75), verticaal naar onder; binnen de omtrek van de romp
-  const Cn = A.m8.console;
-  o.schets(yv('console', R.onder, 'reference', 'Plane onderkant console'), (s) => s.rrectW([Cn.x[0], 0, -(R.d / 2 - R.wand + 0.5)], [Cn.x[1], 0, Cn.z], 1));
-  o.extrude('boss', Cn.dik, { naam: 'Console M8' });
-  o.schets(yv('consolegat', R.onder + Cn.dik, 'reference', 'Plane bovenkant console'), (s) => s.cirkelW([A.m8.x, 0, A.m8.z], 5.1));
-  o.extrude('cut', Cn.dik + 1, { omkeren: true, naam: 'Gat M8' });
+  // 8.0 (vraag Ian: geen ronde kuip, de bak even breed als het bovenste stuk, alles één geheel): de wanden lopen recht
+  // door tot op de bodemplaat; achter de ventilator zitten de adapter en de print in dezelfde bak
+  const V = M.vak, xo = R.b / 2, yBodem = M.kuip.bodem + M.kuip.vloer;
+  o.schets(yv('wandenonder', R.onder + 0.5, 'reference', 'Plane wanden onder'), (s) => { s.rrect(-xo, -R.d / 2, xo, R.d / 2, R.r); s.rrect(-xi, -zi, xi, zi, R.r - R.wand); });
+  o.extrude('boss', R.onder + 0.5 - yBodem, { omkeren: true, naam: 'Wanden onder' });
+  // 8.0 (Ian: meer ventilatie langs de zijkanten): links en rechts verticale sleuven 4 x 50 op steek 8, onder het blad
+  // (ook bij 50 mm) en onder de klauwen, naast de ventilator: de lucht gaat er zijdelings uit
+  for (const kant of [1, -1]) {
+    o.schets(vlak(kant > 0 ? 'ventR' : 'ventL', kant > 0 ? 'Face wand rechts' : 'Face wand links', [kant * xo, 0, 0], [kant, 0, 0]), (s) => {
+      for (let z = -88; z <= 104; z += 8) s.rrectW([kant * xo, M.ventilatie.y[0], z - 2], [kant * xo, M.ventilatie.y[1], z + 2], 1.9);
+    });
+    o.extrude('cut', R.wand + 1, { omkeren: true, naam: kant > 0 ? 'Ventilatie rechts' : 'Ventilatie links' });
+  }
+  // 6 bussen voor de bodemplaat (messing inzetmoer M3): in de hoeken en midden in de zijwanden
+  const bb = bodemBussen();
+  o.schets(yv('bodembus', yBodem, 'reference', 'Plane onderkant wanden'), (s) => bb.forEach(([x, z]) => s.rrectW([x - Math.sign(x) * 4.5, 0, z - 4.5], [Math.sign(x) * (xi + 0.5), 0, z + 4.5])));
+  o.extrude('boss', 10, { naam: 'Bussen bodemplaat' });
+  o.schets(vlak('wandonder', 'Face onderkant wanden', [0, yBodem, 0], [0, -1, 0]), (s) => bb.forEach(([x, z]) => s.cirkelW([x, yBodem, z], 2)));
+  o.extrude('cut', 7, { omkeren: true, naam: 'Gaten inzetmoeren bodemplaat' });
+  // rechts: het gat voor de C13-stekker van het netsnoer, voor de C14 van de adapter
+  const Ad = V.adapter, yc = (Ad.y[0] + Ad.y[1]) / 2;
+  o.schets(vlak('wandR', 'Face wand rechts', [xo, 0, 0], [1, 0, 0]), (s) => s.rrectW([xo, yc - Ad.c14.h / 2 - 3, Ad.c14.z - Ad.c14.b / 2 - 3], [xo, yc + Ad.c14.h / 2 + 3, Ad.c14.z + Ad.c14.b / 2 + 3], 3));
+  o.extrude('cut', R.wand + 1, { omkeren: true, naam: 'Gat netsnoer' });
+  // links: de USB-C-bus naar de knop (paneelbus, gat 9,5 x 3,6) en de schakelaar (inbouwgat 19,41 x 12,90)
+  o.schets(vlak('wandL', 'Face wand links', [-xo, 0, 0], [-1, 0, 0]), (s) => {
+    s.rrectW([-xo, V.usb.y - 1.8, V.usb.z - 4.75], [-xo, V.usb.y + 1.8, V.usb.z + 4.75], 1.5);
+    s.rrectW([-xo, V.schakelaar.y - 6.45, V.schakelaar.z - 9.7], [-xo, V.schakelaar.y + 6.45, V.schakelaar.z + 9.7]);
+  });
+  o.extrude('cut', R.wand + 1, { omkeren: true, naam: 'Gaten USB-C en schakelaar' });
   return o.doc();
 }
+
+/** 8.0: de 4 bussen van het deksel van het vak (wereldcoördinaten x, z) */
+const vakBussen = () => { const x = M.romp.b / 2 - M.romp.wand - 4.5, V = M.vak; return [[x, V.z[0] + 8.5], [-x, V.z[0] + 8.5], [x, V.z[1] - 6], [-x, V.z[1] - 6]]; };
+/** 8.0: de 6 bussen van de bodemplaat (wereldcoördinaten x, z): in de 4 hoeken en midden in de zijwanden (op de as van
+ *  de ventilator) */
+const bodemBussen = () => {
+  const x = M.romp.b / 2 - M.romp.wand - 4.5, z = M.romp.d / 2 - M.romp.wand - 8.5;
+  return [[x, z], [-x, z], [x, -z], [-x, -z], [x, M.kuip.z], [-x, M.kuip.z]];
+};
 
 /** het bovenframe: een smalle omranding van 2,5 mm (plat geprint, op de romp gelijmd); de RVS-plaat ligt erop en is
  *  even groot, de magneten zitten verzonken onder de plaat */
@@ -324,25 +372,101 @@ export function rooster() {
   return o.doc();
 }
 
-/** het interieurfilter MANN CU 20 013 (195 x 145 x 30), in rust op de foamband: een geplooid pakket met smalle
- *  zijstroken; de plooien lopen langs X (vereenvoudigd: groeven van boven en van onder) */
-export function interieurfilter() {
-  const F = M.filter, y0 = F.steun + F.foam.h, y1 = y0 + F.h;
-  const o = new Onderdeel(F.naam, { name: 'Polyester-vlies, wit', density: 120, color: '#ecebe4' });
-  o.schets(yv('filteronder', y0, 'reference', 'Plane onderkant filter'), (s) => s.rrect(-F.x, -F.z, F.x, F.z, 2));
-  o.extrude('boss', F.h, { naam: 'Pakket' });
-  // plooien: om de F.plooi mm een groef van 1,2 breed en 4 diep, afwisselend van boven en van onder, 2 mm van de zijkant
-  const n = Math.floor((2 * F.z - 8) / F.plooi);
-  const groef = (y, kant) => o.schets(yv(`plooi${kant}`, y, 'reference', `Plane plooien ${kant}`), (s) => {
-    for (let i = 0; i < n; i++) {
-      const z = -F.z + 4 + (i + (kant === 'boven' ? 0 : 0.5)) * F.plooi;
-      s.rrectW([-F.x + 2, 0, z - 0.6], [F.x - 2, 0, z + 0.6]);
+/** 8.0: de filtercassette (wit PETG, plat geprint): een bak van 232 x 256 x 12 met in het midden een kom voor het
+ *  nagelfilter (175 x 175 x 10) op een bodemrooster, rondom een holle rand (2 mm bodem, wanden 1,6) en vooraan en achteraan
+ *  een greep (een brug over de holle rand: je vingers gaan eronder). Ze ligt op de foamband; de lucht gaat alleen door het
+ *  bodemrooster onder het filter. */
+export function cassette() {
+  const F = M.filter, N = F.nagel, G = F.greep, y0 = F.steun + F.foam.h, y1 = y0 + F.h, k = N.b / 2 + N.kom;
+  const o = new Onderdeel(F.naam, PETG);
+  o.schets(yv('cassetteonder', y0, 'reference', 'Plane onderkant cassette'), (s) => s.rrect(-F.x, -F.z, F.x, F.z, 3));
+  o.extrude('boss', F.h, { naam: 'Bak' });
+  o.schets(yv('cassettetop', y1, 'reference', 'Plane bovenkant cassette'), (s) => s.rrectW([-k, 0, -k], [k, 0, k], 1));
+  o.extrude('cut', F.h - N.bodem, { omkeren: true, naam: 'Kom filter' });
+  // holle rand: een ring tussen de kom (wand 1,6) en de buitenkant (wand 1,6), bodem 2 mm
+  o.schets(yv('cassettetop', y1, 'reference', 'Plane bovenkant cassette'), (s) => {
+    s.rrect(-(F.x - 1.6), -(F.z - 1.6), F.x - 1.6, F.z - 1.6, 1.5);
+    s.rrectW([-(k + 1.6), 0, -(k + 1.6)], [k + 1.6, 0, k + 1.6], 1);
+  });
+  o.extrude('cut', F.h - N.bodem, { omkeren: true, naam: 'Holle rand' });
+  // bodemrooster onder het filter: 9 x 9 vakjes van 17,5 op steek 19,5 (stegen 2 mm)
+  const n = 9, st = 19.5, v = 17.5;
+  o.schets(yv('rooster', y0 + N.bodem + 0.5, 'reference', 'Plane bodemrooster'), (s) => {
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const x = (i - (n - 1) / 2) * st, z = (j - (n - 1) / 2) * st;
+      s.rrectW([x - v / 2, 0, z - v / 2], [x + v / 2, 0, z + v / 2], 1);
     }
   });
+  o.extrude('cut', N.bodem + 1, { omkeren: true, naam: 'Bodemrooster' });
+  // grepen: een brug van 30 breed en 3 dik over de holle rand, vooraan en achteraan, bovenop gelijk met de rand
+  o.schets(yv('greep', y1 - 3, 'reference', 'Plane onderkant grepen'), (s) => [1, -1].forEach((kz) =>
+    s.rrectW([-G.b / 2, 0, kz * (k + 1)], [G.b / 2, 0, kz * (F.z - 1)], 1)));
+  o.extrude('boss', 3, { naam: 'Grepen' });
+  return o.doc();
+}
+
+/** 8.0: het nagelfilter (gangbaar vierkant vervangfilter van een nagelafzuiger, 175 x 175 x 10, wit geplooid), in de kom
+ *  van de cassette op het bodemrooster */
+export function nagelfilter() {
+  const F = M.filter, N = F.nagel, y0 = F.steun + F.foam.h + N.bodem, y1 = y0 + N.h, b = N.b / 2;
+  const o = new Onderdeel('Nagelfilter 175 x 175 x 10', { name: 'Polyester-vlies, wit', density: 120, color: '#ecebe4' });
+  o.schets(yv('nagelonder', y0, 'reference', 'Plane onderkant nagelfilter'), (s) => s.rrect(-b, -b, b, b, 1));
+  o.extrude('boss', N.h, { naam: 'Pakket' });
+  const n = Math.floor((2 * b - 8) / 5);
+  const groef = (y, kant) => o.schets(yv(`plooi${kant}`, y, 'reference', `Plane plooien ${kant}`), (s) => {
+    for (let i = 0; i < n; i++) { const z = -b + 4 + (i + (kant === 'boven' ? 0 : 0.5)) * 5; s.rrectW([-b + 2, 0, z - 0.6], [b - 2, 0, z + 0.6]); }
+  });
   groef(y1, 'boven');
-  o.extrude('cut', 4, { omkeren: true, naam: 'Plooien boven' });
+  o.extrude('cut', 3.5, { omkeren: true, naam: 'Plooien boven' });
   groef(y0, 'onder');
-  o.extrude('cut', 4, { naam: 'Plooien onder' });
+  o.extrude('cut', 3.5, { naam: 'Plooien onder' });
+  return o.doc();
+}
+
+/** 8.0: netadapter Mean Well GST120A48-P1M (167 x 67 x 35, C14 aan de rechterkant), rechtop in het vak */
+export function adapter48() {
+  const A = M.vak.adapter, yc = (A.y[0] + A.y[1]) / 2;
+  const o = new Onderdeel('Mean Well GST120A48-P1M', { name: 'PC, zwart', density: 1400, color: '#1f1f21' });
+  o.schets(vlak('adapterachter', 'Plane achterkant adapter', [0, 0, A.z[0]], [0, 0, 1], 'reference'), (s) => s.rrectW([A.x[0], A.y[0], A.z[0]], [A.x[1], A.y[1], A.z[0]], 6));
+  o.extrude('boss', A.z[1] - A.z[0], { naam: 'Behuizing' });
+  o.schets(vlak('c14', 'Face C14', [A.x[1], 0, 0], [1, 0, 0]), (s) => s.rrectW([A.x[1], yc - A.c14.h / 2, A.c14.z - A.c14.b / 2], [A.x[1], yc + A.c14.h / 2, A.c14.z + A.c14.b / 2], 2));
+  o.extrude('cut', 8, { omkeren: true, naam: 'C14-inlaat' });
+  return o.doc();
+}
+
+/** 8.0: de besturingsprint (gaatjesprint 58 x 60) rechtop tegen de achterwand links in het vak, met de ESP32-C3, de
+ *  drukmeter SDP810, de regelaar 48 naar 5 V, de regelaar van de leds en de MOSFET van de ventilator (vereenvoudigd) */
+export function besturingsprint() {
+  const P = M.vak.print, o = new Onderdeel('Besturingsprint', PCB);
+  o.schets(vlak('printachter', 'Plane print', [0, 0, P.z], [0, 0, 1], 'reference'), (s) => s.rrectW([P.x[0], P.y[0], P.z], [P.x[1], P.y[1], P.z], 2));
+  o.extrude('boss', 1.6, { naam: 'Print' });
+  const blok = (naam, x, y, b, h, d) => {
+    o.schets(vlak(`blok${naam}`, `Plane ${naam}`, [0, 0, P.z + 1.5], [0, 0, 1], 'reference'), (s) => s.rrectW([x - b / 2, y - h / 2, P.z + 1.5], [x + b / 2, y + h / 2, P.z + 1.5], 0.5));
+    o.extrude('boss', d + 0.1, { naam });
+  };
+  blok('ESP32-C3', -104, -66, 18, 22, 4);
+  blok('SDP810', -76, -66, 21, 15, 10);
+  blok('Regelaar 5 V', -106, -97, 17, 12, 6);
+  blok('Regelaar leds', -88, -97, 17, 12, 6);
+  blok('MOSFET', -71, -97, 10, 15, 4.5);
+  return o.doc();
+}
+
+/** 8.0: het deksel onder het vak (PETG, 2,5 mm) met ventilatiesleuven onder de adapter, 4 x M3 x 8 verzonken */
+export function vakdeksel() {
+  const V = M.vak, R = M.romp, xo = R.b / 2, ri = R.r, zv = V.z[1], y = V.onder - V.deksel;
+  const o = new Onderdeel('Deksel vak', PETG);
+  const hoek = (cx, cz, a0) => Array.from({ length: 7 }, (_, k) => { const a = ((a0 + 15 * k) * Math.PI) / 180; return [cx + ri * Math.cos(a), 0, cz + ri * Math.sin(a)]; });
+  o.schets(yv('deksel', y, 'reference', 'Plane onderkant deksel'), (s) => s.lusW([[-xo, 0, zv], ...hoek(-xo + ri, -xo + ri, 180), ...hoek(xo - ri, -xo + ri, 270), [xo, 0, zv]]));
+  o.extrude('boss', V.deksel, { naam: 'Deksel' });
+  o.schets(yv('sleuven', V.onder + 0.5, 'reference', 'Plane sleuven deksel'), (s) => {
+    for (let x = -30; x <= 110; x += 8) s.rrectW([x - 2, 0, V.adapter.z[0] + 4], [x + 2, 0, V.adapter.z[1] - 4], 2);
+  });
+  o.extrude('cut', V.deksel + 1, { omkeren: true, naam: 'Ventilatiesleuven' });
+  o.schets(vlak('dekselonder', 'Face onderkant deksel', [0, y, 0], [0, -1, 0]), (s) => vakBussen().forEach(([x, z]) => s.cirkelW([x, y, z], 3.2)));
+  o.extrude('cut', 1.7, { omkeren: true, naam: 'Verzinking M3', draft: 45 });
+  o.schets(yv('dekselgat', V.onder + 0.5, 'reference', 'Plane gaten deksel'), (s) => vakBussen().forEach(([x, z]) => s.cirkelW([x, 0, z], 1.7)));
+  o.extrude('cut', V.deksel + 1, { omkeren: true, naam: 'Gaten M3' });
   return o.doc();
 }
 
@@ -413,17 +537,16 @@ export function kuip() {
   });
   o.revolve('boss', as, 360, { naam: 'Kuip' });
   // 4 oren: een console onder 45° (print zonder support), bovenaan vlak tegen de bus van de romp
-  kuipSchroeven().forEach(([x, z], i) => {
-    const kx = Math.sign(x), kz = Math.sign(z), dx = kx || 0, dz = kz || 0;
-    const p = (r, y, t) => (dx ? [dx * r, y, t] : [t, y, dz * r]);
-    const pl = dx ? vlak(`oor${i}`, `Plane oor ${i + 1}`, [0, 0, -O.b / 2], [0, 0, 1], 'reference') : vlak(`oor${i}`, `Plane oor ${i + 1}`, [-O.b / 2, 0, 0], [1, 0, 0], 'reference');
-    o.schets(pl, (s) => s.lusW([p(O.r[0], O.top, -O.b / 2), p(O.r[1], O.top, -O.b / 2), p(O.r[0], O.top - (O.r[1] - O.r[0]), -O.b / 2)]));
-    o.extrude('boss', O.b, { naam: `Oor ${i + 1}` });
+  O.hoeken.forEach((h, i) => {
+    const a = (h * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+    const pl = { id: `oor${i}`, name: `Plane oor ${i + 1}`, origin: [0, 0, 0], u: [c, 0, sn], v: [0, 1, 0], n: [-sn, 0, c], kind: 'reference' };
+    o.schets(pl, (s) => s.lus([[O.r[0], O.top], [O.r[1], O.top], [O.r[0], O.top - (O.r[1] - O.r[0])]]));
+    o.extrude('boss', O.b / 2, { terug: O.b / 2, naam: `Oor ${i + 1}` });
   });
   // kom voor de kop (Ø6,5, van onderen tot 4 mm onder de bovenkant van het oor) en het gat M3
-  o.schets(yv('oorkom', O.top - 11, 'reference', 'Plane kom oren'), (s) => kuipSchroeven().forEach(([x, z]) => s.cirkelW([x, 0, z], O.kom / 2)));
+  o.schets(yv('oorkom', O.top - 11, 'reference', 'Plane kom oren'), (s) => kuipSchroeven(false).forEach(([x, z]) => s.cirkelW([x, 0, z], O.kom / 2)));
   o.extrude('cut', 7, { naam: 'Kom kop M3' });
-  o.schets(yv('oorgat', O.top - 4.5, 'reference', 'Plane gat oren'), (s) => kuipSchroeven().forEach(([x, z]) => s.cirkelW([x, 0, z], 1.7)));
+  o.schets(yv('oorgat', O.top - 4.5, 'reference', 'Plane gat oren'), (s) => kuipSchroeven(false).forEach(([x, z]) => s.cirkelW([x, 0, z], 1.7)));
   o.extrude('cut', 5, { naam: 'Gat M3' });
   // lamellen: per sector een snede loodrecht op de straal, banden van 4 mm (verticaal) onder 45° naar buiten-onder
   const hoeken = [...L.hoeken, ...L.hoeken.map((h) => -h)].flatMap((h) => [h, 180 + h]);
@@ -433,7 +556,7 @@ export function kuip() {
     o.schets(pl, (s) => {
       for (let k = 0; k < L.rijen; k++) {
         const y0 = L.boven - k * L.steek + 9; // de bovenkant van de band op r = 84 (op de wand, r = 93: L.boven - k * steek)
-        s.lus([[84, y0], [100, y0 - 16], [100, y0 - 16 - L.sleuf], [84, y0 - L.sleuf]]);
+        const r0 = Ro - 10.5; s.lus([[r0, y0], [r0 + 16, y0 - 16], [r0 + 16, y0 - 16 - L.sleuf], [r0, y0 - L.sleuf]]);
       }
     });
     o.extrude('cut', L.breed / 2, { terug: L.breed / 2, naam: `Lamellen ${i + 1}` });
@@ -508,6 +631,60 @@ export function kuip() {
 
 /** zelfklevende celband 6 x 2 (EPDM of neopreen) midden op de rand van de kuip (3 mm wand: 1,5 mm steekt aan elke kant
  *  uit; getekend 1,5 mm ingedrukt): dicht de kuip af tegen de onderkant van de instroomplaat */
+/** 8.0: de bodemplaat (PETG, plat geprint, 284 x 284 x 4): sluit de bak onderaan. Erop de naaf met de ribben en de 4
+ *  bussen waarop de ventilator star staat (zoals de bodem van de kuip in 7.4), eronder de ringsleuven onder de waaier en
+ *  rondom de ventilator sleuven van 4 mm voor de uitlaat. 6 x M3 x 8 verzonken in de bussen van de wanden. Getekend
+ *  rond de as van de ventilator (de plaat staat in de assemblage 18 mm naar voren). */
+export function bodemplaat() {
+  const K = M.kuip, R = M.romp, dz = K.z, y0 = K.bodem, y1 = K.bodem + K.vloer, yv0 = y1;
+  const o = new Onderdeel('Bodemplaat', PETG);
+  o.schets(yv('bodemonder', y0, 'reference', 'Plane onderkant bodemplaat'), (s) => s.rrectW([-R.b / 2, 0, -R.d / 2 - dz], [R.b / 2, 0, R.d / 2 - dz], R.r)); // wereldmaten: de v-as van een Y-vlak wijst naar -Z
+  o.extrude('boss', K.vloer, { naam: 'Plaat' });
+  // ringsleuven onder de waaier (4 ringen, 8 spaken)
+  o.schets(vlak('bodemR', 'Plane onder de plaat', [0, y0 - 0.5, 0], [0, 1, 0], 'reference'), (s) => {
+    for (const [r1, r2] of K.ringen) for (let k = 0; k < K.spaken; k++) {
+      const t0 = (k * 2 * Math.PI) / K.spaken, t1 = ((k + 1) * 2 * Math.PI) / K.spaken, d = (r) => K.spaak / 2 / r;
+      const boog = (r, a0, a1) => Array.from({ length: 17 }, (_, j) => { const t = a0 + ((a1 - a0) * j) / 16; return [r * Math.cos(t), 0, r * Math.sin(t)]; });
+      s.lusW([...boog(r2, t0 + d(r2), t1 - d(r2)), ...boog(r1, t1 - d(r1), t0 + d(r1))]);
+    }
+  });
+  o.extrude('cut', K.vloer + 1, { naam: 'Ringsleuven' });
+  // uitlaat rondom de ventilator: sleuven langs X op steek 8, buiten een cirkel van r 118 en binnen de bussen
+  const xm = R.b / 2 - R.wand - 10, zmin = -R.d / 2 + R.wand + 18 - dz, zmax = R.d / 2 - R.wand - 18 - dz, rc = 118;
+  o.schets(vlak('uitlaat', 'Plane uitlaat', [0, y0 - 0.5, 0], [0, 1, 0], 'reference'), (s) => {
+    for (let z = zmin; z <= zmax + 1e-6; z += 8) {
+      const h = Math.abs(z) + 2 < rc ? Math.sqrt(rc * rc - (Math.abs(z) + 2) ** 2) : 0;
+      const stukken = h > 0 ? [[-xm, -h], [h, xm]] : [[-xm, xm]];
+      for (const [a, b] of stukken) if (b - a >= 10) s.rrectW([a, 0, z - 2], [b, 0, z + 2], 1.9);
+    }
+  });
+  o.extrude('cut', K.vloer + 1, { naam: 'Uitlaatsleuven' });
+  // naaf, ribben en bussen van de ventilator (zoals in 7.4)
+  const Rb = K.rib, ribLus = (r0, r1, k) => {
+    const a = (k * 2 * Math.PI) / K.spaken, c = Math.cos(a), sn = Math.sin(a), w = K.spaak / 2 - 0.1;
+    return [[r0, -w], [r1, -w], [r1, w], [r0, w]].map(([r, t]) => [r * c - t * sn, 0, r * sn + t * c]);
+  };
+  o.schets(yv('naaf', yv0 - 0.05, 'reference', 'Plane naaf'), (s) => s.cirkel(0, 0, Rb.naaf));
+  o.extrude('boss', Rb.laag + 0.05, { naam: 'Naaf' });
+  o.schets(yv('ribben', yv0 - 0.05, 'reference', 'Plane ribben'), (s) => { for (let k = 0; k < K.spaken; k++) s.lusW(ribLus(Rb.naaf - 0.5, Rb.r, k)); });
+  o.extrude('boss', Rb.hoog + 0.05, { naam: 'Ribben' });
+  o.schets(yv('bussen', yv0 - 0.05, 'reference', 'Plane bussen'), (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, 0, z], K.bus.d / 2)));
+  o.extrude('boss', K.bus.h + 0.05, { naam: 'Bussen ventilator' });
+  // de verzinkingen beginnen 0,5 mm onder de plaat (geen samenvallend vlak met de onderkant)
+  const onderR = vlak('bodemonderR', 'Plane onder de plaat', [0, y0 - 0.5, 0], [0, -1, 0], 'reference');
+  o.schets(onderR, (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, y0 - 0.5, z], 4.6)));
+  o.extrude('cut', 2.5, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
+  o.schets(yv('bodemgat', yv0 + K.bus.h + 0.5, 'reference', 'Plane gaten M4'), (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.2)));
+  o.extrude('cut', K.bus.h + K.vloer + 1, { omkeren: true, naam: 'Gaten M4' });
+  // 6 x M3 verzonken in de bussen van de wanden
+  const bb = bodemBussen().map(([x, z]) => [x, z - dz]);
+  o.schets(vlak('plaatonder', 'Plane onder de plaat M3', [0, y0 - 0.5, 0], [0, -1, 0], 'reference'), (s) => bb.forEach(([x, z]) => s.cirkelW([x, y0 - 0.5, z], 3.7)));
+  o.extrude('cut', 2.2, { omkeren: true, naam: 'Verzinking M3', draft: 45 });
+  o.schets(yv('plaatgat', y1 + 0.5, 'reference', 'Plane gaten M3'), (s) => bb.forEach(([x, z]) => s.cirkelW([x, 0, z], 1.7)));
+  o.extrude('cut', K.vloer + 1, { omkeren: true, naam: 'Gaten M3' });
+  return o.doc();
+}
+
 export function kuipdichting() {
   const K = M.kuip, rm = K.binnen + K.wand / 2;
   const o = new Onderdeel('Kuipdichting', { name: 'EPDM-cel, zwart', density: 150, color: '#2a2a2c' });
@@ -540,6 +717,59 @@ export function persbout() {
   return o.doc();
 }
 
+/** 8.0: de leddiffuser (melkwit PETG, op de kop geprint: de vlakke onderkant op het bed): een C-profiel rondom langs de
+ *  binnenwand van de romp en om de torens, open naar de wand; vooraan 7 mm diep en 1,2 mm dik, de bovenkant loopt in
+ *  treden van 1 mm onder 45° terug naar de wand. Gelijmd op de wand (MMA). */
+/** 8.0: een afgeronde band rond de geleiderand van de cassette, van a tot b mm buiten de geleiderand (gids) */
+const gidsBand = (s, a, b) => {
+  const F = M.filter, xg = F.x + F.speling + F.gids.dik, zg = F.z + F.speling + F.gids.dik, r = 2 + F.gids.dik;
+  s.rrect(-(xg + a), -(zg + a), xg + a, zg + a, r + a);
+  s.rrect(-(xg + b), -(zg + b), xg + b, zg + b, r + b);
+};
+
+/** 8.0: de ledgoot (wit PETG, plat geprint): vult de ruimte tussen de geleiderand van de cassette en de wanden, van de
+ *  instroomplaat tot 6,5 mm onder het frame, met bovenin een kanaal rondom waarin de ledstrip plat ligt (leds naar boven)
+ *  en een gat voor de aders naar de print. Gelijmd op de instroomplaat. */
+export function ledgoot() {
+  const L = M.led, F = M.filter, I = M.inlaat, y0 = I.top + 0.1, y1 = L.top - L.kap;
+  const xg = F.x + F.speling + F.gids.dik, zg = F.z + F.speling + F.gids.dik, r = 2 + F.gids.dik;
+  const o = new Onderdeel('Ledgoot', PETG);
+  o.schets(yv('gootonder', y0, 'reference', 'Plane onderkant ledgoot'), (s) => {
+    s.lusW(kanaalLus(0.3).map(([x, z]) => [x, 0, z]));
+    s.rrect(-(xg + 0.3), -(zg + 0.3), xg + 0.3, zg + 0.3, r + 0.3);
+  });
+  o.extrude('boss', y1 - y0, { naam: 'Goot' });
+  o.schets(yv('gootkanaal', y1 + 0.5, 'reference', 'Plane boven de goot'), (s) => gidsBand(s, L.kanaal[0], L.kanaal[1]));
+  o.extrude('cut', y1 + 0.5 - L.bodem, { omkeren: true, naam: 'Kanaal ledstrip' });
+  o.schets(yv('gootgat', L.bodem + 0.5, 'reference', 'Plane bodem kanaal'), (s) => s.cirkelW([L.doorvoer.x, 0, L.doorvoer.z], L.doorvoer.r));
+  o.extrude('cut', L.bodem + 0.5 - y0 + 1, { omkeren: true, naam: 'Gat aders' });
+  return o.doc();
+}
+
+/** 8.0: de kap over de ledgoot (melkwit PETG, 2,5 mm, plat geprint): even groot als de goot, met onderaan een lip die in
+ *  het kanaal valt (centreren, klikt vast). Het licht van de strip (8 mm lager) mengt tot een egale rand rond de cassette */
+export function leddiffuser() {
+  const L = M.led, F = M.filter, y0 = L.top - L.kap;
+  const xg = F.x + F.speling + F.gids.dik, zg = F.z + F.speling + F.gids.dik, r = 2 + F.gids.dik;
+  const o = new Onderdeel('Leddiffuser', { name: 'PETG, melkwit (doorschijnend)', density: 1270, color: '#f3f1ea' });
+  o.schets(yv('kaponder', y0, 'reference', 'Plane onderkant kap'), (s) => {
+    s.lusW(kanaalLus(0.3).map(([x, z]) => [x, 0, z]));
+    s.rrect(-(xg + 0.3), -(zg + 0.3), xg + 0.3, zg + 0.3, r + 0.3);
+  });
+  o.extrude('boss', L.kap, { naam: 'Kap' });
+  o.schets(yv('kaplip', y0 + 0.5, 'reference', 'Plane lip kap'), (s) => gidsBand(s, L.lip[0], L.lip[1]));
+  o.extrude('boss', L.lip[2] + 0.5, { omkeren: true, naam: 'Lip' });
+  return o.doc();
+}
+
+/** 8.0: adresseerbare ledstrip 24 V, 10 mm breed, plat in het kanaal van de goot rond de cassette */
+export function ledstrip() {
+  const L = M.led, S = L.strip, o = new Onderdeel('Ledstrip RGB 24 V', { name: 'FPC met leds', density: 1500, color: '#f5f5f5' });
+  o.schets(yv('strip', L.bodem, 'reference', 'Plane onderkant strip'), (s) => gidsBand(s, S.b[0], S.b[1]));
+  o.extrude('boss', S.h, { naam: 'Strip' });
+  return o.doc();
+}
+
 /** de instroomplaat (plat geprint, 3 mm): ligt op de getrapte richel in de romp en tussen de torens, gelijmd; een
  *  verzonken zitting voor de instroomtuit, het messingbuisje van de drukmeting, en bovenop de steunrand voor het
  *  filter (6 mm breed, de foamband erop) met daarbuiten een geleiderand (1 mm speling rond het filter) */
@@ -558,7 +788,10 @@ export function instroomplaat() {
   // 7.4 (P1-3): een verzonken gat (45°) waarin de losse instroomtuit zit (gelijmd, MMA); het messingbuisje
   o.schets(yv('boven', I.top + 0.5, 'reference', 'Plane boven de plaat'), (s) => s.cirkelW([A.meet[0], 0, A.meet[1]], 1.55));
   o.extrude('cut', I.dikte + 1.5, { omkeren: true, naam: 'Gat buisje' });
-  o.schets(yv('tuitzitting', I.top, 'reference', 'Plane bovenkant plaat'), (s) => s.cirkel(0, 0, tuitMaten().kraag));
+  // 8.0: doorvoer voor de aders van de leds (na het doorsteken dicht met kit)
+  o.schets(yv('boven', I.top + 0.5, 'reference', 'Plane boven de plaat'), (s) => s.cirkelW([M.led.doorvoer.x, 0, M.led.doorvoer.z], M.led.doorvoer.r));
+  o.extrude('cut', I.dikte + 1.5, { omkeren: true, naam: 'Doorvoer leds' });
+  o.schets(yv('tuitzitting', I.top, 'reference', 'Plane bovenkant plaat'), (s) => s.cirkelW([0, 0, M.kuip.z], tuitMaten().kraag + 0.2));
   o.extrude('cut', I.dikte + 0.5, { omkeren: true, naam: 'Zitting instroomtuit', draft: 45 });
   return o.doc();
 }
@@ -594,7 +827,7 @@ export function instroomtuit() {
     as = s.as(0, t.onder - 10, 0, t.top + 10);
   });
   o.revolve('boss', as, 360, { naam: 'Tuit' });
-  const V = I.vinger, R0 = t.keel + 0.5, y0 = t.onder + 0.05, h = M.fan.top + 21 - y0;
+  const V = I.vinger, R0 = t.keel + 0.5, y0 = t.onder + 0.05, h = M.fan.top + 10 - y0;
   o.schets(yv('ribben', y0, 'reference', 'Plane ribben'), (s) => {
     for (let k = -V.n; k < V.n; k++) {
       const x = (k + 0.5) * V.steek, zl = Math.sqrt(R0 * R0 - (Math.abs(x) + V.rib / 2) ** 2);
@@ -613,7 +846,7 @@ export function instroomtuit() {
  *  (Ø72) met 4 draadgaten M4 op Ø58 */
 export function ventilator() {
   const { fan: V } = M;
-  const o = new Onderdeel('San Ace C175 9TG24P0S01', FAN_MAT);
+  const o = new Onderdeel(V.naam, FAN_MAT);
   const y2 = V.top - V.waaier, y3 = V.top - V.h;
   o.schets(yv('waaier', y2, 'reference', 'Plane waaier'), (s) => s.cirkel(0, 0, V.d / 2));
   o.extrude('boss', V.waaier, { naam: 'Waaier' });
@@ -755,8 +988,8 @@ function wandring(o, naam, cx, zw, d, ytop, gat) {
  *  buitenwand. Draai je de schroef aan, dan kruipt de klauw omhoog, de bovenrand van de arm schuift langs die helling en
  *  de klauw zwaait vanzelf naar buiten door het venster; daarna gaat hij in de smalle sleuf alleen nog omhoog.
  *  C = maten van de klauw, (x, z) = de schroefas, xw = x van de buitenkant van de wand, bodem = onderkant van de kamer */
-function zwaaikamer(o, id, C, x, z, xw, bodem) {
-  const k = Math.sign(x), d = intrek(x);
+function zwaaikamer(o, id, C, x, z, xw, bodem, d = intrek(x)) {
+  const k = Math.sign(x);
   const xi = x - k * (C.breed / 2 + 0.5), yi = bodem + C.dik + 0.5, yw = yi + Math.abs(xw - xi);
   o.schets(vlak(`zwaai${id}`, `Plane zwaaikamer ${id}`, [0, 0, z], [0, 0, d], 'reference'), (s) =>
     s.lusW([[xi, bodem - 0.5], [xw, bodem - 0.5], [xw, yw], [xi, yi]].map(([xx, y]) => [xx, y, z]))); // 0,5 onder de bodem: geen samenvallend vlak met het kanaal
@@ -1386,25 +1619,29 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
     component(`${prefix}1`, 'Romp<1>', romp(), at([0, 0, 0])),
     component(`${prefix}6`, 'Bovenframe<1>', bovenframe(), at([0, 0, 0])),
     component(`${prefix}2`, 'Rooster LB<1>', rooster(), at([0, 0, 0])),
-    component(`${prefix}3`, `${M.filter.naam}<1>`, interieurfilter(), at([0, 0, 0])),
+    component(`${prefix}3`, `${M.filter.naam}<1>`, cassette(), at([0, 0, 0])),
+    component(`${prefix}3n`, 'Nagelfilter 175 x 175 x 10<1>', nagelfilter(), at([0, 0, 0])),
     component(`${prefix}3f`, 'Foamband 6 x 4<1>', foamband(), at([0, 0, 0])),
     component(`${prefix}3l`, 'Afdichtlip<1>', afdichtlip(), at([0, 0, 0])),
     component(`${prefix}9`, 'Instroomplaat<1>', instroomplaat(), at([0, 0, 0])),
-    component(`${prefix}9t`, 'Instroomtuit<1>', instroomtuit(), at([0, 0, 0])),
-    component(`${prefix}4`, 'Ventilatorkuip<1>', kuip(), at([0, 0, 0])),
-    component(`${prefix}4d`, 'Kuipdichting<1>', kuipdichting(), at([0, 0, 0])),
-    component(`${prefix}5`, 'San Ace C175 9TG24P0S01<1>', ventilator(), at([0, 0, 0])),
-    component(`${prefix}10`, 'M8-inbouwbus 4-polig<1>', m8bus(), at([0, 0, 0])),
-    component(`${prefix}11`, 'M8-kabel haaks 0,3 m<1>', m8kabel(blad), at([0, 0, 0])),
+    component(`${prefix}led3`, 'Ledgoot<1>', ledgoot(), at([0, 0, 0])),
+    component(`${prefix}led1`, 'Leddiffuser<1>', leddiffuser(), at([0, 0, 0])),
+    component(`${prefix}led2`, 'Ledstrip RGB 24 V<1>', ledstrip(), at([0, 0, 0])),
+    component(`${prefix}9t`, 'Instroomtuit<1>', instroomtuit(), at([0, 0, M.kuip.z])),
+    component(`${prefix}4`, 'Bodemplaat<1>', bodemplaat(), at([0, 0, M.kuip.z])),
+    component(`${prefix}5`, `${M.fan.naam}<1>`, ventilator(), at([0, 0, M.kuip.z])),
+    // 8.0: alles in één doos: het vak achter de ventilator met de netadapter, de besturingsprint en het deksel
+    component(`${prefix}20`, 'Mean Well GST120A48-P1M<1>', adapter48(), at([0, 0, 0])),
+    component(`${prefix}22`, 'Besturingsprint<1>', besturingsprint(), at([0, 0, 0])),
   ];
+  // de bodemplaat met 6 x M3 x 8 verzonken in de messing inzetmoeren van de wanden
+  const m3v = schroefVerzonken('M3 x 8 DIN 7991', 3, 2.5, 8), yBodem = M.kuip.bodem + M.kuip.vloer;
+  bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}sv${i + 1}`, `M3 x 8 DIN 7991<${i + 1}>`, m3v, at([x, M.kuip.bodem, z]), { rotation: [1, 0, 0, 0] })));
+  bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}vi${i + 1}`, `Inzetmoer M3 x 5,7 messing<${i + 1}>`, inzetmoer(), at([x, yBodem, z]))));
   // 7.4: de magneten in het bovenframe (vlak met de bovenkant) en de inzetmoeren M3 in de bussen van de romp
   const mg = magneet();
   M.magneten.plaats.forEach(([x, z], i) => comps.push(component(`${prefix}6m${i + 1}`, `Neodymiummagneet Ø8 x 1,5<${i + 1}>`, mg, at([x, M.frame.dikte - M.magneten.h, z]))));
-  const im = inzetmoer();
-  kuipSchroeven().forEach(([x, z], i) => comps.push(component(`${prefix}1i${i + 1}`, `Inzetmoer M3 x 5,7 messing<${i + 1}>`, im, at([x, M.romp.onder, z]))));
-  // de RVS-plaat met 4 persbouten (de kop vlak in de plaat)
-  const pb = persbout();
-  M.persbouten.forEach(([x, z], i) => comps.push(component(`${prefix}2p${i + 1}`, `Persbout PEM FH4-M3-6<${i + 1}>`, pb, at([x, M.frame.dikte, z]))));
+  // 8.0 (Ian): de RVS-plaat (430, magnetisch) ligt zonder persbouten op de magneten: van boven geen rondjes meer
   // de klauwen met het rubber tegen het blad (onbelast getekend)
   const k = klauw(), kr = klauwrubber(), C5 = M.klauw, yk = -blad - C5.rubber.h - C5.dik;
   assen().forEach(([x, z], i) => {
@@ -1434,12 +1671,9 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
   const omhoog = [1, 0, 0, 0]; // 180° om X: schroef van onderen
   const m5 = schroefVerzonken('M5 x 70 DIN 7991', 5, 4.2, 70);
   assen().forEach(([x, z], i) => comps.push(component(`${prefix}s5${i + 1}`, `M5 x 70 DIN 7991<${i + 1}>`, m5, at([x, M.frame.dikte, z]))));
-  // de kuip: 4 x M3 x 12 cilinderkop van onderen door de oren in de bussen van de romp (de kop in een kom van Ø6,5)
-  const m3p = schroefCilinder('M3 x 12 DIN 912', 5.5, 3, 2.5, 12);
-  kuipSchroeven().forEach(([x, z], i) => comps.push(component(`${prefix}s3${i + 1}`, `M3 x 12 DIN 912<${i + 1}>`, m3p, at([x, M.kuip.oor.top - 4, z]), { rotation: omhoog })));
   // 7.4: de ventilator star op de 4 bussen van de kuip: M4 x 16 verzonken van onderen door bodem en bus, 4 mm in de motor
   const m4 = schroefVerzonken('M4 x 16 DIN 7991', 4, 3.4, 16);
-  fanGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s4${i + 1}`, `M4 x 16 DIN 7991<${i + 1}>`, m4, at([x, M.kuip.bodem, z]), { rotation: omhoog })));
+  fanGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s4${i + 1}`, `M4 x 16 DIN 7991<${i + 1}>`, m4, at([x, M.kuip.bodem, z + M.kuip.z]), { rotation: omhoog })));
   const m4d = schroefVerzonken('M4 x 65 DIN 7991', 4, 3.4, 65);
   [DC.x, -DC.x].forEach((x, i) => comps.push(component(`${prefix}sd${i + 1}`, `M4 x 65 DIN 7991<${i + 1}>`, m4d, at([d.x + x, d.plaat, d.z]))));
   // de knop met 2 x M2,5 x 6 verzonken van onderen in de naaf; het deksel met 2 x M2,5 x 8 verzonken
@@ -1448,37 +1682,10 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
   d.schroeven.forEach(([x, z], i) => comps.push(component(`${prefix}sk${i + 1}`, `M2,5 x 6 DIN 7991<${i + 1}>`, m25k, at([d.x + x, vloerOnder, d.z + z]), { rotation: omhoog })));
   const m25d = schroefVerzonken('M2,5 x 8 DIN 7991', 2.5, 2, 8);
   d.bus.forEach(([x, z], i) => comps.push(component(`${prefix}sdk${i + 1}`, `M2,5 x 8 DIN 7991<${i + 1}>`, m25d, at([d.x + x, d.onder - d.deksel, d.z + z]), { rotation: omhoog })));
-  // drukmeting: messingbuisje in de instroomplaat (meetpunt onder het filter); het slangetje loopt eronder, buiten de
-  // luchtweg, door een gat in de achterwand naar de voedingsbox
+  // drukmeting: messingbuisje in de instroomplaat (meetpunt onder het filter); het slangetje loopt eronder naar de
+  // drukmeter op de print in het vak
   const A = M.achter;
   comps.push(component(`${prefix}18`, 'Messingbuisje Ø3 x 12<1>', messingbuisje(12), at([A.meet[0], M.inlaat.top, A.meet[1]])));
-  // de voedingsbox onder het blad (vast aan het blad, dus mee met de bladdikte)
-  const B = M.box, bo = [B.x, -blad, B.z], bat = (p) => at([bo[0] + p[0], bo[1] + p[1], bo[2] + p[2]]);
-  const naarAchter = [Math.SQRT1_2, 0, 0, Math.SQRT1_2]; // +90° om X: -Y wordt -Z
-  comps.push(component(`${prefix}20`, 'Voedingsbox<1>', voedingsbox(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}28`, 'Deksel voedingsbox<1>', boxdeksel(), bat([0, 0, 0])));
-  // het deksel met 4 x M3 x 8 verzonken op de paaltjes; de box met 4 spaanplaatschroeven 4 x 16 verzonken van onderen in de onderhuid
-  const m3dk = schroefVerzonken('M3 x 8 DIN 7991', 3, 2.5, 8), m4b = schroefVerzonken('Spaanplaatschroef 4 x 16 verzonken', 4, 2.4, 16);
-  boxBuizen().forEach(([x, z], i) => comps.push(component(`${prefix}sbd${i + 1}`, `M3 x 8 DIN 7991<${i + 1}>`, m3dk, bat([x, B.boven, z]))));
-  boxPluggen().forEach(([x, z], i) => comps.push(component(`${prefix}sb${i + 1}`, `Spaanplaatschroef 4 x 16 verzonken<${i + 1}>`, m4b, bat([x, -B.flensDik, z]), { rotation: omhoog })));
-  comps.push(component(`${prefix}21`, 'Mean Well GST90A24-P1M<1>', netadapter(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}22`, 'Voedingsprint<1>', voedingsprint(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}29b`, 'Schottky SB560<1>', diodeSB560(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}23`, 'USB-C-bus knop<1>', usbBusBox(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}24`, 'Wipschakelaar C&K D502<1>', schakelaar(), bat([0, 0, 0])));
-  comps.push(component(`${prefix}25`, 'M8-inbouwstekker 4-polig<1>', m8stekker(), bat([0, 0, 0])));
-  [0, 1].forEach((i) => comps.push(component(`${prefix}27${i ? 'b' : ''}`, `Adapterklem<${i + 1}>`, adapterklem(i), bat([0, 0, 0]))));
-  const m3k = schroefVerzonken('M3 x 10 DIN 7991', 3, 2.5, 10);
-  B.klem.x.forEach((x, i) => comps.push(component(`${prefix}sa${i + 1}`, `M3 x 10 DIN 7991<${i + 1}>`, m3k, bat([x, klemY() + 3, B.adapter.z[1] + 0.5 + B.klem.d / 2]))));
-  comps.push(component(`${prefix}26`, 'Messingbuisje Ø3 x 12<3>', messingbuisje(12), bat([B.buis.x, B.buis.y, B.d / 2 + 4]), { rotation: naarAchter }));
-  const m25 = schroefCilinder('M2,5 x 6 zelftappend', 4.5, 2, 2, 6);
-  const P = B.print;
-  [[P.x[0] + 3, P.z[0] + 3], [P.x[1] - 3, P.z[0] + 3], [P.x[0] + 3, P.z[1] - 3], [P.x[1] - 3, P.z[1] - 3]].forEach(([x, z], i) =>
-    comps.push(component(`${prefix}s25${i + 1}`, `M2,5 x 6 zelftappend<${i + 1}>`, m25, bat([x, P.y + 1.6, z]))));
-  const m2 = schroefCilinder('M2 x 5 zelftappend', 3.8, 1.6, 1.6, 5);
-  const ixb = B.b / 2 - B.wand;
-  usbGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s2${i + 1}`, `M2 x 5 zelftappend<${i + 1}>`, m2, bat([x, P.y + 0.1 + 1.6, z]))));
-
   return { components: comps, mates: [] };
 }
 
@@ -1491,39 +1698,26 @@ export function afzuiging() {
 /** de uitsparingen in het tafelblad (assenstelsel van het blad: bovenvlak op Y = blad): frezen (MDF-mal, kopieerring Ø17,
  *  frees Ø12; de sleuf naar de knop met een frees Ø5) en gatzaag Ø44 */
 export function bladUitsparingen(o, x0 = 0, z0 = 0, blad = M.blad) {
-  const { uitsparing: U, dial: D, box: B, sleuven: K } = M;
+  const { uitsparing: U, dial: D } = M;
   o.schets(vlak('bladtop', 'Face bovenvlak', [0, blad, 0], [0, 1, 0]), (s) => {
     s.rrectW([x0 - U.b / 2, 0, z0 - U.d / 2], [x0 + U.b / 2, 0, z0 + U.d / 2], U.r);
     s.cirkelW([x0 + D.x, 0, z0 + D.z], D.gat / 2);
   });
   o.extrude('cut', blad + 1, { omkeren: true, naam: 'Uitsparingen afzuiging' });
-  // onderaan: de uitsparing voor de voedingsbox (15 mm) en de kabelsleuf naar de knop (7.4: geen sleuf meer naar de module)
-  const onder = vlak('bladonder', 'Face ondervlak', [0, 0, 0], [0, -1, 0]);
-  const F = B.frees, bx = x0 + B.x, bz = z0 + B.z;
-  o.schets(onder, (s) => s.rrectW([bx - F.b / 2, 0, bz - F.d / 2], [bx + F.b / 2, 0, bz + F.d / 2], F.r));
-  o.extrude('cut', F.diep, { omkeren: true, naam: 'Uitsparing voedingsbox' });
-  // 4 voorboorgaten Ø2,5 naast de uitsparing voor de schroeven van de rand van de box (door de onderhuid in de honingraat)
-  o.schets(onder, (s) => boxPluggen().forEach(([x, z]) => s.cirkelW([bx + x, 0, bz + z], B.plug.gat / 2)));
-  o.extrude('cut', B.plug.diep, { omkeren: true, naam: 'Voorboorgaten box' });
-  // naar de knop: recht van de rechterkant van de box (bij de USB-C) naar het gat van de knop, rechts langs de module
-  const [ax, az] = [bx + F.b / 2 - 2, bz + K.knop.z], [ex, ez] = [x0 + D.x, z0 + D.z];
-  const l = Math.hypot(ex - ax, ez - az), nx = (-(ez - az) / l) * K.knop.breed / 2, nz = ((ex - ax) / l) * K.knop.breed / 2;
-  o.schets(onder, (s) => s.lusW([[ax + nx, 0, az + nz], [ex + nx, 0, ez + nz], [ex - nx, 0, ez - nz], [ax - nx, 0, az - nz]]));
-  o.extrude('cut', K.knop.diep, { omkeren: true, naam: 'Sleuf naar de knop' });
+  // 8.0: geen voedingsbox meer onder het blad (alles zit in de module): geen uitsparing en geen sleuf onderaan
 }
 
 /** versie 7.2: een stuk LAGKAPTEN rond de afzuiging met de twee huiden (3 mm, AANNAME) en de houten latten ertussen,
  *  zonder de honingraat (zo zie je de latten); voor het bouwschema, de schermafdrukken en tekening AFZ-20.
  *  Assenstelsel zoals de module: bovenvlak van het blad op Y = 0. */
 export function tafelbladDetail(blad = M.blad) {
-  const { uitsparing: U, box: B, latten: T } = M, F = B.frees, h = T.huid;
-  const X = 260, Z0 = -320, Z1 = 170, bz = B.z;
+  const { uitsparing: U, latten: T } = M, h = T.huid;
+  const X = 330, Z0 = -210, Z1 = 210;
   const huid = (naam, y0, onder) => {
     const o = new Onderdeel(naam, { name: 'Vezelplaat (hardboard)', density: 900, color: '#f2f2ef' });
     o.schets(yv(`huid${y0}`, y0, 'reference', `Plane ${naam}`), (sk) => {
       sk.rrectW([-X, 0, Z0], [X, 0, Z1]);
       sk.rrectW([-U.b / 2, 0, -U.d / 2], [U.b / 2, 0, U.d / 2], U.r);
-      if (onder) sk.rrectW([B.x - F.b / 2, 0, bz - F.d / 2], [B.x + F.b / 2, 0, bz + F.d / 2], F.r);
     });
     o.extrude('boss', h, { naam });
     return o.doc();
@@ -1534,16 +1728,14 @@ export function tafelbladDetail(blad = M.blad) {
     o.extrude('boss', hh, { naam });
     return o.doc();
   };
-  const ym = -blad + h, Lm = T.module, Lb = T.box, u = U.b / 2, w = U.d / 2;
-  const achter = -(bz + F.d / 2) ; // de achterste lat van de module vult de strook tot de uitsparing van de box (38 mm)
+  const ym = -blad + h, Lm = T.module, u = U.b / 2, w = U.d / 2;
   const comps = [
     component('h1', 'Bovenhuid<1>', huid('Bovenhuid', -h, false), [0, 0, 0]),
     component('h2', 'Onderhuid<1>', huid('Onderhuid', -blad, true), [0, 0, 0]),
     component('l1', 'Lat 28 x 44 rechts<1>', lat('Lat 28 x 44', u, -w, u + Lm.b, w, ym, Lm.h), [0, 0, 0]),
     component('l2', 'Lat 28 x 44 links<1>', lat('Lat 28 x 44', -u - Lm.b, -w, -u, w, ym, Lm.h), [0, 0, 0]),
     component('l3', 'Lat 28 x 44 voor<1>', lat('Lat 28 x 44', -u, w, u, w + Lm.b, ym, Lm.h), [0, 0, 0]),
-    component('l4', 'Lat 28 x 38 achter<1>', lat('Lat 28 x 38', -u, -w - (achter - w), u, -w, ym, Lm.h), [0, 0, 0]),
-    component('l5', 'Lat 10 x 30 box<1>', lat('Lat 10 x 30', -Lb.l / 2, bz - F.d / 2 - Lb.b, Lb.l / 2, bz - F.d / 2, ym, Lb.h), [0, 0, 0]),
+    component('l4', 'Lat 28 x 44 achter<1>', lat('Lat 28 x 44', -u, -w - Lm.b, u, -w, ym, Lm.h), [0, 0, 0]),
   ];
   const knop = /^a(7|8|12|14|15|dkr?\d|dn\d|sd\d|sk\d|sdk\d)$/;
   comps.push(...afzuigingComponenten([0, 0, 0], 'a', blad).components.filter((c) => !knop.test(c.id)));
@@ -1554,33 +1746,24 @@ export const ONDERDELEN = {
   'Romp.kcad': romp,
   'Bovenframe.kcad': bovenframe,
   'Rooster-LB.kcad': rooster,
-  'Interieurfilter-CU20013.kcad': interieurfilter,
+  'Filtercassette.kcad': cassette,
+  'Nagelfilter.kcad': nagelfilter,
   'Foamband.kcad': foamband,
   'Klauwrubber.kcad': klauwrubber,
   'Knopklauwrubber.kcad': () => klauwrubber(M.dial.klauw, 'Knopklauwrubber'),
   'Afdichtlip.kcad': afdichtlip,
   'Instroomplaat.kcad': instroomplaat,
   'Instroomtuit.kcad': instroomtuit,
-  'Ventilatorkuip.kcad': kuip,
-  'Kuipdichting.kcad': kuipdichting,
-  'M8-kabel-haaks.kcad': () => m8kabel(),
+  'Bodemplaat.kcad': bodemplaat,
   'Neodymiummagneet.kcad': magneet,
   'Inzetmoer-M3.kcad': inzetmoer,
-  'Bovenframe-zijlat.kcad': () => bovenframeLat('zij'),
-  'Bovenframe-dwarslat.kcad': () => bovenframeLat('dwars'),
-  'Persbout-FH4-M3-6.kcad': persbout,
-  'Ventilator-San-Ace-C175.kcad': ventilator,
-  'M8-inbouwbus.kcad': m8bus,
-  'Voedingsbox.kcad': voedingsbox,
-  'Netadapter-GST90A24.kcad': netadapter,
-  'Voedingsprint.kcad': voedingsprint,
-  'Diode-SB560.kcad': diodeSB560,
-  'USB-C-bus-knop.kcad': usbBusBox,
+  'Ledgoot.kcad': ledgoot,
+  'Leddiffuser.kcad': leddiffuser,
+  'Ledstrip.kcad': ledstrip,
+  'Netadapter-GST120A48.kcad': adapter48,
+  'Besturingsprint.kcad': besturingsprint,
+  'Ventilator-San-Ace-C225.kcad': ventilator,
   'USB-C-bus-knophouder.kcad': usbBusKnop,
-  'Adapterklem.kcad': () => adapterklem(0),
-  'Deksel-voedingsbox.kcad': boxdeksel,
-  'Wipschakelaar-D502.kcad': schakelaar,
-  'M8-inbouwstekker.kcad': m8stekker,
   'Klauw.kcad': klauw,
   'Knophouder.kcad': knophouder,
   'Knopdeksel.kcad': knopdeksel,
@@ -1595,12 +1778,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   schrijf('Afzuiging.kcad', afzuiging());
   writeFileSync(join(HERE, '..', 'bureau', 'Tafelblad-detail.kcad'), JSON.stringify(tafelbladDetail(), null, 1) + '\n');
   // vervangen door versie 3
-  for (const oud of ['Filtercassette.kcad', 'Cassetterand.kcad', 'Filtermat-SK3171.kcad', 'print/Filtercassette.stl', 'print/Cassetterand.stl', 'Wipschakelaar-KCD1.kcad', 'Inlijmmoer-M4.kcad', 'Filtermat-G4.kcad', 'Fijnstoffilter-M5.kcad', 'Voorfilter-G4.kcad', 'Actieve-koolmat.kcad', 'Inbouwmodule.kcad', 'Filterlade.kcad', 'print/Inbouwmodule.stl', 'print/Filterlade.stl', 'Filtermat.kcad', 'Ventilatorplaat.kcad', 'Ventilator-NF-F12.kcad', 'print/Ventilatorplaat.stl',
+  for (const oud of ['Cassetterand.kcad', 'Filtermat-SK3171.kcad', 'print/Cassetterand.stl', 'Wipschakelaar-KCD1.kcad', 'Inlijmmoer-M4.kcad', 'Filtermat-G4.kcad', 'Fijnstoffilter-M5.kcad', 'Voorfilter-G4.kcad', 'Actieve-koolmat.kcad', 'Inbouwmodule.kcad', 'Filterlade.kcad', 'print/Inbouwmodule.stl', 'print/Filterlade.stl', 'Filtermat.kcad', 'Ventilatorplaat.kcad', 'Ventilator-NF-F12.kcad', 'print/Ventilatorplaat.stl',
     'Elektronicabox.kcad', 'Deksel-elektronicabox.kcad', 'print/Elektronicabox.stl', 'print/Deksel-elektronicabox.stl', 'Dialhouder.kcad', 'print/Dialhouder.stl',
     'Uitblaasplaat.kcad', 'print/Uitblaasplaat.stl', 'Deksel-elektronicavak.kcad', 'print/Deksel-elektronicavak.stl',
     'Dialkuip.kcad', 'Dialring.kcad', 'Dialklauw.kcad', 'M5Stack-Dial.kcad', 'print/Dialkuip.stl', 'print/Dialring.stl',
     'Ventilator-Delta-PFR1212UHE.kcad', 'Interfaceprint.kcad', 'ESP32-C3-SuperMini.kcad', 'USB-C-bus-module.kcad',
-    'Bodemplaat.kcad', 'print/Bodemplaat.stl', 'Rubberbuffer.kcad', 'Elco-470uF.kcad', 'print/Bovenframe.stl'])
+    'Rubberbuffer.kcad', 'Elco-470uF.kcad',
+    // 8.0: bed 300 x 300: het bovenframe weer in één stuk; andere ventilator en ander filter
+    'Bovenframe-zijlat.kcad', 'Bovenframe-dwarslat.kcad', 'print/Bovenframe-zijlat.stl', 'print/Bovenframe-dwarslat.stl',
+    'Ventilator-San-Ace-C175.kcad', 'Interieurfilter-CU20013.kcad',
+    // 8.0: alles in één doos, nagelfilter in een cassette
+    'Interieurfilter-CU26010.kcad', 'M8-kabel-haaks.kcad', 'M8-inbouwbus.kcad', 'Voedingsbox.kcad', 'Netadapter-GST90A24.kcad', 'Voedingsprint.kcad',
+    'Diode-SB560.kcad', 'USB-C-bus-knop.kcad', 'Adapterklem.kcad', 'Deksel-voedingsbox.kcad', 'Wipschakelaar-D502.kcad', 'M8-inbouwstekker.kcad',
+    'print/Voedingsbox.stl', 'print/Deksel-voedingsbox.stl', 'print/Adapterklem.stl',
+    // 8.0: geen ronde kuip meer, de bak loopt recht door tot de bodemplaat
+    'Ventilatorkuip.kcad', 'Kuipdichting.kcad', 'Deksel-vak.kcad', 'print/Ventilatorkuip.stl', 'Persbout-FH4-M3-6.kcad'])
     if (existsSync(join(HERE, oud))) rmSync(join(HERE, oud));
   console.log('geschreven:', [...Object.keys(ONDERDELEN), 'Afzuiging.kcad'].join(', '));
 }

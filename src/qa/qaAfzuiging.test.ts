@@ -171,10 +171,10 @@ describe('afzuiging, assemblage', () => {
     expect(botsingen(asm().components)).toEqual([]);
   }, 1800000);
 
-  it('het filter gaat vrij naar boven uit de module (zonder rooster)', () => {
+  it('de filtercassette met het nagelfilter gaat vrij naar boven uit de module (zonder rooster)', () => {
     const a = asm();
     const zonder = a.components.filter((c) => c.id !== 'a2');
-    for (const dy of [10, 60]) expect(botsingen(verschuif(zonder, ['a3'], [0, dy, 0])), String(dy)).toEqual([]);
+    for (const dy of [10, 60]) expect(botsingen(verschuif(zonder, ['a3', 'a3n'], [0, dy, 0])), String(dy)).toEqual([]);
   }, 1800000);
 
   it('de klauwen passen bij elke bladdikte van 10 tot 50 mm en reiken voorbij de uitsparing', () => {
