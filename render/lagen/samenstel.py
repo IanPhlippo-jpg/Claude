@@ -2,6 +2,9 @@
 # Alleen numpy; beelden worden als uint8-arrays aangereikt.
 import json, os, numpy as np
 
+# zelfde belichtingsfactor als de shader (kiezer/index.html): 1,5 stop lager dan de render
+BELICHTING = 0.35
+
 class Tabellen:
     def __init__(self, map_):
         m = json.load(open(os.path.join(map_, 'agx.json')))
@@ -63,4 +66,4 @@ def samenstellen(tab, lagen, meta, c, afw=None, glas=None):
     c = np.asarray(c, dtype=np.float64); t = c / 0.95
     C = ((N95 - N45) / 0.5 - (N95 - N0) / 0.95) / 0.45
     L = N0 + (N95 - N0) * t + C * (c * c - 0.95 * c)
-    return tab.scherm(np.maximum(L, 0))
+    return tab.scherm(np.maximum(L, 0) * BELICHTING)

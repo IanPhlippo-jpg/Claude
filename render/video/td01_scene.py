@@ -259,7 +259,7 @@ def bouw(ASSETS, engine='EEVEE', leven=True):
     vlak('licht achterkamer', (0.6, 2.0, 2.88), (0, 0, 0), (2.0, 1.6), 240, (1, 0.95, 0.88), glans=0.0)
     vlak('raam achterkamer', (-3.15, 2.0, 1.5), (0, math.radians(90), 0), (1.4, 1.6), 600)
 
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -1.5  # zelfde belichting als de keuzepagina (x0,35)
     r = sc.render
     if engine == 'EEVEE':
         r.engine = 'BLENDER_EEVEE'

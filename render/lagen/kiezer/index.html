@@ -121,7 +121,8 @@ void main() {
     N45 += rG45.z > 0 ? v4.a * (v4.rgb - I45) : (1.0 - lam) * d0 + lam * d9; }
   vec3 c = uC, t = c / 0.95;
   vec3 C = ((N95 - N45) / 0.5 - (N95 - N0) / 0.95) / 0.45;
-  vec3 L = max(N0 + (N95 - N0) * t + C * (c * c - 0.95 * c), 0.0);
+  // belichting: de lagen zijn 1,5 stop te fel gerenderd; x0,35 houdt witte muren wit en kleuren echt (RAL 3004, 7016)
+  vec3 L = max(N0 + (N95 - N0) * t + C * (c * c - 0.95 * c), 0.0) * 0.35;
   vec3 e = clamp(vec3(fwd1(L.r), fwd1(L.g), fwd1(L.b)), 0.0, 1.0);
   vec3 uvw = (e * (uLutN - 1.0) + 0.5) / uLutN;
   o = vec4(texture(uLut, uvw).rgb, 1.0);
