@@ -58,7 +58,12 @@ function tint(vl, basis) {
  */
 export function tekenDelen(cam, delen, naarPapier, { lijn = 0.28, lijnGlad = 0.22 } = {}) {
   const el = [], scherm = [];
-  const lijst = delen.flatMap((d) => d.lichamen.map((l) => ({ d, l, z: cam.diepte(l.c) }))).sort((a, b) => a.z - b.z);
+  // doorzichtige delen (muur, vloer, latei als aanduiding): enkel hun randen, dun en grijs, onder de rest
+  for (const d of delen.filter((x) => x.doorzichtig)) for (const l of d.lichamen) {
+    const P = (p) => naarPapier(cam.xy(p)), gezien = new Set();
+    for (const v of l.vlakken) v.pts.forEach((p, i) => { const q = v.pts[(i + 1) % v.pts.length], k = [p, q].map((x) => x.map((y) => Math.round(y)).join(',')).sort().join('|'); if (gezien.has(k)) return; gezien.add(k); const [a, b] = [P(p), P(q)]; el.push(`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#9aa0a6" stroke-width="0.15"/>`); });
+  }
+  const lijst = delen.filter((x) => !x.doorzichtig).flatMap((d) => d.lichamen.map((l) => ({ d, l, z: cam.diepte(l.c) }))).sort((a, b) => a.z - b.z);
   for (const { d, l } of lijst) {
     const voor = l.vlakken.filter((v) => dot(v.n, cam.c) > 1e-9), P = (p) => naarPapier(cam.xy(p));
     const vlak = (pts, vul) => `<polygon points="${pts.map((p) => P(p)).map(([x, y]) => `${f(x)},${f(y)}`).join(' ')}" fill="${vul}" stroke="${vul}" stroke-width="0.05" stroke-linejoin="round"/>`;

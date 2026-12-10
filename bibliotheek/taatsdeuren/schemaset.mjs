@@ -1,11 +1,12 @@
-// De schemaset van een stalen taatsdeur zonder kozijn met Ians vleugelopbouw (2026-12-08; eerst TD-01 Strak): twee
+// De schemaset van een stalen taatsdeur zonder kozijn met Ians vleugelopbouw (2026-12-08; eerst TD-01 Strak): vier
 // A3-bladen, zonder lasbladen en zonder prijzen.
-//   1. explosieBlad: de echte deur uit elkaar in isometrie (1:20, uit de 3D-vorm van elk stuk: dezelfde lengtes en
-//      versteken als het zaagschema), met montagelijnen (streep-punt), ballonnen en de stuklijst; een hoek in isometrie
-//      (1:2) met de versteken en de verborgen schroef; een klein vooraanzicht (1:50) met de hoofdmaten volgens ISO 129-1
-//      en een tabel met de spleten, de taatsas en de greep.
-//   2. zaagBlad: de zaaglijst per stuk (profiel, lengte, hoek aan elk uiteinde, aantal), het zaagplan per staaf van 3 m en
-//      de doorsnede door de onderregel (2:1) met alle diepten.
+//   1. explosieBlad: de echte deur uit elkaar in isometrie (1:15, uit de 3D-vorm van elk stuk: dezelfde lengtes en
+//      versteken als het zaagschema), montagelijnen, ballonnen, de stuklijst en een hoek in isometrie (1:2).
+//   2. samenBlad: de deur samengebouwd in de opening (isometrie, muur, latei en vloer dun aangeduid, taatsas, pot en
+//      ankerplaat) en het vooraanzicht 1:20 met de hoofdmaten (ISO 129-1) en de tabel met spleten, taatsas en greep.
+//   3. doorsnedeBlad: doorsnede A-A (3:1) met alle diepten en zichtlijnen, detail X (5:1) van de verborgen schroef en
+//      detail Y (5:1) van het glasblokje, met ballonnen en legende.
+//   4. zaagBlad: de zaaglijst per stuk, het bestellen in staven van 3 m en het zaagplan per staaf.
 // Elk aanzicht heeft zijn eigen vak (<g data-vak data-box="x y b h">): de controle bij het renderen kijkt na dat niets
 // uit zijn vak loopt en dat geen tekst een andere tekst of een lijn raakt. Werkt in Node (PDF) en in de browser.
 import { MATEN, ZONDER_KOZIJN, OPBOUW_IAN, lagenIan } from './deuren.mjs';
@@ -126,7 +127,7 @@ function deurDelen(o, nr, ex) {
   lp.gaten = [{ p: [ax, yl + Lt.t, D / 2], n: [0, 1, 0], r: Lt.bus / 2, vul: '#fff' }, ...[-1, 1].map((sg) => ({ p: [ax + (sg * Lt.afstand) / 2, yl + Lt.t, D / 2], n: [0, 1, 0], r: Lt.verz / 2, r2: Lt.anker / 2, vul: '#fff' }))];
   deel('latei', nr.latei, [lp], AANSLAG, [0, ex.E4, 0], [ax, yl, D / 2]);
   for (const [i, sg] of [[0, -1], [1, 1]]) deel(`anker-${i}`, nr.anker, [cilinder('y', ax + (sg * Lt.afstand) / 2, D / 2, 3.75, yl + Lt.t - 80, yl + Lt.t - 4, 3.75, 12), cilinder('y', ax + (sg * Lt.afstand) / 2, D / 2, 3.75, yl + Lt.t - 4, yl + Lt.t, 7.5, 12)], '#5b6166', [0, ex.E4 + 170, 0], [ax + (sg * Lt.afstand) / 2, yl + Lt.t, D / 2]);
-  deel('dop', nr.dop, [cilinder('z', ax + 22, Hh - 20, 4, D, D + 6, 4, 12)], '#333', [0, ex.E1, 420], [ax + 22, Hh - 20, D]);
+  deel('dop', nr.dop, [cilinder('z', ax + 22, Hh - 20, 4, D, D + 6, 4, 12)], '#333', [0, ex.E1, ex.Zd ?? 420], [ax + 22, Hh - 20, D]);
   return uit;
 }
 
@@ -161,7 +162,10 @@ function plaatsBallonnen(items, alle, box, extraVrij = []) {
       ankers.push({ q: c, vl });
       for (const q of vl) ankers.push({ q: [c[0] * 0.6 + q[0] * 0.4, c[1] * 0.6 + q[1] * 0.4], vl });
     }
-    const eigen = vlakken.filter(({ id }) => it.ids.includes(id));
+    const eigen = vlakken.filter(({ id }) => it.ids.includes(id)), ep = eigen.flatMap(({ vl }) => vl);
+    // een klein deel (bouten, ankers): het midden van het deel, zonder de vlakken van het deel zelf te tellen
+    const maat1 = (pp) => Math.max(Math.max(...pp.map((q) => q[0])) - Math.min(...pp.map((q) => q[0])), Math.max(...pp.map((q) => q[1])) - Math.min(...pp.map((q) => q[1])));
+    if (ep.length && it.ids.every((id) => maat1(eigen.filter((x) => x.id === id).flatMap(({ vl }) => vl)) < 6)) ankers.length = 0;
     if (!ankers.length) for (const id of it.ids) { const h = hull(eigen.filter((x) => x.id === id).flatMap(({ vl }) => vl)); if (h.length) ankers.push({ q: h.reduce((q, p) => [q[0] + p[0] / h.length, q[1] + p[1] / h.length], [0, 0]), klein: true }); }
     let best = null;
     for (const [sloten, straf] of [[rand, 0], [binnenin, 14]]) { for (const s of sloten) {
@@ -186,38 +190,63 @@ function plaatsBallonnen(items, alle, box, extraVrij = []) {
 }
 
 /** het hele deur-explosieaanzicht in een vak: montagelijnen, delen, ballonnen */
-function explosieAanzicht(o, nr, box, schaal) {
-  const [bx0, by0, bx1, by1] = box, cam = camera(48, 19), v = o.vleugels[0];
-  const ex = { E1: 170, E2: 150, Z1: 1150, Zg: 2750, Zh: 2250, E3: 230, E4: 470, Sb: 240 };
-  const delenD = deurDelen(o, nr, ex);
-  const alleP = delenD.flatMap((x) => x.lichamen.flatMap((l) => l.vlakken.flatMap((vl) => vl.pts))).map((p) => cam.xy(p));
-  const xs = alleP.map((p) => p[0]), ys = alleP.map((p) => p[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+const SCHALEN = [1 / 10, 1 / 15, 1 / 20, 1 / 25, 1 / 50]; // 1:15 en 1:25 naast de reeks van ISO 5455, om het blad te vullen
+/** de grootste schaal uit SCHALEN waarbij de punten (camera-xy, mm) in het vak passen, met een rand voor de ballonnen */
+function pasSchaal(pts, box, rand = 16) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  const s = SCHALEN.find((k) => w * k <= box[2] - box[0] - 2 * rand && h * k <= box[3] - box[1] - 2 * rand) ?? 1 / 50;
+  return { s, mx: (Math.min(...xs) + Math.max(...xs)) / 2, my: (Math.min(...ys) + Math.max(...ys)) / 2 };
+}
+function explosieAanzicht(o, nr, box, opts = {}) {
+  const [bx0, by0, bx1, by1] = box, cam = camera(52, 16), v = o.vleugels[0], heel = !!opts.heel;
+  const ex = heel ? { E1: 0, E2: 0, Z1: 0, Zg: 0, Zh: 0, E3: 0, E4: 0, Sb: 0, Zd: 0 } : { ...{ E1: 170, E2: 150, Z1: 1150, Zg: 2750, Zh: 2250, E3: 230, E4: 470, Sb: 240, Zd: 420 }, ...(opts.ex ?? {}) };
+  const delenD = deurDelen(o, nr, ex).filter((x) => !(heel && x.id.startsWith('schroef')));
+  if (heel) {
+    // de opening: muren, latei en vloer als doorzichtige aanduiding (enkel randen); de vleugel staat op zijn plaats
+    const S = ZONDER_KOZIJN.spleet, x0 = -S.scharnier, x1 = o.B - S.scharnier, y0 = -S.vloer, y1 = o.H - S.vloer, z0 = -60, z1 = 100, m = 140;
+    for (const [id, l] of [['muur-l', doos(x0 - m, x0, y0, y1 + 160, z0, z1)], ['muur-r', doos(x1, x1 + m, y0, y1 + 160, z0, z1)], ['latei-m', doos(x0, x1, y1, y1 + 160, z0, z1)], ['vloer', doos(x0 - m, x1 + m, y0 - 70, y0, z0 - 160, z1 + 160)]]) delenD.unshift({ id, nr: '', lichamen: [l], kleur: '#fff', doorzichtig: true });
+  }
+  const alleP = delenD.filter((x) => !x.doorzichtig || heel).flatMap((x) => x.lichamen.flatMap((l) => l.vlakken.flatMap((vl) => vl.pts))).map((p) => cam.xy(p));
+  const { s: schaal, mx, my } = pasSchaal(alleP, box, opts.rand ?? 16);
   const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, naar = ([x, y]) => [cx + (x - mx) * schaal, cy + (y - my) * schaal];
   const pap = (p) => naar(cam.xy(p)), el = [];
   // montagelijnen (streep-punt) eerst: de delen liggen erover
-  const montage = [], lijn = (a, b, extra = MONTAGE) => { const [p, q] = [pap(a), pap(b)]; montage.push([p, q]); return L(p[0], p[1], q[0], q[1], 0.18, extra); };
+  const montage = [];
+  // de randen van de doorzichtige delen: geen ballon erop
+  for (const x of delenD.filter((q) => q.doorzichtig)) for (const l of x.lichamen) for (const vl of l.vlakken) vl.pts.forEach((p, i) => montage.push([pap(p), pap(vl.pts[(i + 1) % vl.pts.length])]));
+  const lijn = (a, b, extra = MONTAGE) => { const [p, q] = [pap(a), pap(b)]; montage.push([p, q]); return L(p[0], p[1], q[0], q[1], 0.18, extra); };
   for (const x of delenD) {
-    if (!x.waar) continue;
+    if (!x.waar || heel) continue;
     const van = [x.waar[0] + x.weg[0], x.waar[1] + x.weg[1], x.waar[2] + x.weg[2]];
     if (x.schroef) { const gat = [x.waar[0] + x.schroef[0], x.waar[1] + x.schroef[1], x.waar[2] + x.schroef[2]]; el.push(lijn(van, gat), lijn(gat, x.waar)); } else el.push(lijn(van, x.waar));
   }
-  el.push(lijn([MATEN.taats, -ex.E4 - 80, 20], [MATEN.taats, v.H + ex.E4 + 280, 20], ` stroke="#b00"${HART}`));
+  el.push(lijn([MATEN.taats, -ex.E4 - 120, 20], [MATEN.taats, v.H + ex.E4 + 380, 20], ` stroke="#b00"${HART}`));
   const { svg: deelSvg, schermDelen } = tekenDelen(cam, delenD, naar, { lijn: 0.3, lijnGlad: 0.2 });
   el.push(deelSvg);
   // '45°' in de open hoek tussen een staander en een regel (de 4 versteken van de koker)
   const tags = [];
-  for (const [x, y] of [[-ex.E1 * 0.55, -ex.E1 * 0.55], [v.B + ex.E1 * 0.55, -ex.E1 * 0.55], [-ex.E1 * 0.55, v.H + ex.E1 * 0.55], [v.B + ex.E1 * 0.55, v.H + ex.E1 * 0.55]]) { const q = pap([x, y, 20]); tags.push([[q[0] - 2.6, q[1] - 2.4], [q[0] + 2.6, q[1] + 0.6]]); el.push(T(q[0], q[1], '45°', 2.5, { anker: 'middle', kleur: '#b00', vet: true })); }
+  const randen = schermDelen.flatMap((p) => p.vlakken.flatMap((vl) => vl.map((q, i) => [q, vl[(i + 1) % vl.length]])));
+  const raakt = (r0) => [...montage, ...randen].some(([p, q]) => { for (let t = 0; t <= 1; t += 0.02) { const x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t; if (x > r0[0][0] - 0.3 && x < r0[1][0] + 0.3 && y > r0[0][1] - 0.3 && y < r0[1][1] + 0.3) return true; } return false; });
+  if (!heel) for (const [sx, sy, cx0, cy0] of [[-1, -1, 0, 0], [1, -1, v.B, 0], [-1, 1, 0, v.H], [1, 1, v.B, v.H]]) {
+    for (const f0 of [0.55, 0.4, 0.7, 0.3, 0.85, 1]) { const q = pap([cx0 + sx * ex.E1 * f0, cy0 + sy * ex.E1 * f0, 20]), r0 = [[q[0] - 2.6, q[1] - 2.4], [q[0] + 2.6, q[1] + 0.6]]; if (raakt(r0) && f0 !== 1) continue; tags.push(r0); el.push(T(q[0], q[1], '45°', 2.5, { anker: 'middle', kleur: '#b00', vet: true })); break; }
+  }
   // één ballon per positie en per soort stuk
   const items = [], gezien = new Map();
-  for (const x of delenD) { const k2 = `${x.nr}|${x.id.split('-')[0]}`; if (gezien.has(k2)) gezien.get(k2).ids.push(x.id); else { const it = { nr: x.nr, ids: [x.id] }; gezien.set(k2, it); items.push(it); } }
+  for (const x of delenD.filter((q) => !q.doorzichtig && (!opts.alleen || opts.alleen.includes(q.id.split('-')[0])))) { const k2 = `${x.nr}|${x.id.split('-')[0]}`; if (gezien.has(k2)) gezien.get(k2).ids.push(x.id); else { const it = { nr: x.nr, ids: [x.id] }; gezien.set(k2, it); items.push(it); } }
   const geplaatst = plaatsBallonnen(items, schermDelen, [bx0, by0, bx1, by1], [...tags.map(([a, b]) => [a, b]), ...montage]);
   for (const b of geplaatst) if (!b.mislukt) el.push(ballon(b.a[0], b.a[1], b.s[0], b.s[1], b.nr));
-  return { svg: el.join(''), mislukt: geplaatst.filter((b) => b.mislukt).map((b) => b.nr) };
+  // samengebouwd: het glas en de greep liggen binnen het kader; hun ballon staat op het glas, met een korte wijslijn
+  if (heel) {
+    const G = MATEN.greep, xg = v.B - G.afstand, yg = G.hoogte - v.y;
+    if (geplaatst.some((b) => b.mislukt && b.nr === nr.ruit)) { const q = pap([v.B * 0.35, v.H * 0.62, 20]), w = pap([v.B * 0.35 + 90, v.H * 0.62 - 120, 20]); el.push(ballon(w[0], w[1], q[0], q[1], nr.ruit)); }
+    if (geplaatst.some((b) => b.mislukt && b.nr === nr.greep)) { const a = pap([xg, yg + 250, -(G.voet + G.d / 2)]), q = pap([xg - 330, yg + 420, 20]); el.push(ballon(a[0], a[1], q[0], q[1], nr.greep)); }
+  }
+  return { svg: el.join(''), mislukt: geplaatst.filter((b) => b.mislukt).map((b) => b.nr), schaal, pap };
 }
 
 /** een hoek in isometrie (1:2): kokers, aanslag en achterkader in verstek, uit elkaar; met de verborgen schroef */
 function hoekAanzicht(o, nr, box) {
-  const [bx0, by0, bx1, by1] = box, cam = camera(48, 19), k = o.sys.kader.zicht, D = o.sys.kader.diepte, A = OPBOUW_IAN, sp = A.achterkader.speling, lg = lagenIan(o.glasDikte ?? 8.8, D);
+  const [bx0, by0, bx1, by1] = box, cam = camera(52, 16), k = o.sys.kader.zicht, D = o.sys.kader.diepte, A = OPBOUW_IAN, sp = A.achterkader.speling, lg = lagenIan(o.glasDikte ?? 8.8, D);
   const Lc = 120, e1 = 24, z1 = 75, e2 = 12, el = [], delenH = [];
   const hoekV = (z) => (z === 'links' ? 0 : 3), snedeV = (z) => (z === 'links' ? 2 : 1); // het verstek in de hoek, de ingekorte kant
   const knipL = (p, z) => p.map(([x, y]) => (z === 'links' ? [x, Math.min(y, Lc)] : [Math.min(x, Lc), y]));
@@ -250,145 +279,214 @@ function hoekAanzicht(o, nr, box) {
   return el.join('');
 }
 
-/** klein vooraanzicht (1:50) met de hoofdmaten volgens ISO 129-1 en de tabel met spleten, taatsas, greep en pot */
+/** vooraanzicht 1:20 met de hoofdmaten volgens ISO 129-1 en de tabel met spleten, taatsas, greep en pot */
 function hoofdmaten(o, box) {
-  const [bx0, by0, bx1] = box, v = o.vleugels[0], s = 1 / 50, S = ZONDER_KOZIJN.spleet, G = MATEN.greep, el = [];
-  const x0 = bx0 + 21, y0 = by0 + 70, X = (x) => x0 + x * s, Y = (y) => y0 - y * s, ax = v.x + MATEN.taats, xg = v.x + v.B - G.afstand;
-  el.push(T(bx0 + 1, by0 + 3.4, 'Vooraanzicht 1:50, hoofdmaten', 2.8, { vet: true }));
+  const [bx0, by0] = box, v = o.vleugels[0], s = 1 / 20, S = ZONDER_KOZIJN.spleet, G = MATEN.greep, el = [];
+  const x0 = bx0 + 28, y0 = by0 + 146, X = (x) => x0 + x * s, Y = (y) => y0 - y * s, ax = v.x + MATEN.taats, xg = v.x + v.B - G.afstand;
+  el.push(T(bx0 + 1, by0 + 3.6, 'Vooraanzicht 1:20, hoofdmaten', 2.8, { vet: true }));
   el.push(R(X(-150), Y(o.H + 150), 150 * s, (o.H + 150) * s, 'url(#muur)', 0.15), R(X(o.B), Y(o.H + 150), 150 * s, (o.H + 150) * s, 'url(#muur)', 0.15), R(X(0), Y(o.H + 150), o.B * s, 150 * s, 'url(#muur)', 0.15));
   el.push(L(X(-150), Y(0), X(o.B + 150), Y(0), 0.45));
   el.push(R(X(v.x), Y(v.y + v.H), v.B * s, v.H * s, '#3a3e42', 0.2), R(X(v.x + 60), Y(v.y + v.H - 60), (v.B - 120) * s, (v.H - 120) * s, GLAS, 0.12));
-  el.push(R(X(xg) - 0.25, Y(G.hoogte + G.lengte / 2), 0.5, G.lengte * s, '#111', 0.05));
+  el.push(R(X(xg) - 0.6, Y(G.hoogte + G.lengte / 2), 1.25, G.lengte * s, '#111', 0.05));
   el.push(L(X(ax), Y(-150), X(ax), Y(o.H + 150) + 0.5, 0.2, ` stroke="#b00"${HART}`));
   el.push(maatH([X(0), Y(o.H + 150)], [X(o.B), Y(o.H + 150)], Y(o.H + 150) - 8, `opening ${o.B}`, 3.5));
   el.push(maatV([X(-150), Y(0)], [X(-150), Y(o.H)], X(-150) - 8, `opening ${o.H}`, 3.5));
   el.push(maatH([X(0), Y(0)], [X(ax), Y(0)], Y(0) + 9, `${Math.round(ax)}`));
   el.push(maatH([X(v.x), Y(0)], [X(v.x + v.B), Y(0)], Y(0) + 17, `vleugel ${Math.round(v.B)}`, 3.5));
   el.push(maatV([X(o.B + 150), Y(v.y)], [X(o.B + 150), Y(v.y + v.H)], X(o.B + 150) + 9, `vleugel ${Math.round(v.H)}`, 3.5));
-  el.push(maatV([X(xg) - 0.6, Y(G.hoogte)], [X(xg) - 0.6, Y(0)], X(xg) - 4.5, `${G.hoogte}`));
-  const [tt] = tabel(bx0 + 1, y0 + 19, [['Spleten, as, greep, pot', bx1 - bx0 - 15], ['mm', 13, 1]], [
-    ['spleet scharnierkant', S.scharnier], ['spleet sluitkant', S.sluit], ['spleet boven (latei)', S.boven], ['spleet onder (vloer)', S.vloer],
-    ['taatsas uit de vleugelrand', MATEN.taats], ['greep uit de sluitkant', G.afstand], ['greep: lengte, Ø25', G.lengte], [`pot Ø${ZONDER_KOZIJN.pot.d}: diepte (AANNAME)`, ZONDER_KOZIJN.pot.diep],
+  el.push(maatV([X(xg) - 0.8, Y(G.hoogte)], [X(xg) - 0.8, Y(0)], X(xg) - 6, `${G.hoogte}`));
+  const [tt] = tabel(bx0 + 1, y0 + 23, [['Spleten, taatsas, greep, pot', 100], ['mm', 16, 1]], [
+    ['spleet scharnierkant (muur - vleugel)', S.scharnier], ['spleet sluitkant', S.sluit], ['spleet boven (latei - vleugel)', S.boven], ['spleet onder (afgewerkte vloer)', S.vloer],
+    ['taatsas uit de vleugelrand / uit de muur', `${MATEN.taats} / ${Math.round(ax)}`], ['greep: hart boven de vloer', G.hoogte], ['greep: hart uit de sluitkant', G.afstand], ['greep: lengte, rond Ø25', G.lengte],
+    [`pot in de vloer Ø${ZONDER_KOZIJN.pot.d}, diepte (AANNAME)`, ZONDER_KOZIJN.pot.diep],
   ], 4, 2.5);
   el.push(tt);
   return el.join('');
 }
 
-// ---------------------------------------------------------------- blad 1: explosietekening
-export function explosieBlad(o, keuzes = {}, meta = {}) {
-  const el = [], d = delen(o, keuzes), regels = d.pos.filter((p) => /^Kader: (onder|boven)?regel/.test(p.naam));
-  const nr = {
+/** de posities uit de stuklijst die de bladen nodig hebben */
+function nummers(o, keuzes) {
+  const d = delen(o, keuzes), regels = d.pos.filter((p) => /^Kader: (onder|boven)?regel/.test(p.naam));
+  return { d, nr: {
     staander: d.nr(/^Kader: staander/), regOnder: regels.find((p) => /Ø9/.test(p.opm))?.pos ?? '?', regBoven: regels.find((p) => /Ø20/.test(p.opm))?.pos ?? '?',
     aanslag: d.nr(/^Glasaanslag staand/), aanslagL: d.nr(/^Glasaanslag liggend/), achter: d.nr(/^Achterkader staand/), achterL: d.nr(/^Achterkader liggend/),
-    greep: d.nr(/^Greep/), houder: d.nr(/^Greephouder/), tOnder: d.nr(/^Taatsplaat onder/), tBoven: d.nr(/^Taatsplaat boven/), latei: d.nr(/^Ankerplaat/), ruit: d.nr(/^Ruit/), pivot: d.nr(/^Taatsscharnier/), schroef: d.nr(/^Schroef M4/), bout: d.nr(/^Bout M8/), blok: d.nr(/^Glasblokje/), anker: d.nr(/^Anker /), dop: d.nr(/^Afdekdopje/),
-  };
-  el.push(vak('kop', 22, 11.5, 386, 13, T(24, 17, `Explosietekening ${o.stijl.naam} (TD-01): de deur uit elkaar`, 3.5, { vet: true }) + T(24, 22, 'Isometrie 1:20, van voren rechts boven. Streep-punt: waar het stuk komt (rood: taatsas). Roze vlak: verstek 45°. Kit en dopje: zie stuklijst.', 2.5)));
-  const E = [22, 26, 222, 252], ex = explosieAanzicht(o, nr, E, 1 / 20);
+    greep: d.nr(/^Greep/), houder: d.nr(/^Greephouder/), tOnder: d.nr(/^Taatsplaat onder/), tBoven: d.nr(/^Taatsplaat boven/), latei: d.nr(/^Ankerplaat/), ruit: d.nr(/^Ruit/), pivot: d.nr(/^Taatsscharnier/), schroef: d.nr(/^Schroef M4/), bout: d.nr(/^Bout M8/), blok: d.nr(/^Glasblokje/), anker: d.nr(/^Anker /), dop: d.nr(/^Afdekdopje/), kit: d.nr(/^Glaskit/),
+  } };
+}
+const kop = (titel, sub) => vak('kop', 22, 11.5, 386, 13, T(24, 17, titel, 3.5, { vet: true }) + T(24, 22, sub, 2.5));
+const schaalTekst = (s) => (s >= 1 ? `${Math.round(s)}:1` : `1:${Math.round(1 / s)}`);
+
+// ---------------------------------------------------------------- blad 1: explosietekening
+export function explosieBlad(o, keuzes = {}, meta = {}) {
+  const el = [], { d, nr } = nummers(o, keuzes);
+  const E = [22, 26, 254, 252], ex = explosieAanzicht(o, nr, E, { rand: 8, ex: { E1: 110, E2: 90, Z1: 1050, Zg: 450, Zh: 220, E3: 120, E4: 200, Sb: 200, Zd: 300 } });
+  el.push(kop(`Explosietekening ${o.stijl.naam} (TD-01): de deur uit elkaar`, `Isometrie ${schaalTekst(ex.schaal)}, van voren rechts boven. Streep-punt: waar het stuk komt (rood: taatsas). Roze vlak: verstek 45°. Kit: zie blad 3.`));
   el.push(vak('explosie', E[0], E[1], E[2] - E[0], E[3] - E[1], ex.svg));
   const kort = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
   const naam = (p) => p.naam.replace(/ \(pot, as en bovenpen\)/, ': pot, as, pen').replace(/ verzonken, zwart \(ISO 10642 inbus, of ISO 7046 kruis\)/, ' verzonken zwart').replace(/^Taatsscharnier Argenta /, 'Pivot ').replace(/^Anker betonschroef/, 'Betonschroef').replace(/ \(koker 310 ml\)/, '').replace(/ verzonken, inbus \(ISO 10642\)/, ' verzonken').replace(/ \(voor en achter\)/, ' voor + achter');
-  const rijen = d.pos.map((p) => [String(p.pos), String(p.n), kort(naam(p), 52), p.L ? `L ${Math.round(p.L)}` : p.soort === 'inkoop' ? '' : p.maat, p.zagen ?? '']);
-  const [tt] = tabel(226, 30.5, [['Pos', 8, 1], ['n', 6, 1], ['Benaming', 102], ['Maat', 24], ['Zagen', 40]], rijen, 4.3, 2.5);
-  el.push(vak('stuklijst', 226, 26, 182, 97, T(226.5, 29, 'Stuklijst', 2.8, { vet: true }) + tt));
-  el.push(vak('hoek', 226, 124, 104, 128.5, T(227, 128.6, 'Detail hoek 1:2 (isometrie)', 2.8, { vet: true }) + hoekAanzicht(o, nr, [226, 130, 330, 238]) + T(227, 242.5, 'Schroef en getapt gat: midden van elke', 2.5) + T(227, 246, 'zijde (hier bij de hoek getekend).', 2.5) + T(227, 249.5, 'Roze vlak = verstek 45°.', 2.5)));
-  el.push(vak('voor', 332, 124, 76, 128, hoofdmaten(o, [332, 124, 408, 252])));
-  el.push(titel(o, { ...meta, titel: `Explosietekening ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: '1:20 · 1:2 · 1:50' }));
+  const rijen = d.pos.map((p) => [String(p.pos), String(p.n), kort(naam(p), 40), p.L ? `L ${Math.round(p.L)}` : p.soort === 'inkoop' ? '' : p.maat, p.zagen ?? '']);
+  const [tt] = tabel(258, 30.5, [['Pos', 8, 1], ['n', 6, 1], ['Benaming', 78], ['Maat', 34], ['Zagen', 24]], rijen, 4.3, 2.5);
+  el.push(vak('stuklijst', 258, 26, 150, 97, T(258.5, 29, 'Stuklijst', 2.8, { vet: true }) + tt));
+  el.push(vak('hoek', 258, 124, 150, 128.5, T(259, 128.6, 'Detail hoek 1:2 (isometrie): de versteken', 2.8, { vet: true }) + hoekAanzicht(o, nr, [258, 130, 408, 240]) + T(259, 245.5, 'Schroef en getapt gat: in het midden van elke zijde (hier', 2.5) + T(259, 249.5, 'bij de hoek getekend). Roze vlak = verstek 45°.', 2.5)));
+  el.push(titel(o, { ...meta, titel: `Explosietekening ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: `${schaalTekst(ex.schaal)} · 1:2` }));
   return svg(el.join('\n'));
 }
 
-// ---------------------------------------------------------------- blad 2: zaagschema
+// ---------------------------------------------------------------- blad 2: de deur samengebouwd in de opening
+export function samenBlad(o, keuzes = {}, meta = {}) {
+  const el = [], { nr } = nummers(o, keuzes);
+  const E = [22, 26, 240, 252], iso = explosieAanzicht(o, nr, E, { heel: true, rand: 12, alleen: ['greep', 'pot', 'latei', 'glas', 'koker', 'bovenpen', 'houder'] });
+  el.push(kop(`De deur ${o.stijl.naam} (TD-01) samengebouwd in de opening`, `Isometrie ${schaalTekst(iso.schaal)}, van voren rechts boven: muur, latei en vloer dun aangeduid. Rood streep-punt: taatsas, 100 uit de vleugelrand (105 uit de muur).`));
+  el.push(vak('samen', E[0], E[1], E[2] - E[0], E[3] - E[1], iso.svg));
+  el.push(vak('voor', 244, 26, 164, 226, hoofdmaten(o, [244, 26, 408, 252])));
+  el.push(titel(o, { ...meta, titel: `Deur samengebouwd ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: `${schaalTekst(iso.schaal)} · 1:20` }));
+  return svg(el.join('\n'));
+}
+
+// ---------------------------------------------------------------- blad 3: doorsnede A-A
+const balP = (x, y, l, r = 2.8) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#fff" stroke="#111" stroke-width="0.3"/>${T(x, y + 0.95, String(l), 2.6, { anker: 'middle', vet: true })}`;
+const wijsP = (x, y, lx, ly, l, r = 2.8) => { const dd = Math.hypot(x - lx, y - ly) || 1; return L(x, y, lx + ((x - lx) * r) / dd, ly + ((y - ly) * r) / dd, 0.18) + `<circle cx="${f(x)}" cy="${f(y)}" r="0.4" fill="#111"/>` + balP(lx, ly, l, r); };
+/** onderbreking (zigzag, ISO 128-2) van p naar q */
+const zz = (p, q) => { const d = [q[0] - p[0], q[1] - p[1]], l = Math.hypot(...d) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], a = 1.1; const pts = [p, [m[0] - u[0] * a + n[0] * a, m[1] - u[1] * a + n[1] * a], [m[0] + u[0] * a - n[0] * a, m[1] + u[1] * a - n[1] * a], q]; return `<polyline points="${pts.map((x) => `${f(x[0])},${f(x[1])}`).join(' ')}" fill="none" stroke="#111" stroke-width="0.25"/>`; };
+/** doorsnede A-A door het midden van de onderregel; box = [x0, y0] linksboven, s = schaal */
+function doorsnedeAA(o, box, nr, s) {
+  const [bx0, by0] = box, D = o.sys.kader.diepte, A = OPBOUW_IAN, lg = lagenIan(o.glasDikte ?? 8.8, D), sp = A.achterkader.speling, el = [], top = 40 + A.aanslag.b + 4;
+  const x0 = bx0 + 30, y0 = by0 + 34 + top * s, X = (z) => x0 + z * s, Y = (y) => y0 - y * s;
+  el.push(T(bx0 + 1, by0 + 4.5, `Doorsnede A-A (${schaalTekst(s)}), midden van de onderregel`, 2.8, { vet: true }));
+  el.push(R(X(0), Y(40), D * s, 40 * s, 'url(#arc)', 0.45), R(X(2), Y(38), (D - 4) * s, 36 * s, '#fff', 0.3));
+  el.push(R(X(lg.a0), Y(40 + A.aanslag.b), A.aanslag.t * s, A.aanslag.b * s, 'url(#arc)', 0.45));
+  el.push(R(X(lg.a1), Y(40 + A.aanslag.b), A.kit * s, (A.aanslag.b - A.glasSpeling) * s, KIT, 0.15), R(X(lg.g1), Y(40 + sp + A.achterkader.b), A.kit * s, (sp + A.achterkader.b - A.glasSpeling) * s, KIT, 0.15), R(X(lg.k0), Y(40 + sp), A.achterkader.d * s, sp * s, KIT, 0.15));
+  el.push(R(X(lg.g0), Y(top), (lg.g1 - lg.g0) * s, (top - 40 - A.glasSpeling) * s, GLAS, 0.35), L(X((lg.g0 + lg.g1) / 2), Y(top), X((lg.g0 + lg.g1) / 2), Y(40 + A.glasSpeling), 0.15));
+  el.push(zz([X(lg.g0) - 1.5, Y(top)], [X(lg.g1) + 1.5, Y(top)]));
+  // het glasblokje zit niet in dit snijvlak (op 100 van de hoeken): gestippeld, zie detail Y
+  el.push(R(X(lg.g0), Y(40 + A.glasSpeling), (lg.g1 - lg.g0) * s, A.glasSpeling * s, 'none', 0.25, ' stroke-dasharray="1.2 0.7"'));
+  const ky1 = 40 + sp + A.achterkader.b, t = A.achterkader.t;
+  el.push(R(X(lg.k0), Y(ky1), A.achterkader.d * s, A.achterkader.b * s, 'url(#arc)', 0.45), R(X(lg.k0 + t), Y(ky1 - t), (A.achterkader.d - 2 * t) * s, (A.achterkader.b - 2 * t) * s, '#fff', 0.3));
+  const zc = lg.schroefZ, sc = A.schroef, kop2 = sc.kop / 2;
+  el.push(P([[X(zc - kop2), Y(ky1)], [X(zc + kop2), Y(ky1)], [X(zc + 2), Y(ky1 - sc.k)], [X(zc - 2), Y(ky1 - sc.k)]], '#222', 0.2), R(X(zc - 2), Y(ky1 - sc.k), 4 * s, (sc.l - sc.k) * s, '#666', 0.2));
+  // diepte: keten 8 boven het glas, het geheel 13 hoger
+  const yk = Y(top) - 8, grens = [0, lg.a0, lg.a1, lg.g0, lg.g1, lg.k0, lg.k1, D];
+  const hoogte = (z, i) => (i === 0 || i === grens.length - 1 ? 40 : z <= lg.a1 + 1e-6 ? 40 + A.aanslag.b : z <= lg.g1 + 1e-6 ? top : ky1);
+  grens.forEach((z, i) => el.push(L(X(z), Y(hoogte(z, i)) - 1.5, X(z), yk - 2, 0.18)));
+  el.push(L(X(0), yk, X(D), yk, 0.18));
+  grens.forEach((z, i) => { if (i) el.push(pijlKop(X(z), yk, 1, 0, 2.2, 0.4)); if (i < grens.length - 1) el.push(pijlKop(X(z), yk, -1, 0, 2.2, 0.4)); });
+  grens.slice(1).forEach((z, i) => { const a = grens[i]; el.push(T((X(a) + X(z)) / 2, yk - 1.2, gk(z - a), 2.5, { anker: 'middle' })); });
+  el.push(maatH([X(0), yk - 2], [X(D), yk - 2], yk - 13, `${D}`));
+  // hoogten: voorkant links (40 + 20 = zicht 60), achterkant rechts (40 + 1 + 20 = 60 + 1)
+  el.push(maatV([X(0), Y(0)], [X(0), Y(40)], X(0) - 9, '40'), maatV([X(0), Y(40)], [X(lg.a0), Y(40 + A.aanslag.b)], X(0) - 9, `${A.aanslag.b}`), maatV([X(0), Y(0)], [X(lg.a0), Y(40 + A.aanslag.b)], X(0) - 17, 'zicht 60'));
+  el.push(maatV([X(D), Y(0)], [X(D), Y(40)], X(D) + 9, '40'), maatV([X(D), Y(40)], [X(lg.k1), Y(ky1)], X(D) + 9, `${sp + A.achterkader.b}`), maatV([X(D), Y(0)], [X(lg.k1), Y(ky1)], X(D) + 17, `zicht 60 + ${sp}`));
+  el.push(maatH([X(0), Y(0)], [X(zc), Y(0)], Y(0) + 9, gk(zc)));
+  // ballonnen
+  el.push(balP(X(10), Y(20), nr.regOnder), T(X(zc) - 14, Y(24), 'M4 getapt', 2.5, { anker: 'middle' }), L(X(zc) - 11, Y(25.8), X(zc) - 2.6, Y(38.6), 0.18), `<circle cx="${f(X(zc) - 2.6)}" cy="${f(Y(38.6))}" r="0.4" fill="#111"/>`);
+  el.push(wijsP(X(zc), Y(36.3), X(zc), Y(28), nr.schroef));
+  el.push(wijsP(X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b), X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b) - 7, nr.aanslagL));
+  el.push(wijsP(X((lg.g0 + lg.g1) / 2), Y(top) - 0.5, X((lg.g0 + lg.g1) / 2), Y(top) - 6.5, nr.ruit));
+  el.push(wijsP(X(lg.g1 + 1), Y(ky1 - 0.6), X(lg.k0) + 7, Y(ky1) - 6.5, nr.kit));
+  el.push(wijsP(X(lg.k1 - 0.3), Y(ky1 - 0.3), X(lg.k1) - 5, Y(ky1) - 6.5, nr.achterL));
+  return el.join('');
+}
+/** detail X (5:1): de verborgen schroef met de verzinking in de dagkant, de spleet en het getapte gat */
+function detailSchroef(o, box, nr) {
+  const [bx0, by0] = box, s = 5, D = o.sys.kader.diepte, A = OPBOUW_IAN, lg = lagenIan(o.glasDikte ?? 8.8, D), sp = A.achterkader.speling, el = [];
+  const zMin = lg.g1 - 2.5, yMin = 36, yMax = 40 + sp + A.achterkader.b + 1.5, x0 = bx0 + 6, y0 = by0 + 12 + (yMax - yMin) * s;
+  const X = (z) => x0 + (z - zMin) * s, Y = (y) => y0 - (y - yMin) * s, zc = lg.schroefZ, sc = A.schroef, ky1 = 40 + sp + A.achterkader.b, t = A.achterkader.t;
+  el.push(T(bx0 + 1, by0 + 4.5, 'Detail X (5:1): verborgen schroef', 2.8, { vet: true }));
+  el.push(R(X(zMin), Y(40), (D - zMin) * s, 2 * s, 'url(#arc)', 0.4), R(X(D - 2), Y(38), 2 * s, (38 - yMin) * s, 'url(#arc)', 0.4));
+  el.push(zz([X(zMin), Y(40) - 1], [X(zMin), Y(38) + 1]), zz([X(D - 2) - 1, Y(yMin)], [X(D) + 1, Y(yMin)]));
+  el.push(R(X(lg.g1), Y(ky1), A.kit * s, (ky1 - 40 - A.glasSpeling) * s, KIT, 0.15), R(X(lg.k0), Y(40 + sp), A.achterkader.d * s, sp * s, KIT, 0.15));
+  el.push(R(X(zMin), Y(yMax), (lg.g1 - zMin) * s, (yMax - 40 - A.glasSpeling) * s, GLAS, 0.3), zz([X(zMin), Y(yMax) - 1], [X(zMin), Y(40 + A.glasSpeling) + 1]));
+  // achterkader met de verzinking: bovenwand Ø9 -> Ø6 (90°), onderwand Ø4,5
+  const r9 = 4.5, r6 = r9 - t, r45 = sc.door / 2;
+  el.push(P([[X(lg.k0), Y(ky1)], [X(zc - r9), Y(ky1)], [X(zc - r6), Y(ky1 - t)], [X(lg.k0 + t), Y(ky1 - t)], [X(lg.k0 + t), Y(40 + sp + t)], [X(zc - r45), Y(40 + sp + t)], [X(zc - r45), Y(40 + sp)], [X(lg.k0), Y(40 + sp)]], 'url(#arc)', 0.4));
+  el.push(P([[X(zc + r9), Y(ky1)], [X(lg.k1), Y(ky1)], [X(lg.k1), Y(40 + sp)], [X(zc + r45), Y(40 + sp)], [X(zc + r45), Y(40 + sp + t)], [X(lg.k1 - t), Y(40 + sp + t)], [X(lg.k1 - t), Y(ky1 - t)], [X(zc + r6), Y(ky1 - t)]], 'url(#arc)', 0.4));
+  // schroef: kop 90° verzonken, gelijk met de dagkant; steel tot 25 diep; draad in de koker
+  el.push(P([[X(zc - sc.kop / 2), Y(ky1)], [X(zc + sc.kop / 2), Y(ky1)], [X(zc + 2), Y(ky1 - sc.k)], [X(zc - 2), Y(ky1 - sc.k)]], '#2b2e31', 0.25), R(X(zc - 2), Y(ky1 - sc.k), 4 * s, (sc.l - sc.k) * s, '#6a6f73', 0.25));
+  el.push(L(X(zc), Y(ky1) - 4, X(zc), Y(ky1 - sc.l) + 4, 0.18, HART));
+  el.push(L(X(zc - 1.65), Y(40), X(zc - 1.65), Y(38), 0.5), L(X(zc + 1.65), Y(40), X(zc + 1.65), Y(38), 0.5));
+  el.push(maatH([X(zc - r9), Y(ky1)], [X(zc + r9), Y(ky1)], Y(ky1) - 9, 'Ø9 x 90°'));
+  el.push(maatV([X(lg.k1), Y(40 + sp)], [X(lg.k1), Y(ky1)], X(D) + 10, `${A.achterkader.b}`), maatV([X(D), Y(40)], [X(lg.k1), Y(40 + sp)], X(D) + 10, `${sp}`), maatV([X(D), Y(38)], [X(D), Y(40)], X(D) + 10, '2'));
+  el.push(maatV([X(zc + 2), Y(ky1 - sc.l)], [X(zc + sc.kop / 2), Y(ky1)], X(D) + 19, `${sc.l}`));
+  el.push(wijsP(X(zc + 2), Y(50), X(D) + 28, Y(50), nr.schroef), wijsP(X(lg.k1 - 0.8), Y(57), X(D) + 28, Y(58.5), nr.achterL));
+  return el.join('');
+}
+/** detail Y (5:1): het glasblokje onder het glas, op 100 van de hoeken */
+function detailBlok(o, box, nr) {
+  const [bx0, by0] = box, s = 5, D = o.sys.kader.diepte, A = OPBOUW_IAN, lg = lagenIan(o.glasDikte ?? 8.8, D), sp = A.achterkader.speling, el = [];
+  const zMin = lg.a1, zMax = lg.k0 + 1, yMin = 37, yMax = 47, x0 = bx0 + 14, y0 = by0 + 9 + (yMax - yMin) * s;
+  const X = (z) => x0 + (z - zMin) * s, Y = (y) => y0 - (y - yMin) * s;
+  el.push(T(bx0 + 1, by0 + 4.5, 'Detail Y (5:1): glasblokje', 2.8, { vet: true }));
+  el.push(R(X(zMin), Y(40), (zMax - zMin) * s, 2 * s, 'url(#arc)', 0.4), zz([X(zMin), Y(40) - 1], [X(zMin), Y(38) + 1]), zz([X(zMax), Y(40) - 1], [X(zMax), Y(38) + 1]));
+  el.push(R(X(lg.a1), Y(yMax), A.kit * s, (yMax - 40 - A.glasSpeling) * s, KIT, 0.15), R(X(lg.g1), Y(yMax), A.kit * s, (yMax - 40 - A.glasSpeling) * s, KIT, 0.15));
+  el.push(R(X(lg.g0), Y(yMax), (lg.g1 - lg.g0) * s, (yMax - 40 - A.glasSpeling) * s, GLAS, 0.3), R(X(lg.g0), Y(40 + A.glasSpeling), (lg.g1 - lg.g0) * s, A.glasSpeling * s, '#3a3e42', 0.25));
+  el.push(R(X(lg.k0), Y(yMax), (zMax - lg.k0) * s, (yMax - 40 - sp) * s, 'url(#arc)', 0.4), R(X(lg.k0), Y(40 + sp), (zMax - lg.k0) * s, sp * s, KIT, 0.15));
+  el.push(zz([X(lg.a1) - 1, Y(yMax)], [X(zMax) + 1, Y(yMax)]));
+  el.push(wijsP(X(lg.g0 + 1), Y(41.5), X(zMin) - 8, Y(41.5), nr.blok));
+  el.push(maatV([X(lg.g1), Y(40)], [X(lg.g1), Y(40 + A.glasSpeling)], X(zMax) + 7, `${A.glasSpeling}`));
+  return el.join('');
+}
+export function doorsnedeBlad(o, keuzes = {}, meta = {}) {
+  const el = [], { nr } = nummers(o, keuzes), A = OPBOUW_IAN, lg = lagenIan(o.glasDikte ?? 8.8, o.sys.kader.diepte), sp = A.achterkader.speling, s = 3;
+  el.push(kop(`Doorsnede A-A ${o.stijl.naam} (TD-01): de opbouw van de vleugel`, `Opbouw ${gk(lg.stapel)} mm in het midden van de koker 40: ${gk(lg.voorVrij)} vrij voor en achter. Zicht voor 40 + 20 = 60, achter 60 + ${sp} speling. Voorkant (greep) links.`));
+  el.push(vak('aa', 22, 26, 170, 259, doorsnedeAA(o, [22, 26], nr, s)));
+  el.push(vak('x', 196, 26, 134, 163, detailSchroef(o, [196, 26], nr)));
+  el.push(vak('y', 196, 191, 134, 61, detailBlok(o, [196, 191], nr)));
+  const leg = [
+    [nr.regOnder, 'onderregel: koker 40x40x2, scherp'], [nr.aanslagL, `glasaanslag plat ${A.aanslag.b}x${A.aanslag.t}`], [nr.kit, `glaskit, voeg ${A.kit} voor en achter`], [nr.ruit, 'glas gelaagd 44.2 (8,8)'],
+    [nr.blok, `glasblokje ${A.glasSpeling} mm (detail Y)`], [nr.achterL, 'achterkader koker 20x10x1,5'], [nr.schroef, `schroef M4 x ${A.schroef.l} verzonken, zwart`], ['', `M4 getapt Ø3,3 op ${gk(lg.schroefZ)} van voor`],
+  ];
+  el.push(vak('legende', 334, 26, 74, 62, T(335, 30.5, 'Legende', 2.8, { vet: true }) + leg.map(([l, t2], i) => (l === '' ? '' : balP(338, 36 + i * 6.4, l)) + T(342.5, 37 + i * 6.4, t2, 2.5)).join('')));
+  const noot = ['Detail X: achterkader Ø4,5 door beide', 'wanden, verzonken 90° tot Ø9 in de', 'dagkant; de kop ligt gelijk met de dagkant.', 'Koker: M4 getapt, boor Ø3,3, 2 wanddikte.', `Schroef ${A.schroef.naam.replace(/^schroef /, '').replace(/ \(ISO 10642 inbus, of ISO 7046 kruis\)/, '')},`, 'ISO 10642 (inbus) of ISO 7046 (kruis).', '', 'Detail Y: 2 glasblokjes 3 mm onder het', 'glas, 100 uit de hoeken (niet in A-A:', 'daar gestippeld).', '', 'Schroeven met een haakse schroeven-', 'draaier of een bitverlenger.'];
+  el.push(vak('noot', 334, 92, 74, 160, noot.map((r, i) => T(335, 97 + i * 4.2, r, 2.5)).join('')));
+  el.push(titel(o, { ...meta, titel: `Doorsnede A-A ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: `${schaalTekst(s)} · 5:1` }));
+  return svg(el.join('\n'));
+}
+
+// ---------------------------------------------------------------- blad 4: zaagschema
 /** schets van een stuk: de vorm met beide uiteinden (niet op schaal), de lange kant onder; rood = verstek */
 function vormSchets(x, y, w, h, hoeken) {
   const [l, r] = hoeken, dl = l < 89 ? h : 0, dr = r < 89 ? h : 0;
   return P([[x, y + h], [x + w, y + h], [x + w - dr, y], [x + dl, y]], '#e4e7e9', 0.25) + (dl ? L(x, y + h, x + dl, y, 0.45, ' stroke="#b00"') : '') + (dr ? L(x + w, y + h, x + w - dr, y, 0.45, ' stroke="#b00"') : '');
 }
-/** doorsnede A-A door het midden van de onderregel (2:1); onderdelen met een letter, de legende eronder */
-function doorsnedeAA(o, box, d) {
-  const [bx0, by0] = box, s = 2, D = o.sys.kader.diepte, A = OPBOUW_IAN, lg = lagenIan(o.glasDikte ?? 8.8, D), sp = A.achterkader.speling, el = [];
-  const x0 = bx0 + 26, y0 = by0 + 170, X = (z) => x0 + z * s, Y = (y) => y0 - y * s, top = 40 + A.aanslag.b + 6;
-  el.push(T(bx0 + 1, by0 + 4.5, 'Doorsnede A-A (2:1), midden van de onderregel', 2.8, { vet: true }));
-  el.push(R(X(0), Y(40), D * s, 40 * s, 'url(#arc)', 0.45), R(X(2), Y(38), (D - 4) * s, 36 * s, '#fff', 0.3));
-  el.push(R(X(lg.a0), Y(40 + A.aanslag.b), A.aanslag.t * s, A.aanslag.b * s, 'url(#arc)', 0.45));
-  el.push(R(X(lg.a1), Y(40 + A.aanslag.b), A.kit * s, (A.aanslag.b - A.glasSpeling) * s, KIT, 0.15), R(X(lg.g1), Y(40 + sp + A.achterkader.b), A.kit * s, (sp + A.achterkader.b - A.glasSpeling) * s, KIT, 0.15), R(X(lg.k0), Y(40 + sp), A.achterkader.d * s, sp * s, KIT, 0.15));
-  el.push(R(X(lg.g0), Y(top), (lg.g1 - lg.g0) * s, (top - 40 - A.glasSpeling) * s, GLAS, 0.35), L(X((lg.g0 + lg.g1) / 2), Y(top), X((lg.g0 + lg.g1) / 2), Y(40 + A.glasSpeling), 0.15));
-  el.push(`<polyline points="${f(X(lg.g0) - 1.5)},${f(Y(top))} ${f(X(lg.g0 + 3))},${f(Y(top) - 1.2)} ${f(X(lg.g1 - 3))},${f(Y(top) + 1.2)} ${f(X(lg.g1) + 1.5)},${f(Y(top))}" fill="none" stroke="#111" stroke-width="0.25"/>`);
-  el.push(R(X(lg.g0), Y(40 + A.glasSpeling), (lg.g1 - lg.g0) * s, A.glasSpeling * s, '#555', 0.2));
-  const ky1 = 40 + sp + A.achterkader.b, t = A.achterkader.t;
-  el.push(R(X(lg.k0), Y(ky1), A.achterkader.d * s, A.achterkader.b * s, 'url(#arc)', 0.45), R(X(lg.k0 + t), Y(ky1 - t), (A.achterkader.d - 2 * t) * s, (A.achterkader.b - 2 * t) * s, '#fff', 0.3));
-  const zc = lg.schroefZ, sc = A.schroef, kop = sc.kop / 2;
-  el.push(P([[X(zc - kop), Y(ky1)], [X(zc + kop), Y(ky1)], [X(zc + 2), Y(ky1 - sc.k)], [X(zc - 2), Y(ky1 - sc.k)]], '#222', 0.2), R(X(zc - 2), Y(ky1 - sc.k), 4 * s, (sc.l - sc.k) * s, '#666', 0.2));
-  // maten in de diepte: keten 9 boven het glas, het geheel 8 hoger
-  const yk = Y(top) - 9, grens = [0, lg.a0, lg.a1, lg.g0, lg.g1, lg.k0, lg.k1, D];
-  const hoogte = (z, i) => (i === 0 || i === grens.length - 1 ? 40 : z <= lg.a1 ? 40 + A.aanslag.b : z <= lg.g1 ? top : ky1);
-  grens.forEach((z, i) => el.push(L(X(z), Y(hoogte(z, i)) - 1.5, X(z), yk - 2, 0.18)));
-  el.push(L(X(0), yk, X(D), yk, 0.18));
-  grens.forEach((z, i) => { if (i) el.push(pijlKop(X(z), yk, 1, 0, 1.8, 0.35)); if (i < grens.length - 1) el.push(pijlKop(X(z), yk, -1, 0, 1.8, 0.35)); });
-  grens.slice(1).forEach((z, i) => { const a = grens[i]; el.push(T((X(a) + X(z)) / 2, yk - 1.2 - (i % 2) * 3.4, gk(z - a), 2.5, { anker: 'middle' })); });
-  el.push(maatH([X(0), yk - 2], [X(D), yk - 2], yk - 16, `${D}`));
-  // hoogten: voorkant links (koker 40 + aanslag 20 = zichtlijn 60), achterkant rechts (40 + 1 + 20)
-  el.push(maatV([X(0), Y(0)], [X(0), Y(40)], X(0) - 8, '40'), maatV([X(0), Y(40)], [X(lg.a0), Y(40 + A.aanslag.b)], X(0) - 8, `${A.aanslag.b}`));
-  el.push(maatV([X(D), Y(0)], [X(D), Y(40)], X(D) + 9, '40'), maatV([X(D), Y(40)], [X(lg.k1), Y(ky1)], X(D) + 9, `${sp + A.achterkader.b}`), maatV([X(D), Y(0)], [X(lg.k1), Y(ky1)], X(D) + 17, `60 + ${sp}`));
-  el.push(maatH([X(0), Y(0)], [X(zc), Y(0)], Y(0) + 9, gk(zc)));
-  // ballonnen met de positie (zoals de stuklijst) en de legende eronder
-  const n = (re) => d.nr(re), bal = (x, y, l) => `<circle cx="${f(x)}" cy="${f(y)}" r="2.6" fill="#fff" stroke="#111" stroke-width="0.3"/>${T(x, y + 0.9, String(l), 2.5, { anker: 'middle', vet: true })}`;
-  const wijs = (x, y, lx, ly, l) => { const dd = Math.hypot(x - lx, y - ly); return L(x, y, lx + ((x - lx) * 2.6) / dd, ly + ((y - ly) * 2.6) / dd, 0.18) + `<circle cx="${f(x)}" cy="${f(y)}" r="0.4" fill="#111"/>` + bal(lx, ly, l); };
-  const pR = n(/^Kader: onderregel|^Kader: regel/), pA = n(/^Glasaanslag liggend/), pK = n(/^Glaskit/), pG = n(/^Ruit/), pB = n(/^Glasblokje/), pC = n(/^Achterkader liggend/), pS = n(/^Schroef M4/);
-  el.push(bal(X(10), Y(20), pR), T(X(zc) - 16, Y(27), 'M4 getapt', 2.5, { anker: 'middle' }), L(X(zc) - 13, Y(28.6), X(zc) - 3.2, Y(39), 0.18), `<circle cx="${f(X(zc) - 3.2)}" cy="${f(Y(39))}" r="0.4" fill="#111"/>`);
-  el.push(wijs(X(zc), Y(36.3), X(zc), Y(28), pS));
-  el.push(wijs(X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b), X(lg.a0 + A.aanslag.t / 2), Y(40 + A.aanslag.b) - 6, pA));
-  el.push(wijs(X((lg.g0 + lg.g1) / 2), Y(top), X((lg.g0 + lg.g1) / 2), Y(top) - 5, pG));
-  el.push(wijs(X(lg.g1 + 1), Y(ky1 - 0.6), X(lg.k0) + 6.4, Y(ky1) - 6, pK));
-  el.push(wijs(X(lg.k1 - 0.3), Y(ky1 - 0.3), X(lg.k1) - 3.8, Y(ky1) - 6, pC));
-  const leg = [
-    [pR, 'koker 40x40x2, scherp'], [pA, `aanslag plat ${A.aanslag.b}x${A.aanslag.t}`], [pK, `kit ${A.kit} voor en achter`], [pG, 'glas gelaagd 44.2 (8,8)'],
-    [pB, `glasblokje ${A.glasSpeling} (donker, onder het glas)`], [pC, 'achterkader 20x10x1,5'], [pS, `schroef M4 x ${sc.l} verz., zwart`], ['', `M4 getapt Ø3,3 op ${gk(zc)}`],
-  ];
-  leg.forEach(([l, t2], i) => { const cx = bx0 + 4 + (i % 2) * 69, cy = by0 + 196 + Math.floor(i / 2) * 6.2; el.push(l === '' ? '' : bal(cx, cy, l), T(cx + 4.5, cy + 0.9, t2, 2.5)); });
-  el.push(T(bx0 + 1, by0 + 189, `Opbouw ${gk(lg.stapel)} in het midden van de 40: ${gk(lg.voorVrij)} vrij voor en achter. Zicht 60 voor, 60 + ${sp} achter.`, 2.5));
-  return el.join('');
-}
-
 export function zaagBlad(o, keuzes = {}, meta = {}) {
   const el = [], { pos } = delen(o, keuzes), plan = zaagplan(o, keuzes), stL = gk((plan.profielen[0]?.lengte ?? 3000) / 1000);
-  el.push(vak('kop', 22, 11.5, 386, 13, T(24, 17, `Zaagschema ${o.stijl.naam} (TD-01): elk stuk met lengte en hoek, en het zaagplan per staaf van ${stL} m`, 3.5, { vet: true }) + T(24, 22, `Lengte = buitenmaat (lange kant van het verstek). Verstek 45° in het vlak van de deur: koker over de 40, aanslag en achterkader over de 20. Zaagsnede ${ZAAGSNEDE} mm.`, 2.5)));
+  el.push(kop(`Zaagschema ${o.stijl.naam} (TD-01): elk stuk met lengte en hoek, en het zaagplan per staaf van ${stL} m`, `Lengte = buitenmaat (lange kant van het verstek). Verstek 45° in het vlak van de deur: koker over de 40, aanslag en achterkader over de 20. Zaagsnede ${ZAAGSNEDE} mm. Geen prijzen.`));
   const staven = pos.filter((p) => p.soort === 'staaf');
-  const kol = [['Pos', 8, 1], ['n', 6, 1], ['Stuk', 40], ['Profiel', 48], ['Lengte', 15, 1], ['Hoek L', 14, 1], ['Hoek R', 14, 1], ['Vorm', 26], ['Gaten na het zagen', 71]];
-  const gatT = (p) => (p.opm.split('; gaten: ')[1] ?? '').replace(/ \(boor Ø3,3\)/, ' (Ø3,3)').replace(/, door beide wanden/, ', 2 wanden').replace(/ x 90°/, '');
-  const rijen = staven.map((p) => { const h = (p.zagen ?? '90°/90°').split('/'); return [String(p.pos), String(p.n), p.naam.replace(' (voor en achter)', ''), STAAF[p.prof]?.naam ?? p.prof, String(Math.round(p.L)), h[0] ?? '', h[1] ?? '', '', gatT(p)]; });
-  const rh = 6, [tt, th] = tabel(24, 30.5, kol, rijen, rh, 2.5);
-  const xv = 24 + 8 + 6 + 40 + 48 + 15 + 14 + 14 + 3, schetsen = staven.map((p, i) => vormSchets(xv, 30.5 + rh * (i + 1) + 1.4, 20, 3.2, (p.zagen ?? '90°/90°').split('/').map((x) => parseFloat(x)))).join('');
-  el.push(vak('zaaglijst', 22, 25, 244, th + 7, T(24, 29, 'Zaaglijst per stuk', 2.8, { vet: true }) + tt + schetsen));
-  let y = 30.5 + th + 6;
-  const [bt, bh] = tabel(24, y + 4, [['Profiel', 66], ['Staven', 30, 1], ['Nodig m', 22, 1], ['Rest', 16, 1], ['Let op', 106]], plan.profielen.map((p) => [p.naam, `${p.n} x ${gk(p.lengte / 1000)} m`, gk(p.nodig), `${Math.round(p.verlies * 100)} %`, p.staven.some((x) => x.opMaat) ? `stuk langer dan ${gk(p.lengte / 1000)} m: op maat bestellen` : 'alle stukken passen in een staaf']), 4.4, 2.5);
-  el.push(vak('bestel', 22, y - 1, 244, bh + 7, T(24, y + 2.5, 'Bestellen (staven van de handel, zonder prijzen)', 2.8, { vet: true }) + bt));
+  const kol = [['Pos', 9, 1], ['n', 7, 1], ['Stuk', 52], ['Profiel', 58], ['Lengte', 18, 1], ['Hoek L', 16, 1], ['Hoek R', 16, 1], ['Vorm', 44], ['Gaten na het zagen', 160]];
+  const gatT = (p) => p.opm.split('; gaten: ')[1] ?? '';
+  const rijen = staven.map((p) => { const h = (p.zagen ?? '90°/90°').split('/'); return [String(p.pos), String(p.n), p.naam.replace(' (voor en achter)', ' (voor + achter)'), STAAF[p.prof]?.naam ?? p.prof, String(Math.round(p.L)), h[0] ?? '', h[1] ?? '', '', gatT(p)]; });
+  const rh = 6.4, [tt, th] = tabel(24, 31, kol, rijen, rh, 2.5);
+  const xv = 24 + 9 + 7 + 52 + 58 + 18 + 16 + 16 + 4, schetsen = staven.map((p, i) => vormSchets(xv, 31 + rh * (i + 1) + 1.5, 36, 3.4, (p.zagen ?? '90°/90°').split('/').map((x) => parseFloat(x)))).join('');
+  el.push(vak('zaaglijst', 22, 25.5, 386, th + 7, T(24, 29.4, 'Zaaglijst per stuk', 2.8, { vet: true }) + tt + schetsen));
+  let y = 31 + th + 6;
+  const [bt, bh] = tabel(24, y + 4, [['Profiel', 80], ['Staven', 34, 1], ['Nodig m', 24, 1], ['Rest', 18, 1], ['Let op', 130]], plan.profielen.map((p) => [p.naam, `${p.n} x ${gk(p.lengte / 1000)} m`, gk(p.nodig), `${Math.round(p.verlies * 100)} %`, p.staven.some((x) => x.opMaat) ? `stuk langer dan ${gk(p.lengte / 1000)} m: op maat bestellen` : 'alle stukken passen in een staaf']), 4.5, 2.5);
+  el.push(vak('bestel', 22, y - 1, 386, bh + 7, T(24, y + 2.5, `Bestellen: staven van ${stL} m`, 2.8, { vet: true }) + bt));
   y += bh + 8;
-  const plan0 = [], bw = 192, y0 = y;
+  const plan0 = [], bw = 300, y0 = y;
   plan0.push(T(24, y + 2.5, `Zaagplan: elke balk is één staaf van ${stL} m; in elk stuk: positie · lengte`, 2.8, { vet: true }));
   y += 4.5;
   for (const p of plan.profielen) {
     plan0.push(T(24, y + 3.2, p.naam, 2.5, { vet: true })); y += 4.4;
     for (const [i, st] of p.staven.entries()) {
       const lang = st.opMaat ? st.stukken[0].l : p.lengte, sc = bw / Math.max(lang, p.lengte);
-      plan0.push(R(24, y, lang * sc, 5.4, '#f6f7f7', 0.2));
+      plan0.push(R(24, y, lang * sc, 5.6, '#f6f7f7', 0.2));
       let x = 24;
       for (const sk of st.stukken) {
         const w = sk.l * sc, pp = pos.find((q) => q.pos === sk.pos);
-        plan0.push(vormSchets(x, y, w, 5.4, (pp?.zagen ?? '90°/90°').split('/').map((z) => parseFloat(z))), T(x + w / 2, y + 3.8, `${sk.pos} · ${sk.l}`, 2.5, { anker: 'middle' }));
+        plan0.push(vormSchets(x, y, w, 5.6, (pp?.zagen ?? '90°/90°').split('/').map((z) => parseFloat(z))), T(x + w / 2, y + 3.9, `${sk.pos} · ${sk.l}`, 2.5, { anker: 'middle' }));
         x += w + ZAAGSNEDE * sc;
       }
-      plan0.push(T(24 + bw + 2, y + 3.8, st.opMaat ? 'TE LANG: op maat' : `staaf ${i + 1}, rest ${Math.max(0, Math.round(st.rest))}`, 2.5, { kleur: st.opMaat ? '#b00' : '#444' }));
-      y += 6.4;
+      plan0.push(T(24 + bw + 3, y + 3.9, st.opMaat ? 'TE LANG: op maat' : `staaf ${i + 1}, rest ${Math.max(0, Math.round(st.rest))}`, 2.5, { kleur: st.opMaat ? '#b00' : '#444' }));
+      y += 6.6;
     }
     y += 1;
   }
   plan0.push(T(24, y + 3.5, 'Rood = verstek 45°. Zaag eerst de langste stukken.', 2.5, { kleur: '#333' }));
-  el.push(vak('zaagplan', 22, y0 - 1, 244, y - y0 + 7, plan0.join('')));
-  el.push(vak('doorsnede', 270, 25, 138, 228, doorsnedeAA(o, [270, 25, 408, 253], delen(o, keuzes))));
-  el.push(titel(o, { ...meta, titel: `Zaagschema ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: '2:1 (A-A)' }));
+  el.push(vak('zaagplan', 22, y0 - 1, 386, y - y0 + 7, plan0.join('')));
+  el.push(titel(o, { ...meta, titel: `Zaagschema ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: '' }));
   return svg(el.join('\n'));
 }
 
-/** de schemaset van een deur zonder kozijn: [explosie, zaagschema] (A3) */
+/** de schemaset van een deur zonder kozijn: 4 A3-bladen (explosie, samengebouwd, doorsnede A-A, zaagschema) */
 export function schemaSet(o, keuzes = {}, meta = {}) {
-  return [explosieBlad(o, keuzes, { ...meta, blad: '1 / 2' }), zaagBlad(o, keuzes, { ...meta, blad: '2 / 2' })];
+  return [explosieBlad(o, keuzes, { ...meta, blad: '1 / 4' }), samenBlad(o, keuzes, { ...meta, blad: '2 / 4' }), doorsnedeBlad(o, keuzes, { ...meta, blad: '3 / 4' }), zaagBlad(o, keuzes, { ...meta, blad: '4 / 4' })];
 }
