@@ -1869,3 +1869,5 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 - [x] Gaatjesprint en klemmenplan naar v8
 - [x] Schema-PDF opnieuw maken en elk blad nakijken (14 bladen, revisie 8.0)
 - [x] Foto's en schema's naar Ian, commit en push
+- [x] Besturingsprint in 3D naar 50 x 60 zoals het schema (onderdelen herschikt)
+- [ ] Ronde 2: B-rep-fout in USB-C-bus knophouder (f2, boolean, WASM 'null function') - zat er al voor de printwijziging; overlapBoxAfzuiging zoekt nog de v7-Voedingsbox

@@ -137,7 +137,7 @@ export const M = {
   // Rechts in de zijwand het gat voor de C13-stekker van het netsnoer, links de USB-C naar de knop en de schakelaar.
   vak: { z: [-142, -95], onder: -120, wand: 3, deksel: 2.5,
     adapter: { x: [-46, 121], z: [-137.5, -102.5], y: [-115, -48], c14: { b: 28, h: 24, z: -119 } },
-    print: { x: [-120, -62], z: -132, y: [-112, -52] }, usb: { y: -66, z: -122 }, schakelaar: { y: -95, z: -122 } },
+    print: { x: [-120, -70], z: -132, y: [-112, -52] }, usb: { y: -66, z: -122 }, schakelaar: { y: -95, z: -122 } },
   // 7.4: haakse M8-kabelstekkers, AANNAME (de gekochte maat is niet gekend): lengte vanaf het paneel 20 tot 32 mm, doorsnede
   // 12 x 12 mm, kabel Ø4,5, buigstraal statisch 5 x Ø; gemodelleerd met de bovengrens
   m8kabel: { lengte: [20, 32], b: 12, kabel: 4.5, buig: 5, l: 300 },
@@ -444,11 +444,12 @@ export function besturingsprint() {
     o.schets(vlak(`blok${naam}`, `Plane ${naam}`, [0, 0, P.z + 1.5], [0, 0, 1], 'reference'), (s) => s.rrectW([x - b / 2, y - h / 2, P.z + 1.5], [x + b / 2, y + h / 2, P.z + 1.5], 0.5));
     o.extrude('boss', d + 0.1, { naam });
   };
-  blok('ESP32-C3', -104, -66, 18, 22, 4);
-  blok('SDP810', -76, -66, 21, 15, 10);
-  blok('Regelaar 5 V', -106, -97, 17, 12, 6);
-  blok('Regelaar leds', -88, -97, 17, 12, 6);
-  blok('MOSFET', -71, -97, 10, 15, 4.5);
+  // 8.0: print 50 x 60 zoals het schema (print-u1.mjs)
+  blok('ESP32-C3', -109, -64, 18, 22, 4);
+  blok('SDP810', -84, -61, 21, 15, 10);
+  blok('Regelaar 5 V', -109, -85, 17, 12, 6);
+  blok('Regelaar leds', -85, -85, 17, 12, 6);
+  blok('MOSFET', -109, -103, 10, 15, 4.5);
   return o.doc();
 }
 
