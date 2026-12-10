@@ -9,7 +9,7 @@
 //  - altijd: kozijnankers (Ø10 aan de muurkant, Ø16 aan de deurkant voor de kop) en de bus van de bovenpen in het kozijn.
 // Een gat: { p: [x, y] in het vlak van de groep (vleugel of kozijn), vlak: 'voor' | 'achter' | 'zijde', z (diepte, bij
 // 'zijde'), d, verz (Ø verzinking 90°), draad ('M4'), door (1 of 2 wanden, of tekst), doel, rechthoek [b, h] }.
-import { MATEN, lagenIan } from './deuren.mjs';
+import { MATEN, lagenIan, SLIM } from './deuren.mjs';
 import { STAAF } from './prijzen.mjs';
 
 const fm = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
@@ -87,7 +87,15 @@ export function gatenVan(o, { g, d, B, H, rol, vleugel, keuzes = {} }) {
       const ax = vleugel.taats === 'links' ? MATEN.taats : B - MATEN.taats, zin = vleugel.taats === 'links' ? 1 : -1, onder = G.buiten(G.L / 2)[1] < H / 2;
       const premium = keuzes.scharnier === 'premium';
       const tAx = G.t([ax, d.a[1]]);
-      if (onder && premium) gat({ p: G.buiten(tAx + zin * 70), vlak: 'zijde', z: D / 2, rechthoek: [200, 24], doel: 'FritsJurgens: uitsparing volgens de handleiding (maat ter controle)' });
+      // zonder kozijn (TD-01): FritsJurgens System One Slim. Onder de uitsparing 114 x 32,4 voor de bottom pivot en 2 x M6
+      // verzonken; boven het gat voor de pen Ø15 van de Top pivot Slim (plaatsen en Ø16: AANNAME, handleiding nakijken)
+      if (o.zonderKozijn) {
+        const Z = SLIM;
+        if (onder) {
+          gat({ p: G.buiten(tAx), vlak: 'zijde', z: D / 2, rechthoek: Z.onder.uitsparing, doel: `${Z.naam}: uitsparing voor de bottom pivot ${Z.onder.l} x ${Z.onder.b} x ${Z.onder.h}, midden op de taatsas (AANNAME)` });
+          for (const sg of [-1, 1]) gat({ p: G.buiten(tAx + sg * Z.bout.uitAs), vlak: 'zijde', z: D / 2, d: Z.bout.d, verz: Z.bout.verz, doel: `bout ${Z.bout.m} verzonken in het uiteinde van de bottom pivot (plaats AANNAME)` });
+        } else gat({ p: G.buiten(tAx), vlak: 'zijde', z: D / 2, d: Z.boven.gat, doel: `pen Ø${Z.boven.pen} van de Top pivot Slim (Ø${Z.boven.gat}: AANNAME)` });
+      } else if (onder && premium) gat({ p: G.buiten(tAx + zin * 70), vlak: 'zijde', z: D / 2, rechthoek: [200, 24], doel: 'FritsJurgens: uitsparing volgens de handleiding (maat ter controle)' });
       else if (onder) for (const dx of [-20, 120]) gat({ p: G.buiten(tAx + zin * dx), vlak: 'zijde', z: D / 2, d: alu ? 6.6 : 9, doel: `doorgang voor de bout M${alu ? 6 : 8} van de deurplaat (pivot)` });
       else {
         gat({ p: G.buiten(tAx), vlak: 'zijde', z: D / 2, d: 20, doel: 'bovenpen van de pivot (de pen zit in de deur)' });

@@ -1816,12 +1816,12 @@ Ian: bij staal nooit een eigen kozijn. Ofwel taatsdeur (pot in de vloer, bovenpe
 - [ ] Cycles-render op CPU, deur half open; foto's naar Ian
 
 ## TD-01: taats FritsJurgens System One Slim (2026-12-10)
-- [ ] deuren.mjs: ZONDER_KOZIJN naar System One Slim (spleten 5/5/6/11, vloerplaat 80x40x9, lateiplaat 70x40x23, uitsparing 114 x 32,4, 2 x M6), bron fritsjurgens.com; vleugel 2383 hoog
-- [ ] Stuklijst, bestellijst, boringen: set System One Slim + 2 x M6 verzonken; pot, Pivotica, taatsplaten en ankerplaat weg
-- [ ] Werkwijze en montage: uitsparing onderregel, Top pivot Slim in de bovenregel, vloerplaat (2 of 4 pennen Ø8) te lood onder de lateiplaat
-- [ ] Prijsdocument: set als AANNAME (geen publieke prijs)
-- [ ] Schemaset: blad 1 en 2 de nieuwe delen, tabel 5/5/6/11 en as 100/105, blad 4 de gaten; notitie handleiding nakijken
-- [ ] Renderen (overlap 0), elk PNG bekijken; TD-01-tests en tsc; commit
+- [x] deuren.mjs: ZONDER_KOZIJN naar System One Slim (spleten 5/5/6/11, vloerplaat 80x40x9, lateiplaat 70x40x23, uitsparing 114 x 32,4, 2 x M6), bron fritsjurgens.com; vleugel 2383 hoog
+- [x] Stuklijst, bestellijst, boringen: set System One Slim + 2 x M6 verzonken; pot, Pivotica, taatsplaten en ankerplaat weg
+- [x] Werkwijze en montage: uitsparing onderregel, Top pivot Slim in de bovenregel, vloerplaat (2 of 4 pennen Ø8) te lood onder de lateiplaat
+- [x] Prijsdocument: set als AANNAME (geen publieke prijs)
+- [x] Schemaset: blad 1 en 2 de nieuwe delen, tabel 5/5/6/11 en as 100/105, blad 4 de gaten; notitie handleiding nakijken
+- [~] Renderen (overlap 0), elk PNG bekijken; TD-01-tests en tsc; commit
 
 ## Stalen deuren: nieuwe opbouw, Blender-renders in lagen, video's (2026-12-10)
 Ian: alle stalen deuren met de nieuwe opbouw; in de tool RAL-kleur, glas en structuur kiezen op Blender-beelden (lagen per deur); video's 16:9, 9:16 en een kleurwissel-clip; eerst 5 populaire stijlen.

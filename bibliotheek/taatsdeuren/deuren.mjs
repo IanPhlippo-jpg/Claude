@@ -303,30 +303,47 @@ export const MATEN = {
 
 // ---------------------------------------------------------------- zonder kozijn (Ian, 2026-12-08)
 /**
- * Ian: een stalen deur krijgt nooit een eigen kozijn. Ofwel een taatsdeur rechtstreeks in de opening (de pot in de
- * afgewerkte vloer, de bovenpen in een stalen ankerplaat in de latei of het plafond), ofwel scharnieren in een bestaand
+ * Ian: een stalen deur krijgt nooit een eigen kozijn. Ofwel een taatsdeur rechtstreeks in de opening (de vloerplaat op
+ * de afgewerkte vloer, de bovenpen in een lateiplaat in de latei of het plafond), ofwel scharnieren in een bestaand
  * kozijn (later). Eerst enkel TD-01 Strak in koker 40x40 met een pivot; de andere stijlen en systemen volgen: zet ze in
  * 'stijlen' en 'systemen' (het ontwerp, de lijsten en de tekeningen lezen o.zonderKozijn).
- * Spleten (bron): Argenta Pivotica Pro E 150, montagehandleiding 91500150.9 V1.1 06/2023
- * (web.ostermann.eu/mamdata/PDF_Daten/533_Pivotbänder/MA_Pivotica_Pro_E_150kg.pdf) en de Pivotica Pro-handleiding
- * L6000118 08/16 (media.trenois.com): 13 mm onder de deur; boven A = 6 ± 1 mm met het lateideel (4 ± 1 met het
- * plafonddeel); opzij X = 4 aan de scharnierkant en Y = 3 aan de sluitkant bij een (de)centrale as op ten minste 92,5 mm
- * uit de scharnierkant. Hier opzij 5 en 5: AANNAME, + 1 en + 2 op de fiche voor een gepleisterde dag en de poedercoat.
- * Draaicirkel aan de scharnierkant: sqrt(100² + 20²) - 100 = 2,0 mm < 5 (de hoek van de koker raakt de muur niet).
- * Let op (2026-12-08): de Pivotica Pro E heeft de sluiter in de deur (uitsparing 212 x 40 x 101 onderaan, deur 50-70
- * dik) en een vloerplaatje op de vloer; dat past niet in een koker 40x40. Ian wil een pot in de vloer: de maten van de
- * pot hieronder zijn een AANNAME tot de pivot gekozen is.
+ * Taats (Ian, 2026-12-10): FritsJurgens System One Slim (zie SLIM), in de plaats van de Argenta Pivotica en de pot in de
+ * vloer. Spleten: onder = de ondersnijding van de vloerplaat (11), boven 4-10 volgens FritsJurgens (hier 6), opzij 5 en 5
+ * (AANNAME, zoals voorheen). Draaicirkel aan de scharnierkant: sqrt(100² + 20²) - 100 = 2,0 mm < 5.
  */
+/**
+ * FritsJurgens System One Slim (Ian, 2026-12-10). Bron: https://www.fritsjurgens.com/pivot-hinge/system-one-slim en
+ * https://www.fritsjurgens.com/pivot-hinge/system-one: voor stalen of aluminium kokers vanaf 40x20x2 (hier 40x40x2),
+ * enkel binnendeuren, klasse C, tot 209 kg naargelang de deurbreedte, dubbelwerkend, vrij zwaaiend 360°, niet
+ * zelfsluitend, geen vaste standen; complete set art.nr. BP.One.SL.C.X.XX. De montagehandleiding (PDF) kon niet gelezen
+ * worden: de plaats van de 2 gaten M6, de bevestiging van de Top pivot Slim in de bovenregel en het gatenpatroon van
+ * de lateiplaat zijn AANNAME (zie 'aanname'). Maten volgens de montagehandleiding nakijken.
+ */
+export const SLIM = {
+  naam: 'FritsJurgens System One Slim', art: 'BP.One.SL.C.X.XX', klasse: 'C', maxKg: 209,
+  bron: 'https://www.fritsjurgens.com/pivot-hinge/system-one-slim; https://www.fritsjurgens.com/pivot-hinge/system-one',
+  gebruik: 'binnendeur, vrij zwaaiend 360°, niet zelfsluitend',
+  // de bottom pivot schuift in een uitsparing in de onderwand van de onderregel en zit vast met 2 bouten M6 verzonken
+  onder: { l: 137, b: 32, h: 18, uitsparing: [114, 32.4] },
+  // AANNAME: de uitsparing midden op de taatsas; de 2 gaten M6 (Ø6,6 ⌵ Ø12,4) in de onderwand net voorbij de uitsparing,
+  // op 64 links en rechts van de as, in de uiteinden van de pivot (137 lang)
+  bout: { m: 'M6', n: 2, d: 6.6, verz: 12.4, uitAs: 64, naam: 'Bout M6 x 12 verzonken, inbus (ISO 10642)' },
+  // Top pivot Slim: 18 hoog, schuift in de bovenregel; telescopische pen Ø15 draait 19,5 uit (± 5 regelbaar)
+  boven: { h: 18, l: 100, pen: 15, uit: 19.5, stel: 5, gat: 16 }, // l en het gat Ø16 in de bovenwand: AANNAME
+  // vloerplaat vierkant, niet regelbaar: 80 x 40 x 9 op de vloer (geen uitsparing), ondersnijding 11, 2 of 4 pennen Ø8
+  vloerplaat: { l: 80, b: 40, t: 9, onder: 11, pen: 8, pennen: '2 of 4' },
+  // lateiplaat 70 x 40 x 23 (RVS of zwart), gelijk met de onderkant van de latei ingelaten; 2 betonschroeven: AANNAME
+  latei: { l: 70, b: 40, t: 23, ankers: 2, afstand: 50, ankerNaam: 'betonschroef 7,5 x 80 verzonken (of chemisch anker M8)' },
+  aanname: ['plaats van de 2 gaten M6 in de onderregel (64 links en rechts van de as) en de uitsparing midden op de as', 'bevestiging van de Top pivot Slim in de bovenregel, zijn lengte (100) en het gat Ø16 voor de pen', 'gatenpatroon van de lateiplaat (2 betonschroeven op 50)', 'prijs van de set (geen publieke prijs)'],
+  noot: 'maten volgens montagehandleiding FritsJurgens System One Slim nakijken',
+};
 export const ZONDER_KOZIJN = {
   stijlen: ['strak'],
   systemen: ['koker'],
-  spleet: { scharnier: 5, sluit: 5, boven: 6, vloer: 13 },
-  asMin: 92.5, // fiche: as ten minste 92,5 uit de scharnierkant
-  bron: 'Argenta Pivotica Pro E 150, handleiding 91500150.9 V1.1 06/2023 (13 onder, 6 ± 1 boven, X 4 / Y 3, as ≥ 92,5); opzij 5: AANNAME',
-  // de pot in de afgewerkte vloer (chape): uitsparing Ø x diep, bovenkant pot = afgewerkte vloer (AANNAME, volgens de fiche van de pot)
-  pot: { d: 65, diep: 40, aanname: true },
-  // ankerplaat bovenlager in de latei of het plafond: lasergesneden, met de glijbus Ø19,2 voor de bovenpen Ø19 en 2 ankers M8
-  latei: { b: 40, l: 160, t: 10, bus: 19.2, anker: 9, verz: 18, afstand: 120, ankerNaam: 'betonschroef 7,5 x 80 verzonken (of chemisch anker M8)', aanname: true },
+  spleet: { scharnier: 5, sluit: 5, boven: 6, vloer: SLIM.vloerplaat.onder },
+  asMin: 70, // FritsJurgens: het draaipunt van 70 mm tot het midden van de deur
+  bron: `${SLIM.naam} (${SLIM.bron}): onder 11 (ondersnijding vloerplaat), boven 4-10 (hier 6), as van 70 tot het midden (hier 100); opzij 5: AANNAME`,
+  taats: SLIM,
 };
 /** komt deze deur zonder kozijn? (eerst enkel de stijlen en systemen in ZONDER_KOZIJN, met een pivot) */
 export const zonderKozijn = (stijl, sysKey, scharnier) => ZONDER_KOZIJN.stijlen.includes(stijl.id) && ZONDER_KOZIJN.systemen.includes(sysKey) && scharnierSoort(scharnier) !== 'verdekt';
@@ -693,10 +710,10 @@ export function lijsten(o) {
   for (const v of o.vleugels) {
     if (!sys.alu) staaf('greep voor en achter', 'rond25', MATEN.greep.lengte, 2, 'uiteinden rond slijpen; 2 gaten M8 per greep');
     if (o.scharnier === 'verdekt' && !sys.koop) staaf('kozijn: aanslag (boven en 2 zijden)', 'plat15x4', 2 * v.H + v.B, 1, 'op het kozijn gelast, de deur valt ertegen');
-    else if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'taatsplaat onder', { wat: 'taatsplaat onder (in de onderregel)', vorm: 'plaat', b: 36, l: 220, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: '2 x M8 tappen (boor Ø6,8) op 40 en 180' });
-    if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'taatsplaat boven', { wat: 'taatsplaat boven (in de bovenregel)', vorm: 'plaat', b: 36, l: 140, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø20 voor de bovenpen' });
-    if (o.scharnier !== 'verdekt' && !sys.pivot && o.zonderKozijn) { const Lt = ZONDER_KOZIJN.latei; voeg(laser, 'ankerplaat latei', { wat: 'ankerplaat bovenlager (in de latei of het plafond)', vorm: 'plaat', b: Lt.b, l: Lt.l, t: Lt.t, n: 1, mat: `S235, plaat ${Lt.t} mm`, opm: `boring Ø${String(Lt.bus).replace('.', ',')} (glijbus voor de pen Ø19) in het midden; 2 x Ø${Lt.anker} ⌵ Ø${Lt.verz} op ${Lt.afstand} voor de ankers` }); }
-    else if (o.scharnier !== 'verdekt' && !sys.pivot) voeg(laser, 'busplaat bovenpen', { wat: 'busplaat bovenpen (glijbus in het kozijn)', vorm: 'plaat', b: 30, l: 30, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø19,2 (glijbus voor de pen Ø19)' });
+    // zonder kozijn (TD-01): de FritsJurgens System One Slim is een koopset; geen taatsplaten, geen ankerplaat of busplaat
+    else if (o.scharnier !== 'verdekt' && !sys.pivot && !o.zonderKozijn) voeg(laser, 'taatsplaat onder', { wat: 'taatsplaat onder (in de onderregel)', vorm: 'plaat', b: 36, l: 220, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: '2 x M8 tappen (boor Ø6,8) op 40 en 180' });
+    if (o.scharnier !== 'verdekt' && !sys.pivot && !o.zonderKozijn) voeg(laser, 'taatsplaat boven', { wat: 'taatsplaat boven (in de bovenregel)', vorm: 'plaat', b: 36, l: 140, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø20 voor de bovenpen' });
+    if (o.scharnier !== 'verdekt' && !sys.pivot && !o.zonderKozijn) voeg(laser, 'busplaat bovenpen', { wat: 'busplaat bovenpen (glijbus in het kozijn)', vorm: 'plaat', b: 30, l: 30, t: 8, n: 1, mat: 'S235, plaat 8 mm', opm: 'boring Ø19,2 (glijbus voor de pen Ø19)' });
     if (!sys.alu) voeg(laser, 'greephouder', { wat: 'greephouder (afstandsstuk)', vorm: 'plaat', b: 25, l: 40, t: 10, n: o.stijl.vleugels === 2 ? 2 : 2, mat: 'S235, plaat 10 mm', opm: 'boring M8 voor de greep' });
   }
   return { zaag, laser, glas };

@@ -2,14 +2,16 @@
 // A3-bladen, zonder lasbladen en zonder prijzen.
 //   1. explosieBlad: de echte deur uit elkaar in isometrie (1:15, uit de 3D-vorm van elk stuk: dezelfde lengtes en
 //      versteken als het zaagschema), montagelijnen, ballonnen, de stuklijst en een hoek in isometrie (1:2).
-//   2. samenBlad: de deur samengebouwd in de opening (isometrie, muur, latei en vloer dun aangeduid, taatsas, pot en
-//      ankerplaat) en het vooraanzicht 1:20 met de hoofdmaten (ISO 129-1) en de tabel met spleten, taatsas en greep.
+//   2. samenBlad: de deur samengebouwd in de opening (isometrie, muur, latei en vloer dun aangeduid, taatsas, vloerplaat
+//      en lateiplaat van de FritsJurgens System One Slim) en het vooraanzicht 1:20 met de hoofdmaten (ISO 129-1) en de
+//      tabel met spleten, taatsas, greep en taats.
 //   3. doorsnedeBlad: doorsnede A-A (3:1) met alle diepten en zichtlijnen, detail X (5:1) van de verborgen schroef en
 //      detail Y (5:1) van het glasblokje, met ballonnen en legende.
-//   4. zaagBlad: de zaaglijst per stuk, het bestellen in staven van 3 m en het zaagplan per staaf.
+//   4. zaagBlad: de zaaglijst per stuk, het bestellen in staven van 3 m, het zaagplan per staaf en de voorbereiding van
+//      de regels voor de taats (uitsparing en gaten).
 // Elk aanzicht heeft zijn eigen vak (<g data-vak data-box="x y b h">): de controle bij het renderen kijkt na dat niets
 // uit zijn vak loopt en dat geen tekst een andere tekst of een lijn raakt. Werkt in Node (PDF) en in de browser.
-import { MATEN, ZONDER_KOZIJN, OPBOUW_IAN, lagenIan } from './deuren.mjs';
+import { MATEN, ZONDER_KOZIJN, OPBOUW_IAN, SLIM, lagenIan } from './deuren.mjs';
 import { stuklijst } from './stuklijst.mjs';
 import { zaagplan, ZAAGSNEDE } from './bestel.mjs';
 import { W, H, tabel, titelblok, esc } from './blad.mjs';
@@ -83,7 +85,7 @@ function verstekKader(B, Hh, r0, b) {
  */
 function deurDelen(o, nr, ex) {
   const v = o.vleugels[0], B = v.B, Hh = v.H, k = o.sys.kader.zicht, D = o.sys.kader.diepte, A = OPBOUW_IAN, sp = A.achterkader.speling, lg = lagenIan(o.glasDikte ?? 8.8, D);
-  const Lt = ZONDER_KOZIJN.latei, pot = ZONDER_KOZIJN.pot, S = ZONDER_KOZIJN.spleet, G = MATEN.greep, ax = MATEN.taats, uit = [];
+  const Z = SLIM, Lt = Z.latei, vp = Z.vloerplaat, S = ZONDER_KOZIJN.spleet, G = MATEN.greep, ax = MATEN.taats, zc = D / 2, uit = [];
   const deel = (id, n, lichamen, kleur, weg, waar, extra = {}) => uit.push({ id, nr: n, lichamen: lichamen.map((l) => verschuif(l, weg)), kleur, verstekKleur: VERSTEK, weg, waar, ...extra });
   const holte = (l, t, gaten) => Object.assign(l, { hol: t, gaten });
   // 1. de kokers 40x40x2 in verstek, uit hun hoek; het getapte gat M4 in het midden van de binnenwand
@@ -117,17 +119,18 @@ function deurDelen(o, nr, ex) {
   const xg = B - G.afstand, yg = G.hoogte - v.y, y0 = yg - G.lengte / 2;
   deel('greep', nr.greep, [cilinder('y', xg, -(G.voet + G.d / 2), G.d / 2, y0, y0 + G.lengte, G.d / 2, 18)], STAAL, [0, 0, -ex.Zg], [xg, yg, -(G.voet + G.d / 2)]);
   for (const [i, yy] of [[0, y0 + 80], [1, y0 + G.lengte - 80]]) deel(`houder-${i}`, nr.houder, [doos(xg - 12.5, xg + 12.5, yy - 5, yy + 5, -G.voet, 0)], AANSLAG, [0, 0, -ex.Zh], [xg, yy, -G.voet / 2]);
-  // 7. de taatsas: taatsplaat onder, 2 bouten M8, pot met as; taatsplaat boven, bovenpen, ankerplaat met 2 ankers
-  deel('tonder', nr.tOnder, [doos(ax - 60, ax + 160, 2, 10, 2, D - 2)], AANSLAG, [0, -ex.E3, 0], [ax + 50, 6, D / 2]);
-  for (const [i, xb] of [[0, ax - 20], [1, ax + 120]]) deel(`bout-${i}`, nr.bout, [cilinder('y', xb, D / 2, 4, -20, 0, 4, 12), cilinder('y', xb, D / 2, 7, -25, -20, 7, 12)], '#5b6166', [0, -ex.E3 - 110, 0], [xb, 0, D / 2]);
-  deel('pot', nr.pivot, [cilinder('y', ax, D / 2, pot.d / 2, -S.vloer - pot.diep, -S.vloer, pot.d / 2, 24), cilinder('y', ax, D / 2, 10, -S.vloer, -1, 10, 16)], '#d5d9dc', [0, -ex.E4, 0], [ax, -S.vloer, D / 2]);
-  deel('tboven', nr.tBoven, [doos(ax - 40, ax + 100, Hh - 10, Hh - 2, 2, D - 2)], AANSLAG, [0, ex.E3, 0], [ax + 30, Hh - 6, D / 2]);
-  deel('bovenpen', nr.pivot, [cilinder('y', ax, D / 2, 9.5, Hh - 30, Hh + S.boven + 8, 9.5, 16)], '#d5d9dc', [0, ex.E3 + 150, 0], [ax, Hh - 30, D / 2]);
-  const yl = Hh + S.boven, lp = doos(ax - Lt.l / 2, ax + Lt.l / 2, yl, yl + Lt.t, 0, Lt.b);
-  lp.gaten = [{ p: [ax, yl + Lt.t, D / 2], n: [0, 1, 0], r: Lt.bus / 2, vul: '#fff' }, ...[-1, 1].map((sg) => ({ p: [ax + (sg * Lt.afstand) / 2, yl + Lt.t, D / 2], n: [0, 1, 0], r: Lt.verz / 2, r2: Lt.anker / 2, vul: '#fff' }))];
-  deel('latei', nr.latei, [lp], AANSLAG, [0, ex.E4, 0], [ax, yl, D / 2]);
-  for (const [i, sg] of [[0, -1], [1, 1]]) deel(`anker-${i}`, nr.anker, [cilinder('y', ax + (sg * Lt.afstand) / 2, D / 2, 3.75, yl + Lt.t - 80, yl + Lt.t - 4, 3.75, 12), cilinder('y', ax + (sg * Lt.afstand) / 2, D / 2, 3.75, yl + Lt.t - 4, yl + Lt.t, 7.5, 12)], '#5b6166', [0, ex.E4 + 170, 0], [ax + (sg * Lt.afstand) / 2, yl + Lt.t, D / 2]);
-  deel('dop', nr.dop, [cilinder('z', ax + 22, Hh - 20, 4, D, D + 6, 4, 12)], '#333', [0, ex.E1, ex.Zd ?? 420], [ax + 22, Hh - 20, D]);
+  // 7. de taats FritsJurgens System One Slim (Ian, 2026-12-10): de bottom pivot in de uitsparing van de onderregel met 2
+  // bouten M6 verzonken (plaats AANNAME), de vloerplaat op de vloer; de Top pivot Slim in de bovenregel (lengte AANNAME)
+  // met de pen Ø15 uitgedraaid in de lateiplaat, die gelijk met de onderkant in de latei zit (2 betonschroeven: AANNAME)
+  const PIV = '#b9c1c8', [ul] = Z.onder.uitsparing, hb = Z.onder.b / 2;
+  deel('vloerplaat', nr.slim, [doos(ax - vp.l / 2, ax + vp.l / 2, -S.vloer, -S.vloer + vp.t, zc - vp.b / 2, zc + vp.b / 2), cilinder('y', ax, zc, 6, -S.vloer + vp.t, -0.5, 6, 16)], PIV, [0, -ex.E4, 0], [ax, -S.vloer, zc]);
+  deel('slimonder', nr.slim, [doos(ax - ul / 2, ax + ul / 2, 0, 2, zc - hb, zc + hb), doos(ax - Z.onder.l / 2, ax + Z.onder.l / 2, 2, Z.onder.h, zc - hb, zc + hb)], PIV, [0, -ex.E3, 0], [ax, 0, zc]);
+  for (const [i, sg] of [[0, -1], [1, 1]]) { const xb = ax + sg * Z.bout.uitAs; deel(`bout-${i}`, nr.bout, [cilinder('y', xb, zc, Z.bout.verz / 2, -1.3, 2, 3, 12), cilinder('y', xb, zc, 3, 2, 12, 3, 12)], '#5b6166', [0, -ex.E3 - 60, 0], [xb, 0, zc]); }
+  deel('slimboven', nr.slim, [doos(ax - Z.boven.l / 2, ax + Z.boven.l / 2, Hh - 2 - Z.boven.h, Hh - 2, zc - hb, zc + hb), cilinder('y', ax, zc, Z.boven.pen / 2, Hh - 2, Hh + Z.boven.uit, Z.boven.pen / 2, 16)], PIV, [0, ex.E3, 0], [ax, Hh - 2 - Z.boven.h, zc]);
+  const yl = Hh + S.boven, lp = doos(ax - Lt.l / 2, ax + Lt.l / 2, yl, yl + Lt.t, zc - Lt.b / 2, zc + Lt.b / 2);
+  lp.gaten = [-1, 1].map((sg) => ({ p: [ax + (sg * Lt.afstand) / 2, yl + Lt.t, zc], n: [0, 1, 0], r: 3.9, vul: '#fff' }));
+  deel('lateiplaat', nr.slim, [lp], PIV, [0, ex.E4, 0], [ax, yl, zc]);
+  for (const [i, sg] of [[0, -1], [1, 1]]) { const xa = ax + (sg * Lt.afstand) / 2; deel(`anker-${i}`, nr.anker, [cilinder('y', xa, zc, 7.5, yl, yl + 4, 3.75, 12), cilinder('y', xa, zc, 3.75, yl + 4, yl + 80, 3.75, 12)], '#5b6166', [0, ex.E4 + 120, 0], [xa, yl, zc]); }
   return uit;
 }
 
@@ -135,7 +138,7 @@ function deurDelen(o, nr, ex) {
  * ballonnen langs de rand van een vak (kolommen links en rechts, rijen boven en onder); de wijslijn gaat naar een punt op
  * een zichtbaar vlak van het deel en kruist geen ander deel, geen ander vlak van hetzelfde deel en geen andere wijslijn.
  */
-function plaatsBallonnen(items, alle, box, extraVrij = []) {
+function plaatsBallonnen(items, alle, box, extraVrij = [], nTag = 0) {
   const [bx0, by0, bx1, by1] = box, r = 2.8, gebruikt = [], leiders = [], uit = [];
   const rand = [], binnenin = [];
   const vlakken = alle.flatMap((p) => p.vlakken.map((vl) => ({ id: p.id, vl })));
@@ -149,7 +152,7 @@ function plaatsBallonnen(items, alle, box, extraVrij = []) {
   });
   for (let y = by0 + 6; y <= by1 - 6; y += 2.5) for (let x = bx0 + 6; x <= bx1 - 6; x += 2.5) binnenin.push([x, y]);
   const segAfst = (g, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((g[0] - a[0]) * dx + (g[1] - a[1]) * dy) / l2)); return Math.hypot(a[0] + t * dx - g[0], a[1] + t * dy - g[1]); };
-  const vrij = (s) => !vlakken.some(({ vl }) => binnenVeelhoek(s, vl) || vl.some((q, i) => segAfst(s, q, vl[(i + 1) % vl.length]) < r + 1.2)) && !gebruikt.some((g) => Math.hypot(g[0] - s[0], g[1] - s[1]) < 2 * r + 1.5) && !extraVrij.some((g) => segAfst(s, g[0], g[1]) < r + 0.8);
+  const vrij = (s) => !vlakken.some(({ vl }) => binnenVeelhoek(s, vl) || vl.some((q, i) => segAfst(s, q, vl[(i + 1) % vl.length]) < r + 1.2)) && !gebruikt.some((g) => Math.hypot(g[0] - s[0], g[1] - s[1]) < 2 * r + 1.5) && !extraVrij.some((g, i) => segAfst(s, g[0], g[1]) < r + (i < nTag ? 2.4 : 0.8)); // '45°': de hele tekst vrij
   const kruist = (a, b, c, d) => { const o = (p, q, s) => (q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
   const afstand = (g, e, q) => { const dx = q[0] - e[0], dy = q[1] - e[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((g[0] - e[0]) * dx + (g[1] - e[1]) * dy) / l2)); return Math.hypot(e[0] + t * dx - g[0], e[1] + t * dy - g[1]); };
   for (const it of items) {
@@ -220,7 +223,7 @@ function explosieAanzicht(o, nr, box, opts = {}) {
     const van = [x.waar[0] + x.weg[0], x.waar[1] + x.weg[1], x.waar[2] + x.weg[2]];
     if (x.schroef) { const gat = [x.waar[0] + x.schroef[0], x.waar[1] + x.schroef[1], x.waar[2] + x.schroef[2]]; el.push(lijn(van, gat), lijn(gat, x.waar)); } else el.push(lijn(van, x.waar));
   }
-  el.push(lijn([MATEN.taats, -ex.E4 - 120, 20], [MATEN.taats, v.H + ex.E4 + 380, 20], ` stroke="#b00"${HART}`));
+  el.push(lijn([MATEN.taats, -ex.E4 - 120, 20], [MATEN.taats, v.H + ex.E4 + 250, 20], ` stroke="#b00"${HART}`));
   const { svg: deelSvg, schermDelen } = tekenDelen(cam, delenD, naar, { lijn: 0.3, lijnGlad: 0.2 });
   el.push(deelSvg);
   // '45°' in de open hoek tussen een staander en een regel (de 4 versteken van de koker)
@@ -233,12 +236,16 @@ function explosieAanzicht(o, nr, box, opts = {}) {
   // één ballon per positie en per soort stuk
   const items = [], gezien = new Map();
   for (const x of delenD.filter((q) => !q.doorzichtig && (!opts.alleen || opts.alleen.includes(q.id.split('-')[0])))) { const k2 = `${x.nr}|${x.id.split('-')[0]}`; if (gezien.has(k2)) gezien.get(k2).ids.push(x.id); else { const it = { nr: x.nr, ids: [x.id] }; gezien.set(k2, it); items.push(it); } }
-  const geplaatst = plaatsBallonnen(items, schermDelen, [bx0, by0, bx1, by1], [...tags.map(([a, b]) => [a, b]), ...montage]);
+  const geplaatst = plaatsBallonnen(items, schermDelen, [bx0, by0, bx1, by1], [...tags.map(([a, b]) => [a, b]), ...montage], tags.length);
   for (const b of geplaatst) if (!b.mislukt) el.push(ballon(b.a[0], b.a[1], b.s[0], b.s[1], b.nr));
   // samengebouwd: het glas en de greep liggen binnen het kader; hun ballon staat op het glas, met een korte wijslijn
   if (heel) {
     const G = MATEN.greep, xg = v.B - G.afstand, yg = G.hoogte - v.y;
     if (geplaatst.some((b) => b.mislukt && b.nr === nr.ruit)) { const q = pap([v.B * 0.35, v.H * 0.62, 20]), w = pap([v.B * 0.35 + 90, v.H * 0.62 - 120, 20]); el.push(ballon(w[0], w[1], q[0], q[1], nr.ruit)); }
+    // de taats (System One Slim): de vloerplaat onder de vleugel en de lateiplaat in de latei, ballon links ervan
+    const S = ZONDER_KOZIJN.spleet, ax = MATEN.taats, yl = v.H + S.boven, zc = o.sys.kader.diepte / 2;
+    if (geplaatst.some((b) => b.mislukt && b.ids.includes('lateiplaat'))) { const a = pap([ax - 20, yl + 12, zc - SLIM.latei.b / 2]), q = pap([ax - 420, yl + 330, 0]); el.push(ballon(a[0], a[1], q[0], q[1], nr.slim)); }
+    if (geplaatst.some((b) => b.mislukt && b.ids.includes('vloerplaat'))) { const a = pap([ax - 25, -S.vloer + 4, zc - SLIM.vloerplaat.b / 2]), q = pap([ax - 420, -S.vloer - 260, 0]); el.push(ballon(a[0], a[1], q[0], q[1], nr.slim)); }
     if (geplaatst.some((b) => b.mislukt && b.nr === nr.greep)) { const a = pap([xg, yg + 250, -(G.voet + G.d / 2)]), q = pap([xg - 330, yg + 420, 20]); el.push(ballon(a[0], a[1], q[0], q[1], nr.greep)); }
   }
   return { svg: el.join(''), mislukt: geplaatst.filter((b) => b.mislukt).map((b) => b.nr), schaal, pap };
@@ -279,7 +286,7 @@ function hoekAanzicht(o, nr, box) {
   return el.join('');
 }
 
-/** vooraanzicht 1:20 met de hoofdmaten volgens ISO 129-1 en de tabel met spleten, taatsas, greep en pot */
+/** vooraanzicht 1:20 met de hoofdmaten volgens ISO 129-1 en de tabel met spleten, taatsas, greep en taats */
 function hoofdmaten(o, box) {
   const [bx0, by0] = box, v = o.vleugels[0], s = 1 / 20, S = ZONDER_KOZIJN.spleet, G = MATEN.greep, el = [];
   const x0 = bx0 + 28, y0 = by0 + 146, X = (x) => x0 + x * s, Y = (y) => y0 - y * s, ax = v.x + MATEN.taats, xg = v.x + v.B - G.afstand;
@@ -288,6 +295,9 @@ function hoofdmaten(o, box) {
   el.push(L(X(-150), Y(0), X(o.B + 150), Y(0), 0.45));
   el.push(R(X(v.x), Y(v.y + v.H), v.B * s, v.H * s, '#3a3e42', 0.2), R(X(v.x + 60), Y(v.y + v.H - 60), (v.B - 120) * s, (v.H - 120) * s, GLAS, 0.12));
   el.push(R(X(xg) - 0.6, Y(G.hoogte + G.lengte / 2), 1.25, G.lengte * s, '#111', 0.05));
+  // de vloerplaat op de vloer en de lateiplaat in de latei (System One Slim), op de taatsas
+  const Z = SLIM;
+  el.push(R(X(ax - Z.vloerplaat.l / 2), Y(Z.vloerplaat.t), Z.vloerplaat.l * s, Z.vloerplaat.t * s, '#111', 0.1), R(X(ax - Z.latei.l / 2), Y(o.H + Z.latei.t), Z.latei.l * s, Z.latei.t * s, '#8a9299', 0.1));
   el.push(L(X(ax), Y(-150), X(ax), Y(o.H + 150) + 0.5, 0.2, ` stroke="#b00"${HART}`));
   el.push(maatH([X(0), Y(o.H + 150)], [X(o.B), Y(o.H + 150)], Y(o.H + 150) - 8, `opening ${o.B}`, 3.5));
   el.push(maatV([X(-150), Y(0)], [X(-150), Y(o.H)], X(-150) - 8, `opening ${o.H}`, 3.5));
@@ -295,12 +305,13 @@ function hoofdmaten(o, box) {
   el.push(maatH([X(v.x), Y(0)], [X(v.x + v.B), Y(0)], Y(0) + 17, `vleugel ${Math.round(v.B)}`, 3.5));
   el.push(maatV([X(o.B + 150), Y(v.y)], [X(o.B + 150), Y(v.y + v.H)], X(o.B + 150) + 9, `vleugel ${Math.round(v.H)}`, 3.5));
   el.push(maatV([X(xg) - 0.8, Y(G.hoogte)], [X(xg) - 0.8, Y(0)], X(xg) - 6, `${G.hoogte}`));
-  const [tt] = tabel(bx0 + 1, y0 + 23, [['Spleten, taatsas, greep, pot', 100], ['mm', 16, 1]], [
-    ['spleet scharnierkant (muur - vleugel)', S.scharnier], ['spleet sluitkant', S.sluit], ['spleet boven (latei - vleugel)', S.boven], ['spleet onder (afgewerkte vloer)', S.vloer],
+  const [tt, th] = tabel(bx0 + 1, y0 + 22, [['Spleten, taatsas, greep, taats', 100], ['mm', 16, 1]], [
+    ['spleet scharnierkant (muur - vleugel)', S.scharnier], ['spleet sluitkant', S.sluit], ['spleet boven (latei - vleugel), 4-10', S.boven], ['spleet onder = ondersnijding vloerplaat', S.vloer],
     ['taatsas uit de vleugelrand / uit de muur', `${MATEN.taats} / ${Math.round(ax)}`], ['greep: hart boven de vloer', G.hoogte], ['greep: hart uit de sluitkant', G.afstand], ['greep: lengte, rond Ø25', G.lengte],
-    [`pot in de vloer Ø${ZONDER_KOZIJN.pot.d}, diepte (AANNAME)`, ZONDER_KOZIJN.pot.diep],
-  ], 4, 2.5);
-  el.push(tt);
+    [`taats: ${Z.naam},`, ''], [Z.gebruik, ''],
+    [`vloerplaat ${Z.vloerplaat.l} x ${Z.vloerplaat.b} op de vloer (geen uitsparing), dik`, Z.vloerplaat.t], [`lateiplaat ${Z.latei.l} x ${Z.latei.b}, in de latei ingelaten, dik`, Z.latei.t],
+  ], 3.8, 2.5);
+  el.push(tt, T(bx0 + 1, y0 + 22 + th + 4, `Let op: ${Z.noot}.`, 2.5, { vet: true }));
   return el.join('');
 }
 
@@ -308,9 +319,9 @@ function hoofdmaten(o, box) {
 function nummers(o, keuzes) {
   const d = delen(o, keuzes), regels = d.pos.filter((p) => /^Kader: (onder|boven)?regel/.test(p.naam));
   return { d, nr: {
-    staander: d.nr(/^Kader: staander/), regOnder: regels.find((p) => /Ø9/.test(p.opm))?.pos ?? '?', regBoven: regels.find((p) => /Ø20/.test(p.opm))?.pos ?? '?',
+    staander: d.nr(/^Kader: staander/), regOnder: regels.find((p) => /uitsparing/.test(p.opm))?.pos ?? '?', regBoven: regels.find((p) => /Ø16/.test(p.opm))?.pos ?? '?',
     aanslag: d.nr(/^Glasaanslag staand/), aanslagL: d.nr(/^Glasaanslag liggend/), achter: d.nr(/^Achterkader staand/), achterL: d.nr(/^Achterkader liggend/),
-    greep: d.nr(/^Greep/), houder: d.nr(/^Greephouder/), tOnder: d.nr(/^Taatsplaat onder/), tBoven: d.nr(/^Taatsplaat boven/), latei: d.nr(/^Ankerplaat/), ruit: d.nr(/^Ruit/), pivot: d.nr(/^Taatsscharnier/), schroef: d.nr(/^Schroef M4/), bout: d.nr(/^Bout M8/), blok: d.nr(/^Glasblokje/), anker: d.nr(/^Anker /), dop: d.nr(/^Afdekdopje/), kit: d.nr(/^Glaskit/),
+    greep: d.nr(/^Greep/), houder: d.nr(/^Greephouder/), ruit: d.nr(/^Ruit/), slim: d.nr(/^Taats FritsJurgens/), schroef: d.nr(/^Schroef M4/), bout: d.nr(/^Bout M6/), blok: d.nr(/^Glasblokje/), anker: d.nr(/^Anker /), kit: d.nr(/^Glaskit/),
   } };
 }
 const kop = (titel, sub) => vak('kop', 22, 11.5, 386, 13, T(24, 17, titel, 3.5, { vet: true }) + T(24, 22, sub, 2.5));
@@ -319,14 +330,14 @@ const schaalTekst = (s) => (s >= 1 ? `${Math.round(s)}:1` : `1:${Math.round(1 / 
 // ---------------------------------------------------------------- blad 1: explosietekening
 export function explosieBlad(o, keuzes = {}, meta = {}) {
   const el = [], { d, nr } = nummers(o, keuzes);
-  const E = [22, 26, 254, 252], ex = explosieAanzicht(o, nr, E, { rand: 8, ex: { E1: 110, E2: 90, Z1: 1050, Zg: 450, Zh: 220, E3: 120, E4: 200, Sb: 200, Zd: 300 } });
+  const E = [22, 26, 254, 252], ex = explosieAanzicht(o, nr, E, { rand: 8, ex: { E1: 110, E2: 90, Z1: 1050, Zg: 450, Zh: 220, E3: 160, E4: 245, Sb: 200, Zd: 300 } });
   el.push(kop(`Explosietekening ${o.stijl.naam} (TD-01): de deur uit elkaar`, `Isometrie ${schaalTekst(ex.schaal)}, van voren rechts boven. Streep-punt: waar het stuk komt (rood: taatsas). Roze vlak: verstek 45°. Kit: zie blad 3.`));
   el.push(vak('explosie', E[0], E[1], E[2] - E[0], E[3] - E[1], ex.svg));
   const kort = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
   const naam = (p) => p.naam.replace(/ \(pot, as en bovenpen\)/, ': pot, as, pen').replace(/ verzonken, zwart \(ISO 10642 inbus, of ISO 7046 kruis\)/, ' verzonken zwart').replace(/^Taatsscharnier Argenta /, 'Pivot ').replace(/^Anker betonschroef/, 'Betonschroef').replace(/ \(koker 310 ml\)/, '').replace(/ verzonken, inbus \(ISO 10642\)/, ' verzonken').replace(/ \(voor en achter\)/, ' voor + achter');
   const rijen = d.pos.map((p) => [String(p.pos), String(p.n), kort(naam(p), 40), p.L ? `L ${Math.round(p.L)}` : p.soort === 'inkoop' ? '' : p.maat, p.zagen ?? '']);
-  const [tt] = tabel(258, 30.5, [['Pos', 8, 1], ['n', 6, 1], ['Benaming', 78], ['Maat', 34], ['Zagen', 24]], rijen, 4.3, 2.5);
-  el.push(vak('stuklijst', 258, 26, 150, 97, T(258.5, 29, 'Stuklijst', 2.8, { vet: true }) + tt));
+  const [tt, th] = tabel(258, 30.5, [['Pos', 8, 1], ['n', 6, 1], ['Benaming', 78], ['Maat', 34], ['Zagen', 24]], rijen, 4.3, 2.5);
+  el.push(vak('stuklijst', 258, 26, 150, 97, T(258.5, 29, 'Stuklijst', 2.8, { vet: true }) + tt + T(258.5, 30.5 + th + 4.5, `Pos ${nr.slim}: ${SLIM.noot}.`, 2.5, { vet: true })));
   el.push(vak('hoek', 258, 124, 150, 128.5, T(259, 128.6, 'Detail hoek 1:2 (isometrie): de versteken', 2.8, { vet: true }) + hoekAanzicht(o, nr, [258, 130, 408, 240]) + T(259, 245.5, 'Schroef en getapt gat: in het midden van elke zijde (hier', 2.5) + T(259, 249.5, 'bij de hoek getekend). Roze vlak = verstek 45°.', 2.5)));
   el.push(titel(o, { ...meta, titel: `Explosietekening ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: `${schaalTekst(ex.schaal)} · 1:2` }));
   return svg(el.join('\n'));
@@ -335,8 +346,8 @@ export function explosieBlad(o, keuzes = {}, meta = {}) {
 // ---------------------------------------------------------------- blad 2: de deur samengebouwd in de opening
 export function samenBlad(o, keuzes = {}, meta = {}) {
   const el = [], { nr } = nummers(o, keuzes);
-  const E = [22, 26, 240, 252], iso = explosieAanzicht(o, nr, E, { heel: true, rand: 12, alleen: ['greep', 'pot', 'latei', 'glas', 'koker', 'bovenpen', 'houder'] });
-  el.push(kop(`De deur ${o.stijl.naam} (TD-01) samengebouwd in de opening`, `Isometrie ${schaalTekst(iso.schaal)}, van voren rechts boven: muur, latei en vloer dun aangeduid. Rood streep-punt: taatsas, 100 uit de vleugelrand (105 uit de muur).`));
+  const E = [22, 26, 240, 252], iso = explosieAanzicht(o, nr, E, { heel: true, rand: 12, alleen: ['greep', 'vloerplaat', 'lateiplaat', 'glas', 'koker', 'houder'] });
+  el.push(kop(`De deur ${o.stijl.naam} (TD-01) samengebouwd in de opening`, `Isometrie ${schaalTekst(iso.schaal)}, van voren rechts boven: muur, latei en vloer dun aangeduid. Rood streep-punt: taatsas, 100 uit de vleugelrand (105 uit de muur). Taats ${SLIM.naam}: vloerplaat op de vloer, lateiplaat in de latei.`));
   el.push(vak('samen', E[0], E[1], E[2] - E[0], E[3] - E[1], iso.svg));
   el.push(vak('voor', 244, 26, 164, 226, hoofdmaten(o, [244, 26, 408, 252])));
   el.push(titel(o, { ...meta, titel: `Deur samengebouwd ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: `${schaalTekst(iso.schaal)} · 1:20` }));
@@ -482,6 +493,20 @@ export function zaagBlad(o, keuzes = {}, meta = {}) {
   }
   plan0.push(T(24, y + 3.5, 'Rood = verstek 45°. Zaag eerst de langste stukken.', 2.5, { kleur: '#333' }));
   el.push(vak('zaagplan', 22, y0 - 1, 386, y - y0 + 7, plan0.join('')));
+  // de voorbereiding van de regels voor de taats FritsJurgens System One Slim (plaatsen: AANNAME, handleiding nakijken)
+  if (o.zonderKozijn) {
+    const Z = SLIM, regel = (re) => pos.find((p) => /^Kader: (onder|boven)regel/.test(p.naam) && re.test(p.opm))?.pos ?? '?';
+    const ax = MATEN.taats, [ul, ub] = Z.onder.uitsparing, yt = y + 9;
+    const r = [
+      [`Taats ${Z.naam}: de regels na het zagen (Gaten na het zagen), voor het lassen`, true],
+      [`Pos ${regel(/uitsparing/)} onderregel: uitsparing ${gk(ul)} x ${gk(ub)} in de onderwand, midden op de taatsas (${ax} uit het eind, lange kant van het verstek: ${ax - ul / 2} tot ${ax + ul / 2}).`],
+      [`   2 x Ø${gk(Z.bout.d)} ⌵ Ø${gk(Z.bout.verz)} x 90° in de onderwand op ${ax - Z.bout.uitAs} en ${ax + Z.bout.uitAs} uit het eind (AANNAME), voor 2 bouten ${Z.bout.m} verzonken in de bottom pivot.`],
+      [`Pos ${regel(/Ø16/)} bovenregel: Ø${Z.boven.gat} in de bovenwand op ${ax} uit het eind, voor de pen Ø${Z.boven.pen} van de Top pivot Slim (Ø${Z.boven.gat}: AANNAME). De Top pivot Slim`],
+      [`   (${Z.boven.h} hoog) schuift in de bovenregel; hoe hij erin gaat en vastzit: volgens de handleiding (AANNAME). Pivots niet mee in de oven van de coater.`],
+      [`Maten volgens montagehandleiding ${Z.naam} nakijken.`, true],
+    ];
+    el.push(vak('taats', 22, yt - 1, 190, r.length * 4.4 + 4, r.map(([t, v], i) => T(t.startsWith(' ') ? 28 : 24, yt + 2.8 + i * 4.4, t.trim(), 2.5, { vet: !!v })).join('')));
+  }
   el.push(titel(o, { ...meta, titel: `Zaagschema ${o.stijl.naam} · opening ${o.B} x ${o.H}`, schaal: '' }));
   return svg(el.join('\n'));
 }

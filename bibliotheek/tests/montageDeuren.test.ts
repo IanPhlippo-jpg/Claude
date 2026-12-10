@@ -86,12 +86,20 @@ describe('gaten in de stukken (boringen.mjs)', () => {
   it('de pivot: doorgang in de onderregel, Ø20 in de bovenregel en in het kozijn, recht boven elkaar', () => {
     for (const sys of ['auto', 'aanvraag']) {
       const o = maak('strak', sys), { posities } = stuklijst(o, {});
-      expect(tel(posities, /^Kader: (boven)?regel/, (b) => b.d === 20)).toBe(1);
-      const boven = posities.find((p) => /^Kader/.test(p.naam) && p.gaten?.some((b) => b.d === 20)).gaten.find((b) => b.d === 20);
+      // zonder kozijn (TD-01, Ian 2026-12-10): FritsJurgens System One Slim; de pen Ø15 door Ø16 in de bovenregel en de
+      // uitsparing 114 x 32,4 in de onderregel, allebei op de as; de set staat op de as
+      const pd = o.zonderKozijn ? 16 : 20;
+      expect(tel(posities, /^Kader: (boven)?regel/, (b) => b.d === pd)).toBe(1);
+      const boven = posities.find((p) => /^Kader/.test(p.naam) && p.gaten?.some((b) => b.d === pd)).gaten.find((b) => b.d === pd);
       const v = o.vleugels[0], ax = v.x + 100;
       expect(Math.min(boven.u, v.B - boven.u) + v.x).toBeCloseTo(ax, 0);
-      // zonder kozijn (TD-01, 2026-12-08): de bus zit in de ankerplaat in de latei, recht boven de pot
-      if (o.zonderKozijn) { const ap = posities.find((p) => /^Ankerplaat/.test(p.naam)); expect(ap.plaats[0]).toBeCloseTo(ax, 0); expect(ap.vorm.gaten.some((g: number[]) => g[2] === 19.2)).toBe(true); continue; }
+      if (o.zonderKozijn) {
+        const ui = posities.find((p) => /^Kader: onderregel/.test(p.naam)).gaten.find((b) => b.rechthoek);
+        expect(ui.rechthoek).toEqual([114, 32.4]); expect(Math.min(ui.u, v.B - ui.u) + v.x).toBeCloseTo(ax, 0);
+        expect(posities.find((p) => /^Taats FritsJurgens System One Slim/.test(p.naam)).plaats[0]).toBeCloseTo(ax, 0);
+        expect(posities.some((p) => /^Ankerplaat/.test(p.naam))).toBe(false);
+        continue;
+      }
       expect(tel(posities, /^Kozijn: bovenregel/, (b) => b.d === 20)).toBe(1);
       const koz = posities.find((p) => /^Kozijn/.test(p.naam) && p.gaten?.some((b) => b.d === 20)).gaten.find((b) => b.d === 20);
       expect(Math.min(koz.u, o.kozijn.B - koz.u)).toBeCloseTo(ax, 0);

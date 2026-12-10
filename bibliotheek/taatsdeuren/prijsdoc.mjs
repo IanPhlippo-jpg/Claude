@@ -29,7 +29,8 @@ export function prijsDocument(h, mat, inst, std = {}) {
   if (o.sys.alu) koop.push(['Deurgreep 800 mm, rug aan rug', `${o.vleugels.length} paar`, eur(PRIJS.greepAlu.v), eur(PRIJS.greepAlu.v * o.vleugels.length), PRIJS.greepAlu.bron]);
   delen.push({ id: 'koop', titel: 'Kooponderdelen en bestelling', sub: 'staven van de handel (zaagplan) en beslag', kol: [{ t: 'Onderdeel', w: 4 }, { t: 'Aantal', w: 2.2 }, { t: 'Prijs', w: 1.3, n: 1 }, { t: 'Bedrag', w: 1.3, n: 1 }, { t: 'Bron', w: 3.4, k: 1 }],
     rijen: [...koop, { c: ['Totaal profielen in hele staven', '', '', eur(z.totaal), ''], soort: 'tot' }],
-    noot: o.sys.koop ? (o.sys.alu ? 'De kostprijs rekent de aluminiumprofielen per meter + 10 % zaagverlies; de bestelwaarde in hele staven staat hier ter info.' : 'De kostprijs rekent de koopprofielen in hele staven, zoals hier.') : 'De kostprijs rekent de staven per meter uit de zaaglijst + 10 % zaagverlies; de bestelwaarde in hele staven staat hier ter info.' });
+    noot: (o.sys.koop ? (o.sys.alu ? 'De kostprijs rekent de aluminiumprofielen per meter + 10 % zaagverlies; de bestelwaarde in hele staven staat hier ter info.' : 'De kostprijs rekent de koopprofielen in hele staven, zoals hier.') : 'De kostprijs rekent de staven per meter uit de zaaglijst + 10 % zaagverlies; de bestelwaarde in hele staven staat hier ter info.')
+      + (SCHARNIEREN[sk].aanname ? ` AANNAME: de prijs van de ${SCHARNIEREN[sk].kort} (${eur(sch.v)} per set) is een schatting; er is geen publieke prijs, vraag een offerte bij een FritsJurgens-partner.` : '') });
   // 3. uren x uurloon
   delen.push({ id: 'arbeid', titel: 'Uren x uurloon', sub: `${eur(uurloon)} per uur`, kol: [{ t: 'Stap', w: 4.5 }, { t: 'Proces', w: 2.5 }, { t: 'Uren', w: 1, n: 1 }, { t: 'Bedrag', w: 1.4, n: 1 }],
     rijen: [...k.stappen.map((x) => ({ c: [x.titel + (x.apart ? ' (apart, niet in de prijs)' : ''), x.proces ?? '', g(x.uren, 2), eur(x.uren * uurloon)], soort: x.apart ? 'apart' : '' })),

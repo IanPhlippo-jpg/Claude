@@ -145,11 +145,11 @@ export function stuklijst(o, keuzes = {}) {
   const plaat = (naam, b, l, t, n, gaten, opm, plaats) => voeg({ sleutel: `plaat|${naam}|${b}|${l}|${t}`, soort: 'laser', naam, mat: `S235, plaat ${t} mm`, maat: `${b} x ${l}`, n, kg: (b * l - gaten.reduce((a, g) => a + Math.PI * (g[2] / 2) ** 2, 0)) * t * 7.85e-6, opm, vorm: { b, l, t, gaten } }, plaats);
   for (const v of o.vleugels) {
     const xa = v.taats === 'links' ? v.x + MATEN.taats : v.x + v.B - MATEN.taats, xg = v.taats === 'links' ? v.x + v.B - MATEN.greep.afstand : v.x + MATEN.greep.afstand;
-    if (o.scharnier !== 'verdekt' && !sys.pivot) {
+    // zonder kozijn (TD-01): de FritsJurgens System One Slim is een koopset (bij de inkoop); geen taatsplaten of ankerplaat
+    if (o.scharnier !== 'verdekt' && !sys.pivot && !o.zonderKozijn) {
       plaat('Taatsplaat onder', 36, 220, 8, 1, [[40, 18, 6.8], [180, 18, 6.8]], '2 x M8 tappen (boor Ø6,8) voor de deurplaat van de pivot; in de onderregel gelast', [xa, v.y + 20]);
       plaat('Taatsplaat boven', 36, 140, 8, 1, [[40, 18, 20]], 'Ø20 voor de bovenpen (die in de deur zit); in de bovenregel gelast', [xa, v.y + v.H - 20]);
-      if (o.zonderKozijn) { const Lt = ZONDER_KOZIJN.latei; plaat('Ankerplaat bovenlager (latei)', Lt.b, Lt.l, Lt.t, 1, [[Lt.l / 2, Lt.b / 2, Lt.bus], [(Lt.l - Lt.afstand) / 2, Lt.b / 2, Lt.anker], [(Lt.l + Lt.afstand) / 2, Lt.b / 2, Lt.anker]], `Ø19,2 = glijbus voor de pen Ø19, recht boven de pot; 2 x Ø${Lt.anker} ⌵ Ø${Lt.verz} voor de ankers; gelijk met de onderkant van de latei ingelaten`, [xa, o.H + Lt.t / 2]); }
-      else plaat('Busplaat bovenpen (in het kozijn)', 30, 30, 8, 1, [[15, 15, 19.2]], 'boring Ø19,2 = glijbus voor de pen Ø19; binnen op de onderwand van de kozijnregel gelast, recht boven de taatsas', [xa, o.kozijn.H - 20]);
+      plaat('Busplaat bovenpen (in het kozijn)', 30, 30, 8, 1, [[15, 15, 19.2]], 'boring Ø19,2 = glijbus voor de pen Ø19; binnen op de onderwand van de kozijnregel gelast, recht boven de taatsas', [xa, o.kozijn.H - 20]);
     }
     if (!sys.alu) plaat('Greephouder', 25, 40, 10, 2, [[20, 12.5, 6.8]], 'M8 tappen (boor Ø6,8); op de staander gelast', [xg, MATEN.greep.hoogte - MATEN.greep.lengte / 2 + 80]);
     else inkoop('Deurgreep 800 mm mat zwart, rug aan rug (voor en achter, Intersteel 800 x 40)', 'RVS', 1, 'doorgaande bouten M8 door de staander (Ø9 boren, hart 20 uit de sluitkant)', [xg, MATEN.greep.hoogte]);
@@ -172,6 +172,7 @@ export function stuklijst(o, keuzes = {}) {
   const t = telling(o), sk = keuzes.scharnierModel ?? (o.scharnier === 'verdekt' ? 'verdekt' : sys.pivot ? 'revolta100' : SCHARNIEREN[keuzes.scharnier] ? keuzes.scharnier : 'budget'), sch = SCHARNIEREN[sk];
   for (const v of o.vleugels) {
     if (o.scharnier === 'verdekt') { const xs = v.taats === 'links' ? v.x : v.x + v.B; inkoop(sch.naam.replace(/^Verdekt: 3 x /, 'Verdekt scharnier '), 'inkoop', 3, '250 onder de bovenkant, 250 boven de onderkant en in het midden', [xs, v.y + v.H - 250]); }
+    else if (o.zonderKozijn) { const Z = ZONDER_KOZIJN.taats; inkoop(`Taats ${Z.naam} (set)`, `art.nr. ${Z.art}`, 1, `bottom pivot ${Z.onder.l} x ${Z.onder.b} x ${Z.onder.h}, Top pivot Slim (pen Ø${Z.boven.pen}), vloerplaat ${Z.vloerplaat.l} x ${Z.vloerplaat.b} x ${Z.vloerplaat.t} met ${Z.vloerplaat.pennen} pennen Ø${Z.vloerplaat.pen}, lateiplaat ${Z.latei.l} x ${Z.latei.b} x ${Z.latei.t}; klasse ${Z.klasse}, tot ${Z.maxKg} kg naargelang de breedte; ${Z.gebruik}`, [v.taats === 'links' ? v.x + MATEN.taats : v.x + v.B - MATEN.taats, 0]); }
     else inkoop(`${sch.naam.replace(/^Pivot: /, 'Taatsscharnier ')} (pot, as en bovenpen)`, 'inkoop', 1, `tot ${sch.maxKg} kg per vleugel`, [v.taats === 'links' ? v.x + MATEN.taats : v.x + v.B - MATEN.taats, 0]);
   }
   if (sys.alu) {
@@ -187,12 +188,13 @@ export function stuklijst(o, keuzes = {}) {
   } else {
     if (sys.opbouwIan) inkoop(`${OPBOUW_IAN.schroef.naam[0].toUpperCase()}${OPBOUW_IAN.schroef.naam.slice(1)}`, 'staal 8.8 zwart (of in de RAL-kleur)', 4 * o.vleugels.length, '1 in het midden van elke zijde van het achterkader, zijdelings in de koker (onzichtbaar)', null);
     else inkoop('Schroef M4 x 10 verzonken, RVS (ISO 10642)', 'A2', t.gaten, 'hoeklijnen achter en latten op de roeden, om de 250', null);
-    if (o.scharnier !== 'verdekt' && keuzes.scharnier !== 'premium') inkoop('Bout M8 x 20 verzonken, inbus (ISO 10642)', '8.8 verzinkt', 2 * o.vleugels.length, 'deurplaat van de pivot in de taatsplaat (M8)', null);
+    if (o.zonderKozijn && o.scharnier !== 'verdekt') { const Z = ZONDER_KOZIJN.taats; inkoop(Z.bout.naam, '8.8 zwart verzinkt', Z.bout.n * o.vleugels.length, `bottom pivot in de onderregel, door de onderwand (Ø${String(Z.bout.d).replace('.', ',')} ⌵ Ø${String(Z.bout.verz).replace('.', ',')}); plaats en lengte AANNAME: handleiding nakijken`, null); }
+    else if (o.scharnier !== 'verdekt' && keuzes.scharnier !== 'premium') inkoop('Bout M8 x 20 verzonken, inbus (ISO 10642)', '8.8 verzinkt', 2 * o.vleugels.length, 'deurplaat van de pivot in de taatsplaat (M8)', null);
   }
   inkoop('Glasblokje 3 mm', 'kunststof', t.ruiten * 2, '2 onder elke ruit', null);
   if (sys.opbouwIan) inkoop('Glaskit zwart (koker 310 ml)', 'MS-polymeer', 2 * o.vleugels.length, 'voeg tegen de aanslag, voeg tegen het glas achter en het bed van het achterkader', null);
   else inkoop('Glaskit transparant (koker 310 ml)', 'MS-polymeer', Math.max(1, Math.ceil(t.latM / 12)), 'tegen de vaste lat', null);
-  if (o.zonderKozijn) { inkoop(`Anker ${ZONDER_KOZIJN.latei.ankerNaam}`, 'verzinkt', 2 * o.vleugels.length, 'ankerplaat in de latei of het plafond', null); inkoop('Afdekdopje Ø8 zwart', 'kunststof', o.vleugels.length, 'intrekgat van de bovenpen (achterkant bovenregel)', null); }
+  if (o.zonderKozijn) { const Lt = ZONDER_KOZIJN.taats.latei; inkoop(`Anker ${Lt.ankerNaam}`, 'verzinkt', Lt.ankers * o.vleugels.length, `lateiplaat ${Lt.l} x ${Lt.b} x ${Lt.t} in de latei of het plafond (aantal en Ø volgens de gaten van de plaat: AANNAME)`, null); }
   else inkoop('Kozijnanker Ø8', 'verzinkt', 6, '3 per stijl', null);
   lijst.forEach((p, i) => { p.pos = i + 1; });
   for (const s of stukken) s.pos = zoek(s.sleutel)?.pos;

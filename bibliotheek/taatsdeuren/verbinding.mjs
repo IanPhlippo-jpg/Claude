@@ -6,7 +6,7 @@
 // z de diepte, 0 = voorkant met de greep): de pagina bouwt er de 3D mee (verbinding3d.mjs), montage.mjs tekent ze
 // isometrisch op een blad. Onderdelen, bevestigingsmiddelen (met norm) en stappen staan erbij. Werkt in Node en browser.
 import { STAAF } from './prijzen.mjs';
-import { MATEN } from './deuren.mjs';
+import { MATEN, SLIM, ZONDER_KOZIJN } from './deuren.mjs';
 import { SCHARNIEREN } from './opties.mjs';
 import { sectie } from './profielen.mjs';
 
@@ -446,9 +446,79 @@ function verdekt(o, k = {}) {
 }
 
 /** alle montagescènes van een deur, in de volgorde van het bouwen; k = keuzes (scharnierModel) */
+/** een rechthoekige uitsparing (x0..x1, z0..z1) door de dozen van de delen die 'welke' aanduidt, tussen y0 en y1 */
+function uitsparing(delen, [x0, x1, y0, y1, z0, z1], welke) {
+  for (const d of delen) {
+    if (!welke(d)) continue;
+    d.solids = d.solids.flatMap((s0) => {
+      const s = alsAs(s0, 'y');
+      if (!s || s.pts1) return [s0];
+      const xs = s.pts.map((p) => p[0]), zs = s.pts.map((p) => p[1]), [a0, a1, b0, b1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+      if (s.a1 <= y0 + 1e-6 || s.a0 >= y1 - 1e-6 || a1 <= x0 || a0 >= x1 || b1 <= z0 || b0 >= z1) return [s0];
+      // boven en onder de uitsparing blijft de doos heel; ertussen de 4 stroken rond de uitsparing
+      const ya = Math.max(s.a0, y0), yb = Math.min(s.a1, y1), cx0 = Math.max(a0, x0), cx1 = Math.min(a1, x1);
+      const stuk = (u0, u1, v0, v1) => (u1 - u0 > 1e-6 && v1 - v0 > 1e-6 ? [{ ...s, pts: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], a0: ya, a1: yb }] : []);
+      return [...(s.a0 < ya - 1e-6 ? [{ ...s, a1: ya }] : []), ...(s.a1 > yb + 1e-6 ? [{ ...s, a0: yb }] : []),
+        ...stuk(a0, cx0, b0, b1), ...stuk(cx1, a1, b0, b1), ...stuk(cx0, cx1, b0, Math.max(b0, z0)), ...stuk(cx0, cx1, Math.min(b1, z1), b1)];
+    });
+  }
+}
+
+/**
+ * zonder kozijn (TD-01, Ian 2026-12-10): FritsJurgens System One Slim onderaan. De bottom pivot schuift in een uitsparing
+ * in de onderwand van de onderregel en zit vast met 2 bouten M6 verzonken; de vloerplaat ligt op de vloer (geen
+ * uitsparing). Bron: fritsjurgens.com/pivot-hinge/system-one-slim. Plaats van de gaten M6: AANNAME.
+ */
+function slimOnder(o) {
+  const Z = SLIM, sec = sectie(o, 'kader'), D = sec.D, t = sec.t || 2, kl = PROF(o), ax = MATEN.taats, yv = ZONDER_KOZIJN.spleet.vloer, zc = D / 2, L = 280;
+  const [ul, ub] = Z.onder.uitsparing, vp = Z.vloerplaat, fm = (x) => String(x).replace('.', ',');
+  const delen = [
+    { naam: 'Vloer', label: 'afgewerkte vloer (geen uitsparing)', kleur: KLEUR.vloer, alpha: 0.5, uit: [0, 0, 0], geenNr: true, solids: [doos(-30, L + 20, -26, 0, -45, D + 45)] },
+    ...profielDeel('Onderregel van de vleugel', sec.naam, staaf(sec, L, 'x', { y0: yv }), kl, [0, 100, 0]),
+    { naam: `Vloerplaat ${vp.l} x ${vp.b} x ${vp.t}`, label: `${Z.naam}: vierkant, niet regelbaar, op de vloer; ${vp.pennen} pennen Ø${vp.pen}`, kleur: KLEUR.pivot, uit: [0, 0, 0], solids: [doos(ax - vp.l / 2, ax + vp.l / 2, 0, vp.t, zc - vp.b / 2, zc + vp.b / 2), cil('y', ax, zc, 6, vp.t, yv - 0.3, 16)] },
+    { naam: `Bottom pivot ${Z.onder.l} x ${Z.onder.b} x ${Z.onder.h}`, label: `${Z.naam}: schuift in de uitsparing ${fm(ul)} x ${fm(ub)} van de onderregel`, kleur: KLEUR.verbinder, uit: [0, 55, 0], solids: [doos(ax - ul / 2, ax + ul / 2, yv, yv + t, zc - Z.onder.b / 2, zc + Z.onder.b / 2), doos(ax - Z.onder.l / 2, ax + Z.onder.l / 2, yv + t, yv + Z.onder.h, zc - Z.onder.b / 2, zc + Z.onder.b / 2)] },
+    { naam: `${Z.bout.naam.replace(/, inbus \(ISO 10642\)/, '')}`, label: 'ISO 10642 (inbus, kop 90°), door de onderwand in de uiteinden van de pivot (plaats AANNAME)', kleur: KLEUR.bout, uit: [0, 22, 0], solids: [-1, 1].flatMap((sg) => verzonken('y', ax + sg * Z.bout.uitAs, zc, yv, 1, 6, 12, 12)) },
+  ];
+  uitsparing(delen, [ax - ul / 2, ax + ul / 2, yv - 0.01, yv + t + 0.01, zc - ub / 2, zc + ub / 2], (q) => q.naam === 'Onderregel van de vleugel');
+  for (const sg of [-1, 1]) boor(delen, { as: 'y', cu: ax + sg * Z.bout.uitAs, cv: zc, r: Z.bout.d / 2, R: Z.bout.verz / 2, van: yv, zin: 1, diep: t }, (q) => q.naam === 'Onderregel van de vleugel');
+  const gaten = [{ tekst: `onderwand: uitsparing ${fm(ul)} x ${fm(ub)} midden op de as; 2 x Ø${fm(Z.bout.d)} ⌵ Ø${fm(Z.bout.verz)} op ${Z.bout.uitAs} links en rechts (AANNAME)`, p: [ax + Z.bout.uitAs, yv, zc], volg: 'Onderregel van de vleugel' }];
+  const middelen = [[`${Z.naam} (set ${Z.art})`, '1 per vleugel', `klasse ${Z.klasse}, tot ${Z.maxKg} kg naargelang de breedte`], [Z.bout.naam, `${Z.bout.n} per vleugel`, '8.8 zwart; lengte AANNAME']];
+  const stappen = [
+    `Zaag of frees in de onderwand van de onderregel de uitsparing ${fm(ul)} x ${fm(ub)}, midden op de taatsas (${ax} mm uit de scharnierkant), en boor 2 x Ø${fm(Z.bout.d)} verzonken tot Ø${fm(Z.bout.verz)} op ${Z.bout.uitAs} mm links en rechts van de as (AANNAME).`,
+    `Na het coaten: schuif de bottom pivot in de uitsparing en zet hem vast met 2 bouten ${Z.bout.m} verzonken.`,
+    `Leg de vloerplaat ${vp.l} x ${vp.b} x ${vp.t} op de afgewerkte vloer, te lood onder de lateiplaat (laser of schietlood), de lange kant in het vlak van de dichte deur; boor ${vp.pennen} gaten Ø${vp.pen} voor de pennen.`,
+    `Zet de deur met de bottom pivot op de vloerplaat: ${yv} mm vrij onder de deur (ondersnijding van de vloerplaat).`,
+  ];
+  return { id: 'pivot', titel: 'Pivot onderaan', sub: `${Z.naam}: bottom pivot in de onderregel, vloerplaat op de vloer`, delen, gaten, middelen, stappen, let: `Hart van de as: ${ax} mm uit de scharnierkant, midden van de diepte. ${Z.noot[0].toUpperCase()}${Z.noot.slice(1)}.` };
+}
+/** zonder kozijn: de Top pivot Slim in de bovenregel, de pen Ø15 draait uit in de lateiplaat (gatenpatroon: AANNAME) */
+function slimBoven(o) {
+  const Z = SLIM, sec = sectie(o, 'kader'), K = sec.V, D = sec.D, t = sec.t || 2, kl = PROF(o), ax = MATEN.taats, zc = D / 2, L = 280, sp = ZONDER_KOZIJN.spleet.boven, Lt = Z.latei;
+  const yl = K + sp, fm = (x) => String(x).replace('.', ',');
+  const delen = [
+    ...profielDeel('Bovenregel van de vleugel', sec.naam, staaf(sec, L, 'x', { spiegel: true }), kl, [0, 0, 0]),
+    { naam: 'Latei', label: 'latei of plafond (beton)', kleur: KLEUR.vloer, alpha: 0.5, uit: [0, 95, 0], geenNr: true, solids: [doos(-30, L + 20, yl, yl + 60, -45, D + 45)] },
+    { naam: `Top pivot Slim (${Z.boven.h} hoog)`, label: `schuift in de bovenregel (bevestiging AANNAME); telescopische pen Ø${Z.boven.pen} draait ${fm(Z.boven.uit)} uit, ± ${Z.boven.stel}`, kleur: KLEUR.verbinder, uit: [-170, 0, 0], solids: [doos(ax - Z.boven.l / 2, ax + Z.boven.l / 2, K - t - Z.boven.h, K - t, zc - 16, zc + 16), cil('y', ax, zc, Z.boven.pen / 2, K - t, K + Z.boven.uit, 16)] },
+    { naam: `Lateiplaat ${Lt.l} x ${Lt.b} x ${Lt.t}`, label: `${Z.naam}, RVS of zwart: gelijk met de onderkant van de latei ingelaten`, kleur: KLEUR.pivot, uit: [0, 60, 0], solids: [doos(ax - Lt.l / 2, ax + Lt.l / 2, yl, yl + Lt.t, zc - Lt.b / 2, zc + Lt.b / 2)] },
+    { naam: 'Betonschroef 7,5 x 80 verzonken', label: `${Lt.ankers} per lateiplaat (gatenpatroon AANNAME)`, kleur: KLEUR.bout, uit: [0, 95, 0], solids: [-1, 1].flatMap((sg) => verzonken('y', ax + (sg * Lt.afstand) / 2, zc, yl, 1, 7.5, 80, 15)) },
+  ];
+  uitsparing(delen, [ax - Lt.l / 2, ax + Lt.l / 2, yl - 0.01, yl + Lt.t, zc - Lt.b / 2, zc + Lt.b / 2], (q) => q.naam === 'Latei');
+  boor(delen, { as: 'y', cu: ax, cv: zc, r: Z.boven.gat / 2, van: K, zin: -1, diep: t }, (q) => q.naam === 'Bovenregel van de vleugel');
+  for (const sg of [-1, 1]) boor(delen, { as: 'y', cu: ax + (sg * Lt.afstand) / 2, cv: zc, r: 3.9, R: 7.5, van: yl, zin: 1, diep: Lt.t }, (q) => /^Lateiplaat/.test(q.naam));
+  const gaten = [{ tekst: `deur: Ø${Z.boven.gat} in de bovenwand op de as, voor de pen Ø${Z.boven.pen} (AANNAME)`, p: [ax, K, zc], volg: 'Bovenregel van de vleugel' }];
+  const middelen = [['Top pivot Slim en lateiplaat (in de set)', '1 per vleugel', `pen Ø${Z.boven.pen}, lateiplaat ${Lt.l} x ${Lt.b} x ${Lt.t}`], [`Anker ${Lt.ankerNaam}`, `${Lt.ankers} per vleugel`, 'aantal en Ø volgens de plaat: AANNAME']];
+  const stappen = [
+    `Deur: boor de bovenwand Ø${Z.boven.gat} op het hart van de as (${ax} mm van de scharnierkant); de Top pivot Slim schuift in de bovenregel (hoe hij erin gaat en vastzit: volgens de handleiding, AANNAME).`,
+    `Latei: hak of frees een uitsparing ${Lt.l} x ${Lt.b} x ${Lt.t} op het hart van de as (${ZONDER_KOZIJN.spleet.scharnier + ax} mm uit de muur, midden van de deurdikte) en zet de lateiplaat er gelijk met de onderkant in met ${Lt.ankers} betonschroeven.`,
+    `Plaats de deur op de vloerplaat en draai de pen ${fm(Z.boven.uit)} mm uit in de lateiplaat (± ${Z.boven.stel} regelbaar). Spleet boven: ${sp} mm (4-10).`,
+  ];
+  return { id: 'pivotBoven', titel: 'Pivot bovenaan', sub: `${Z.naam}: Top pivot Slim in de deur, lateiplaat in de latei`, delen, gaten, middelen, stappen, let: `Vloerplaat en lateiplaat exact te lood boven elkaar (± 1 mm). ${Z.noot[0].toUpperCase()}${Z.noot.slice(1)}.` };
+}
+
 export function montage(o, k = {}) {
   const sc = [hoek(o), roede(o), glas(o)];
   if (o.scharnier === 'verdekt') sc.push(verdekt(o, k));
+  else if (o.zonderKozijn) sc.push(slimOnder(o), slimBoven(o));
   else sc.push(pivotOnder(o, k), pivotBoven(o, k));
   // nummers: elk deel dat geen nummer overslaat
   for (const s of sc) { let n = 0; for (const d of s.delen) if (!d.geenNr) d.nr = ++n; s.materiaal = o.sys.alu ? 'alu' : 'staal'; }

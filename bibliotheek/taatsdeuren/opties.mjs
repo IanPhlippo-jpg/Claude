@@ -75,6 +75,8 @@ export const SCHARNIEREN = {
   revolta100: { soort: 'pivot', naam: 'Pivot: Revolta SLIM tot 100 kg, zwart, voor metalen deuren (REV.100.ZWART.ALU)', kort: 'Revolta 100', maxKg: 100, prijs: 134, per: 'vleugel', bron: 'webshop.du-pont.be, F04 Pivoterende scharnieren, lijstprijs excl. btw (10/11/2026)' },
   revolta120: { soort: 'pivot', naam: 'Pivot: Revolta tot 120 kg, zwart (REV.120.ZWART)', kort: 'Revolta 120', maxKg: 120, prijs: 155, per: 'vleugel', bron: 'idem' },
   pivotica150: { soort: 'pivot', naam: 'Pivot: Argenta Pivotica PRO tot 150 kg (0218 91500028)', kort: 'Pivotica PRO 150', maxKg: 150, prijs: 298.48, per: 'vleugel', bron: 'idem' },
+  // stalen deur zonder kozijn (TD-01, Ian 2026-12-10): de prijs is een AANNAME, geen keuze in de configurator
+  slim: { soort: 'pivot', naam: 'Pivot: FritsJurgens System One Slim (set BP.One.SL.C.X.XX)', kort: 'System One Slim', maxKg: 209, prijs: 650, per: 'vleugel', aanname: true, bron: 'AANNAME: geen publieke prijs gevonden (enkel via FritsJurgens-partners); schatting € 650 excl. btw per set, vraag een offerte. Product: https://www.fritsjurgens.com/pivot-hinge/system-one-slim' },
   verdektZwaar: { soort: 'verdekt', naam: 'Verdekt: 3 x Simonswerk Tectus TE 640 3D met stalen delen', kort: 'Verdekt zwaar', maxKg: 250, aantal: 3, prijs: 260, per: 'scharnier', bron: 'schatting: TE 540 3D £ 122-199 (priceandoliver.co.uk); TE 640 200 kg met 2 (schreuderenco.nl productblad)' },
 };
 export const SCHARNIER_UITLEG = {

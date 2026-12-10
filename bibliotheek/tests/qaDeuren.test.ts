@@ -139,24 +139,36 @@ describe('taatsdeuren', () => {
     expect(fout).toEqual([]);
   }, 120000);
 
-  // TD-01 zonder kozijn (Ian, 2026-12-08): de vleugel hangt in de opening (spleten 5/5/6/13 uit de Pivotica-fiche), Ians
-  // opbouw (aanslag 20x10, achterkader 20x10x1,5, 4 verborgen schroeven), staven van 3 m, en de schemaset van 4 A3-bladen
-  // zonder lasbladen en zonder prijzen
+  // TD-01 zonder kozijn (Ian, 2026-12-08): de vleugel hangt in de opening, Ians opbouw (aanslag 20x10, achterkader
+  // 20x10x1,5, 4 verborgen schroeven), staven van 3 m, en de schemaset van 4 A3-bladen zonder lasbladen en zonder prijzen.
+  // Ian (2026-12-10): taats FritsJurgens System One Slim i.p.v. de Pivotica en de pot: onder = ondersnijding 11 (was 13),
+  // dus de vleugel 2400 - 11 - 6 = 2383 hoog (was 2381) en alles wat ervan afhangt 2 langer (staander, aanslag,
+  // achterkader, glas); geen taatsplaten en geen ankerplaat meer, wel de set, 2 bouten M6 en de uitsparing 114 x 32,4
   it('TD-01 Strak zonder kozijn: vleugel, stukken en de schemaset', () => {
     const o = ontwerp('strak', 1000, 2400, { systeem: 'koker' }), v = o.vleugels[0];
     expect(o.zonderKozijn).toBe(true);
-    expect([v.x, v.y, v.B, v.H]).toEqual([5, 13, 990, 2381]);
+    expect([v.x, v.y, v.B, v.H]).toEqual([5, 11, 990, 2383]);
     expect(o.kozijn.delen).toEqual([]);
     const { posities } = stukBladen(o, {}), naam = (re: RegExp) => (posities as { naam: string; L?: number; n: number; maat: string }[]).find((p) => re.test(p.naam));
     expect(posities.some((p: { naam: string }) => /Kozijn|kozijnanker/i.test(p.naam))).toBe(false);
-    expect([naam(/^Glasaanslag staand/)?.L, naam(/^Glasaanslag liggend/)?.L, naam(/^Achterkader staand/)?.L, naam(/^Achterkader liggend/)?.L]).toEqual([2301, 910, 2299, 908]);
+    expect([naam(/^Glasaanslag staand/)?.L, naam(/^Glasaanslag liggend/)?.L, naam(/^Achterkader staand/)?.L, naam(/^Achterkader liggend/)?.L]).toEqual([2303, 910, 2301, 908]);
     expect(naam(/^Schroef M4 x 25/)?.n).toBe(4);
-    expect(naam(/^Ruit/)?.maat).toBe('904 x 2295');
-    expect(naam(/^Ankerplaat/)).toBeTruthy();
+    expect(naam(/^Ruit/)?.maat).toBe('904 x 2297');
+    expect(naam(/^Kader: staander/)?.L).toBe(2383);
+    expect(naam(/^Taats FritsJurgens System One Slim/)?.n).toBe(1);
+    expect(naam(/^Bout M6 x 12 verzonken/)?.n).toBe(2);
+    expect(naam(/^Anker betonschroef/)?.n).toBe(2);
+    expect(posities.some((p: { naam: string }) => /Pivotica|Taatsplaat|Ankerplaat|Afdekdopje|Bout M8/.test(p.naam))).toBe(false);
+    const onder = (posities as { naam: string; opm: string }[]).find((p) => /^Kader: onderregel/.test(p.naam)), boven = (posities as { naam: string; opm: string }[]).find((p) => /^Kader: bovenregel/.test(p.naam));
+    expect(onder?.opm).toMatch(/uitsparing 114 x 32,4, 2 x Ø6,6 ⌵ Ø12,4/);
+    expect(boven?.opm).toMatch(/1 x Ø16$/);
     const z = zaagplan(o, {});
     for (const p of z.profielen) { expect(p.lengte).toBe(3000); expect(p.staven.some((s: { opMaat?: boolean }) => s.opMaat)).toBe(false); }
     const bladen = schemaSet(o, {}, { nr: 'TD-01' });
     expect(bladen.length).toBe(4);
-    for (const b of bladen) { expect(b).not.toMatch(/NaN|undefined|Infinity/); expect(b).not.toMatch(/€|5817|lassen|TIG|MIG/); }
+    for (const b of bladen) { expect(b).not.toMatch(/NaN|undefined|Infinity/); expect(b).not.toMatch(/€|5817|lassen|TIG|MIG|Pivotica|pot in de vloer/); }
+    expect(bladen[1]).toMatch(/FritsJurgens System One Slim/);
+    expect(bladen[3]).toMatch(/uitsparing 114 x 32,4/);
+    for (const i of [0, 1, 3]) expect(bladen[i]).toMatch(/maten volgens montagehandleiding FritsJurgens System One Slim nakijken/i);
   });
 });

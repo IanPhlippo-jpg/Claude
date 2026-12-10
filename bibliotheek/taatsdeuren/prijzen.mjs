@@ -120,6 +120,8 @@ export function kostprijs(o, k = {}) {
   if (sk === 'verdekt' && zwaarste > SCHARNIEREN.verdekt.maxKg) sk = 'verdektZwaar';
   // aluminium deur: de pivot van Du Pont die het gewicht draagt
   if (o.sys.pivot && SCHARNIEREN[sk].soort === 'pivot') sk = ['revolta100', 'revolta120', 'pivotica150'].find((x) => zwaarste <= SCHARNIEREN[x].maxKg) ?? 'pivotica150';
+  // stalen deur zonder kozijn (TD-01): FritsJurgens System One Slim (Ian, 2026-12-10); prijs = AANNAME
+  if (o.zonderKozijn && SCHARNIEREN[sk].soort === 'pivot') sk = 'slim';
   const sch = PRIJS.scharnier[sk], aantal = (SCHARNIEREN[sk].aantal ?? 1) * o.vleugels.length;
   regel(`Scharnier: ${sch.naam}${SCHARNIEREN[sk].aantal ? ` (${aantal} stuks)` : ` x ${o.vleugels.length}`}`, sch.v * aantal, sch.bron);
   const m2 = oppervlak(L);
