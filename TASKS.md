@@ -1846,3 +1846,13 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 - [x] Maten ingeven met de grenzen per type; de deur past zich meteen aan
 - [x] Fotoechte lagen blijven voor TD-01 op standaardmaat; knop "configuratie kopiëren" voor een foto op aanvraag
 - [x] Getest op gsm en laptop, nagekeken naast de Blender-render, dan online op dezelfde link
+
+## Afzuiging nageltafel v8: groter (bed 300x300), sterker en stiller, RGB-leds (2026-12-10)
+- [~] Eisen v8 vastleggen (voorbeelden/afzuiging/EISEN-v8.md): rooster tot 300x300, meer zuiging + stiller, leds via de knop, filter-vol rood, kleur volgt stand
+- [ ] Kooponderdelen kiezen: ventilator San Ace C225 9TS48P0H001 (48 V), filter MANN CU 26 010 (254x224x36), 48V-adapter, ledstrip + voeding, connector
+- [ ] Generator: frame/RVS-plaat/romp/uitsparing groter, torens/klauwen/magneten mee, kuip en instroom voor Ø225, filtergeleiding
+- [ ] Ledgoot met diffuser langs de binnenwand onder het rooster
+- [ ] Elektriek 48 V + leddata (schema, bestellijst) en firmware: ledmenu op de knop, kleur volgt stand, filter vol rood knipperen
+- [ ] Rekenblad: debiet, vangst en geluid met de nieuwe ventilator en het grotere filter
+- [ ] Snelle tests (mesh/maten/overlap/luchtdicht), daarna volledige set (STL, tekeningen, PDF)
+- [ ] Foto's naar Ian, commit en push
