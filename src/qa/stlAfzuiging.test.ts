@@ -26,7 +26,7 @@ describe('afzuiging, STL', () => {
     const replicad = await import('replicad');
     replicad.setOC(OC as never);
     setBrepKernel(occtKernel(OC, replicad));
-    const { mkdirSync, writeFileSync, rmSync, existsSync } = await import('node:fs');
+    const { mkdirSync, writeFileSync, rmSync, readdirSync } = await import('node:fs');
     const { prepareTriangles, stlBinary } = await import('../core/document/export3d');
     const plat = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1); // (x, y, z) -> (x, -z, y)
     const rand = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1); // (x, y, z) -> (x, z, -y)
@@ -41,8 +41,9 @@ describe('afzuiging, STL', () => {
       // 7.4 (P3-10): klauwen omgekeerd, het dak (bovenkant) op het bed: de moerkamer opent naar boven, geen brug
       'Klauw.kcad': rand, 'Knopklauw.kcad': rand,
     };
-    if (existsSync(`${DIR}/print`)) rmSync(`${DIR}/print`, { recursive: true });
+    // alleen de oude STL's weg (PRINTLIJST.md blijft staan)
     mkdirSync(`${DIR}/print`, { recursive: true });
+    for (const f of readdirSync(`${DIR}/print`)) if (f.endsWith('.stl')) rmSync(`${DIR}/print/${f}`);
     for (const [f, m] of Object.entries(stand)) {
       const r = rebuildDocument(open(f)) as unknown as R & { brep?: Record<string, unknown> };
       expect(Object.keys(r.brep ?? {}).length, `${f}: STL niet uit de exacte vorm`).toBe(1);
