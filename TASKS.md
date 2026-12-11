@@ -1930,3 +1930,11 @@ Geometrie blijft; alleen teksten, generators van tekeningen/schema/mallen/bouwsc
 - [x] Werktekeningen (generator naar de delen van 8.1) en Werktekeningen-PDF
 - [x] Bouwschema naar de stappen van 8.1 (16 stappen; foto-tool zet het rebuild-budget op 5 min)
 - [x] Tests (teksten, tekeningen, typeplaatje), tsc, commit (niet pushen); graphify: geen graphify-out in deze repo
+
+## Afzuiging rekenblad en firmware 8.1 (2026-12-11)
+Geometrie blijft; het rekenblad (hoofdstuk 1-5, 6b-7) en de firmware van de C175/24 V/box naar de C225/48 V/vak.
+- [x] Bronnen: catalogus San Ace C225 (C1111B002, curve, PWM 15-100 %, tacho), Mean Well GST120A-SPEC, Pololu D42V55, IRF5210
+- [x] Rekenblad: luchtweg 8.1, nagelfilter (band), werkpunt, melding, geluid, eigenfrequentie, elektriek 48 V, warmte in het vak, 6b-7
+- [x] Firmware: grenzen C225 (stand 35-100 %, PWM >= 15 %), vervangfactoren uit het rekenblad, ledsturing (GPIO10, WS2811, helderheid via de knop), teksten zonder box/C175/24 V
+- [x] Tests: platformio test -e native, build module en knop, python -I berekeningen.py
+- [x] Teksttests en tsc, commit (niet pushen)

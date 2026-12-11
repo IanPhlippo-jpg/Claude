@@ -24,10 +24,11 @@
 //  - UIT en annuleren hebben voorrang: een UIT-opdracht breekt een ijking meteen af (de PWM is in dezelfde stap 0);
 //  - zachte start: de PWM stijgt hooguit oploopPctPerS per seconde, op de verstreken tijd (niet per regelstap);
 //    omlaag en UIT gaan meteen;
-//  - gewone standen 20 tot 80 %; 100 % alleen als boost. Boost komt uit een tegoed van hoogstens 120 s dat tijdens een
+//  - gewone standen 35 tot 80 % (8.1: de C225 is in de catalogus van Sanyo Denki opgegeven van 15 % PWM = 1000 min-1
+//    tot 100 % PWM = 2900 min-1: 35 % van het volle toerental is 1015 min-1, binnen dat bereik); 100 % alleen als boost. Boost komt uit een tegoed van hoogstens 120 s dat tijdens een
 //    boost opgaat en daarna aan 1/4 van de tijd terugkomt (120 s boost = 480 s afkoelen). Na elke start is het tegoed 0
 //    (de eerste boost kan na 40 s): zo blijft het hoogstens 1/5 van de tijd op 100 %, ook over een herstart heen en ook
-//    als de knop telkens opnieuw boost vraagt (de warmte in de box is daarop gerekend);
+//    als de knop telkens opnieuw boost vraagt (de warmte in het vak is daarop gerekend, docs/Berekeningen.md 5);
 //  - een meting is alleen geldig als ze jonger is dan meetVersMs; anders zijn dp en vol onbekend (NAN), nooit oud;
 //  - na sensorFouten mislukte metingen op rij geldt de drukmeter als weg (main.cpp start hem opnieuw);
 //  - ijken is een onderhoudsstap: de knop vraagt het pas na een bevestiging ("Nieuw filter geplaatst?"). Alleen met
@@ -40,10 +41,10 @@
 //    toerental in [minToeren, maxToeren] en strikt stijgend); anders blijft wat er was;
 //  - "filter vervangen" komt per stand bij vervangFactor (uit het luchtmodel): vóór het debiet onder het minimum voor de
 //    vangst zakt (onzekerheidsband: ventilatorcurve +-20 Pa, toerental tot 3 % te laag, 10 % marge op de reserve).
-//    75 % (7.2; was 80 %) is de laagste beschermende stand: lagere standen (onder beschermVanaf) halen dat minimum niet
+//    75 % is de laagste beschermende stand (8.1: C225 en nagelfilter, rekenblad 3b): lagere standen (onder beschermVanaf) halen dat minimum niet
 //    zeker: bewaking "lage stand". De balk op de knop is de verbruikte drukreserve (van schoon tot de vervanggrens),
 //    geen maat voor de belading;
-//  - zonder filter of met een grote omloop is de druk 0,27 tot 0,54 x schoon (luchtmodel): onder lekFactor (0,70 x
+//  - zonder filter of met een grote omloop is de druk ver onder schoon (luchtmodel, rekenblad 3f): onder lekFactor (0,70 x
 //    schoon) meldt de bewaking "filter ontbreekt of sluit niet af" (alleen op beschermende standen, waar het model
 //    geldt); onder storingFactor (0,25 x) is het een storing "geen luchtstroom";
 //  - toerentalvolging (geijkt, na het stabiliseren): ligt het toerental langer dan volgFoutMs (10 s) meer dan volgMarge
@@ -53,8 +54,8 @@
 //    oploop van de ventilator, dus geen doorschieten en geen vals alarm na de zachte start);
 //  - stilstand van de ventilator (toerental onder minToeren) wordt op elke stand bewaakt;
 //  - verbindingsverlies: de module draait verder op de laatste gewone stand (geen boost), hoogstens knopStilMs (10 min);
-//  - voeding van de ventilator: een hoge-zijde-schakelaar -Q2 (IRF4905) in de 24 V, aangestuurd door -Q3 (BC547) vanaf
-//    GPIO7 (hoog = 24 V aan). Een weerstand trekt de basis van -Q3 laag: bij reset, flashen of zonder 5 V/3,3 V is de
+//  - voeding van de ventilator: een hoge-zijde-schakelaar -Q2 (IRF5210) in de 48 V, aangestuurd door -Q3 (BC546B) vanaf
+//    GPIO7 (hoog = 48 V aan). Een weerstand trekt de basis van -Q3 laag: bij reset, flashen of zonder 5 V/3,3 V is de
 //    ventilator spanningsloos (veilige toestand = stil). main.cpp zet GPIO7 als eerste laag en daarna elke regelstap op
 //    voedingAan(PWM): aan zodra stap() meer dan 0 geeft, uit zodra de PWM 0 is (UIT).
 //
@@ -62,7 +63,7 @@
 // getal, anders NAN. De storing staat los daarvan (kolom 3); de knop toont eerst de storing, dan de bewaking.
 //   wanneer                                        bewaking           storing             de knop toont
 //   ventilator stil (stand 0)                      BEW_UIT            -                   "UIT" (na een herstart van
-//                                                                                          de box: "afzuiging herstart")
+//                                                                                          de module: "afzuiging herstart")
 //   aan het ijken                                  BEW_IJKEN          -                   "IJKEN"
 //   geen geldige ijking                            BEW_NIET_GEIJKT    -                   "nieuw filter?"
 //   meting boven geldigPa (450 Pa)                 BEW_BUITEN_BEREIK  -                   "druk buiten meetbereik"
@@ -87,7 +88,7 @@
 namespace afzuiging {
 
 struct Instellingen {
-  int minPct = 20, dagMaxPct = 80, maxPct = 100; // gewone standen tot dagMaxPct, boost op maxPct
+  int minPct = 35, dagMaxPct = 80, maxPct = 100; // gewone standen tot dagMaxPct, boost op maxPct (8.1: C225 vanaf 35 %)
   float oploopPctPerS = 50;
   uint32_t boostMs = 120000;     // het grootste boosttegoed (na een start 0)
   uint32_t boostHerstel = 4;     // 1 s boost kost 4 s afkoelen
@@ -97,7 +98,7 @@ struct Instellingen {
   float bereikPa = 500;          // SDP810-500Pa
   float geldigPa = 450;          // daarboven wordt een meting niet meer vertrouwd (marge op het bereik)
   float minPa = 0.5f;            // minder bij het ijken = slang los of verkeerd om
-  int ijkPunten = 5;             // PWM 20, 40, 60, 80, 100 %
+  int ijkPunten = 5;             // PWM 20, 40, 60, 80, 100 % (C225: alle boven de 15 % van de catalogus)
   uint32_t ijkStapMs = 8000;     // per punt: 6 s stabiliseren, 2 s meten
   uint32_t ijkStabielMs = 6000;
   int ijkMinMetingen = 4;        // van de 8 mogelijke in 2 s
@@ -112,16 +113,16 @@ struct Instellingen {
   uint32_t knopStilMs = 600000;     // 10 min geen enkel bericht van de knop: stoppen
   uint32_t autoUitMs = 14400000;    // 4 uur geen bediening: automatisch uit
   // melding "filter vervangen" bij dit veelvoud van de schone druk, lineair tussen deze standen (% toerental)
-  // (docs/Berekeningen.md, hoofdstuk 3b: het ongunstigste van zes scenario's, met 10 % marge; het rekenblad controleert
-  // deze waarden)
-  int vervangStand[3] = {75, 85, 100}; // 7.2: 75 % is nu ook beschermend (opener rooster, grotere verdeelruimte)
-  float vervangFactor[3] = {1.18f, 1.40f, 1.70f};
+  // (docs/Berekeningen.md, hoofdstuk 3b: het ongunstigste van 36 scenario's, met 10 % marge; het rekenblad controleert
+  // deze waarden). 8.1: C225 en nagelfilter (bovengrens van de aanname voor de drukval)
+  int vervangStand[3] = {75, 85, 100};
+  float vervangFactor[3] = {1.13f, 1.24f, 1.37f};
   int beschermVanaf = 75;        // de laagste beschermende stand (het rekenblad controleert hem); lager haalt het minimum niet zeker
   float storingFactor = 0.25f;   // minder dan een kwart van schoon = geen luchtstroom
-  float lekFactor = 0.70f;       // minder dan 0,70 x schoon = filter ontbreekt of lucht loopt om (model: 0,27 tot 0,54)
+  float lekFactor = 0.70f;       // minder dan 0,70 x schoon = filter ontbreekt of lucht loopt om (rekenblad 3f)
   uint32_t stabielMs = 6000;     // na een standwijziging eerst stabiliseren
   uint16_t minToeren = 300;      // lager terwijl hij hoort te draaien = de ventilator draait niet
-  uint16_t maxToeren = 20000;    // hoger in een bewaarde ijking = onzin
+  uint16_t maxToeren = 3500;     // hoger in een bewaarde ijking = onzin (C225: 2900 min-1 bij 100 % PWM, + 20 %)
   uint32_t stilNaMs = 5000;
   float regelKi = 0.004f;        // bijregeling: % PWM per (omw/min x s)
   float regelMax = 15;           // hoogstens zoveel % PWM bijregelen boven of onder de ijktabel
@@ -148,7 +149,7 @@ class Regelaar {
     const bool zelfdeSessie = heeftOpdracht && o.sessie == sessie;
     knopLeeft(nu);
     // een handeling = de wens veranderde (aan, stand, boost, ijken of referentie wissen): de klok van autoUit begint opnieuw
-    if (!heeftOpdracht || o.aan != vorigeWens.aan || o.pct != vorigeWens.pct || o.boost != vorigeWens.boost || o.ijk != vorigeWens.ijk || o.refWis != vorigeWens.refWis)
+    if (!heeftOpdracht || o.aan != vorigeWens.aan || o.pct != vorigeWens.pct || o.boost != vorigeWens.boost || o.ijk != vorigeWens.ijk || o.refWis != vorigeWens.refWis || o.led != vorigeWens.led)
       laatsteHandeling = nu ? nu : 1;
     vorigeWens = o;
     heeftOpdracht = true;
@@ -158,6 +159,7 @@ class Regelaar {
       eersteGewist = true;
     }
     refWisTeller = o.refWis;
+    led = o.led > 100 ? 100 : o.led; // 8.1: de helderheid geldt ook als de afzuiging uit staat (dan blijven de leds uit)
     if (!o.aan) wachtOpUit = false; // na een stop geldt AAN pas weer na een UIT
     if (o.aan && wachtOpUit) {
       aanGeweigerd = true;
@@ -296,6 +298,7 @@ class Regelaar {
     s.startId = startId;
     s.filterVol = filterVol;
     s.uitReden = uitReden;
+    s.led = led;
   }
 
   bool meetVers(uint32_t nu) const { return meter && laatsteMeting && nu - laatsteMeting <= I.meetVersMs && isfinite(dp); }
@@ -326,6 +329,7 @@ class Regelaar {
   bool nieuweIjking = false; // gezet na een geslaagde ijking; main.cpp bewaart en zet terug op false
   bool nieuweEerste = false; // gezet als deze ijking de eerste referentie werd; main.cpp bewaart en zet terug
   bool eersteGewist = false; // 7.2: de knop vroeg "ander merk filter": main.cpp wist de eerste ijking in het NVS en zet terug
+  uint8_t led = 60;          // 8.1: helderheid van de leds (0..100 %) uit de laatste opdracht
   bool filterVol = false;    // 7.2: de melding "filter vervangen" staat (tot een geslaagde ijking); main.cpp bewaart ze
   bool nieuweVolMelding = false; // gezet als filterVol verandert; main.cpp bewaart en zet terug
   uint8_t uitReden = STOP_GEEN;  // 7.2: waarom de module zelf stopte (tot de volgende AAN)
@@ -561,8 +565,8 @@ class Regelaar {
  *  Versie 7.2: de sleutel gaat niet meer over de lucht. De knop stuurt zijn publieke sleutel (X25519), de module de hare;
  *  elk rekent hetzelfde geheim uit (main.cpp, mbedtls) en daaruit de sleutel van de set. De bevestiging draagt een bewijs
  *  (hash van die sleutel en de uitdaging): zo weet de module dat de knop dezelfde sleutel heeft.
- *  Het venster gaat alleen open als de module nog niet gekoppeld is, of na een bewuste handeling (de schakelaar van de
- *  box 3 keer kort aan en uit: main.cpp zet dan herkoppelen). Een KOPPEL-vraag maakt de knop alleen kandidaat; pas een
+ *  Het venster gaat alleen open als de module nog niet gekoppeld is, of na een bewuste handeling (de
+ *  schakelaar -Q4 3 keer kort aan en uit: main.cpp zet dan herkoppelen). Een KOPPEL-vraag maakt de knop alleen kandidaat; pas een
  *  gerichte KOPPEL_BEVESTIG (zelfde knop, zelfde uitdaging, ons eigen MAC-adres) binnen BEVESTIG_MS maakt de koppeling.
  *  Een tweede verse module die dezelfde broadcast hoorde, krijgt geen bevestiging en vergeet de vraag. */
 class Koppeling {
@@ -695,15 +699,17 @@ class KnopKoppeling {
  *  eerste ijking NIET meer (daarvoor is er "ander merk filter" op de knop). */
 inline bool herkoppelHandeling(uint8_t snelleStarts) { return snelleStarts >= 3; }
 
-/** module: de 24 V naar de ventilator (hoge-zijde-schakelaar -Q2 via -Q3 op GPIO7) is alleen aan als de PWM groter dan
+/** module: de 48 V naar de ventilator (hoge-zijde-schakelaar -Q2 via -Q3 op GPIO7) is alleen aan als de PWM groter dan
  *  0 is. Bij UIT (PWM 0) is de ventilator in dezelfde regelstap spanningsloos. */
 inline bool voedingAan(int pwm) { return pwm > 0; }
 
 // ---- 7.2: tacho ----
-// De tachodraad loopt 0,5 m onafgeschermd naast de PWM van 25 kHz. Hardware: RC-filter (-R14 1 kOhm, -C3 10 nF, tau 10 us)
-// bij GPIO4. Software: een flank telt alleen als ze minstens TACHO_MIN_US na de vorige komt (3900 min-1 x 2 pulsen = 130 Hz,
-// 7,7 ms tussen twee pulsen; ook bij 6000 min-1 nog 5 ms), en het toerental komt uit de tijd tussen de eerste en de laatste
-// puls (periodemeting, resolutie 1 us) in plaats van uit het aantal pulsen per seconde (1 puls = 3 % bij 900 min-1).
+// De tachodraad (geel, open collector: hoogstens 30 V en 5 mA, Sanyo Denki-handleiding M0011876C) loopt naast de PWM van
+// 25 kHz. Hardware (schema blad 4): -R3 10 kOhm naar 3,3 V, RC-filter -R14 4,7 kOhm en -C3 2,2 nF (tau 10 us) en de klem
+// -R15/-R16 bij GPIO4. Software: een flank telt alleen als ze minstens TACHO_MIN_US na de vorige komt (C225: 2900 min-1 x 2
+// pulsen = 97 Hz, 10,3 ms tussen twee pulsen; ook bij 3500 min-1 nog 8,6 ms), en het toerental komt uit de tijd tussen de
+// eerste en de laatste puls (periodemeting, resolutie 1 us) in plaats van uit het aantal pulsen per seconde (1 puls per
+// seconde = 3 % bij 1000 min-1).
 constexpr uint32_t TACHO_MIN_US = 1500;
 
 /** een tachoflank op tijd nuUs: geldig als ze minstens minUs na de vorige geldige komt */

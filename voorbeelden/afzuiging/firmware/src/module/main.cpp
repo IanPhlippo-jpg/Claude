@@ -1,29 +1,35 @@
-// Afzuiging Lush Beauty, module: een ESP32-C3 SuperMini in de voedingsbox onder het blad stuurt de radiale
-// ventilator in de afzuiging (San Ace C175 9TG24P0S01, 24 V, 56 W, PWM 25 kHz: bij 0 % staat hij stil volgens de
-// datasheet van Sanyo Denki, catalogus C1111B002: "zero fan speed at 0%"; een losse PWM-draad geeft wel VOL toerental,
-// daarom schakelt -Q2 de 24 V af als de ventilator uit moet) en bewaakt het filter
-// met een verschildrukmeter (Sensirion SDP810-500Pa, een slangetje naar de ruimte onder het filter). De knop in het
-// blad stuurt de opdrachten draadloos (ESP-NOW, zie protocol.h) en toont de status die de module terugstuurt.
+// Afzuiging Lush Beauty, module (8.1): een ESP32-C3 SuperMini op de besturingsprint in het vak van de module (achter
+// de ventilator, onder de instroomplaat) stuurt de radiale ventilator San Ace C225 9TS48P0H001 (48 V, 99,8 W, PWM
+// 25 kHz; Sanyo Denki, catalogus C1111B002: 15 % PWM = 1000 min-1, 100 % = 2900 min-1, "zero fan speed at 0%"; een losse
+// PWM-draad geeft wel VOL toerental, daarom schakelt -Q2 de 48 V af als de ventilator uit moet), de ledstrip rond de
+// filtercassette (WS2811, 24 V) en bewaakt het filter met een verschildrukmeter (Sensirion SDP810-500Pa, een slangetje
+// naar de ruimte onder het filter). De knop in het blad stuurt de opdrachten draadloos (ESP-NOW, zie protocol.h) en
+// toont de status die de module terugstuurt.
 //
 // Alle beslissingen (aan/uit, toerentalregeling, boosttegoed, ijken, meetgeldigheid, bewaking, koppelen, voeding van
-// de ventilator) zitten in regel.h en zijn op de pc getest (test/test_regel). Dit bestand doet alleen de hardware: PWM,
-// voeding, tacho, I2C, ESP-NOW en het NVS. Een nieuwe knop koppelen: de schakelaar van de box 3 keer kort aan en uit
-// (telkens < 5 s), dan staat het koppelvenster 60 s open. Versie 7.2: die handeling wist de eerste ijking niet meer
-// (daarvoor is "ander merk filter" op de knop); de sleutel van de set komt uit X25519 (sleutel.h); een task-watchdog
-// van 3 s herstart de ESP32-C3 als de lus vastloopt (dan is -Q2 open: de ventilator spanningsloos, en na de herstart UIT).
+// de ventilator, kleur en helderheid van de leds) zitten in regel.h en leds.h en zijn op de pc getest (test/test_regel).
+// Dit bestand doet alleen de hardware: PWM, voeding, tacho, I2C, leddata, ESP-NOW en het NVS. Een nieuwe knop koppelen:
+// de schakelaar -Q4 in de linkerzijwand 3 keer kort aan en uit (telkens < 5 s), dan staat het koppelvenster 60 s open.
+// Die handeling wist de eerste ijking niet (daarvoor is "ander merk filter" op de knop); de sleutel van de set komt uit
+// X25519 (sleutel.h); een task-watchdog van 3 s herstart de ESP32-C3 als de lus vastloopt (dan is -Q2 open: de
+// ventilator spanningsloos, en na de herstart UIT).
 //
 // Aansluiting (zie ../../schema/Aansluitschema-afzuiging.pdf):
 //   GPIO5 SDA, GPIO6 SCL -> SDP810 (adres 0x25, 3,3 V uit de 3V3-pin, pull-ups 4,7 kOhm naar 3,3 V)
-//   GPIO3 -> 1 kOhm -> basis Q1 (BC547); collector -> PWM-draad van de ventilator (bruin); emitter -> GND.
-//            Basis 10 kOhm naar 3,3 V: bij het opstarten geleidt Q1, de PWM-draad is laag, de ventilator staat stil.
-//   GPIO7 -> basis -Q3 (BC547), die de hoge-zijde-schakelaar -Q2 (IRF4905) in de 24 V naar de ventilator aanstuurt.
-//            Hoog = 24 V aan. Een weerstand trekt de basis van -Q3 laag: bij reset, flashen of zonder 5 V/3,3 V is de
-//            ventilator spanningsloos (veilige toestand = stil). GPIO2, 8 en 9 zijn strapping-pinnen: niet gebruikt.
-//   GPIO4 <- tacho van de ventilator (geel, open collector), 10 kOhm naar 3,3 V; 2 pulsen per omwenteling (datasheet).
-//            7.2: RC-filter -R14 1 kOhm in serie en -C3 10 nF naar GND bij GPIO4; in de software ontdenderd (TACHO_MIN_US)
-//            en het toerental uit de periode (regel.h).
-//   5V-pin uit de regelaar D24V10F5 (L5), GND gemeenschappelijk; de ventilator op 24 V (via -Q2) via de M8-kabel.
-// Q1 keert het PWM-signaal om: hoog op GPIO3 trekt de PWM-draad laag. De firmware rekent dat om.
+//   GPIO3 -> 1 kOhm -> basis -Q1 (BC546B); collector -> PWM-draad van de ventilator (bruin); emitter -> M.
+//            -R2 10 kOhm naar 3,3 V: bij het opstarten geleidt -Q1, de PWM-draad is laag, de ventilator staat stil.
+//   GPIO7 -> basis -Q3 (BC546B), die de hoge-zijde-schakelaar -Q2 (IRF5210, P-kanaal 100 V) in de 48 V naar de
+//            ventilator aanstuurt (UGS = -48 x 10 / 43 = -11,2 V, -R17 BZX79-C15 beschermt de gate). Hoog = 48 V aan.
+//            -R11 trekt de basis van -Q3 laag: bij reset, flashen of zonder 5 V/3,3 V is de ventilator spanningsloos
+//            (veilige toestand = stil). GPIO2, 8 en 9 zijn strapping-pinnen: niet gebruikt.
+//   GPIO4 <- tacho van de ventilator (geel, open collector), -R3 10 kOhm naar 3,3 V; 2 pulsen per omwenteling (Sanyo
+//            Denki-handleiding M0011876C). RC-filter -R14 4,7 kOhm in serie en -C3 2,2 nF naar M, klem -R15/-R16 (BAT85);
+//            in de software ontdenderd (TACHO_MIN_US) en het toerental uit de periode (regel.h).
+//   GPIO10 -> -K2 (74AHCT125, 3,3 V naar 5 V) -> -R18 330 Ohm -> DIN van de ledstrip (-X13). De strip krijgt 24 V van -T4
+//            (D42V55F24); die heeft geen eigen schakelaar: uit en dimmen gaan over de data (leds.h).
+//   5V-pin via -R12 (1N5819) uit de regelaar -T3 (D42V55F5), M gemeenschappelijk; de ventilator op 48 V (via -Q2) over
+//   de tussenstekker -X12 (Molex Micro-Fit 3.0) in de goot van de bodemplaat.
+// -Q1 keert het PWM-signaal om: hoog op GPIO3 trekt de PWM-draad laag. De firmware rekent dat om.
 
 #include <Arduino.h>
 #include <Preferences.h>
@@ -33,6 +39,7 @@
 #include <esp_task_wdt.h>
 #include <esp_wifi.h>
 
+#include "leds.h"
 #include "protocol.h"
 #include "regel.h"
 #include "sleutel.h"
@@ -43,11 +50,11 @@ using namespace afzuiging;
 
 constexpr int PIN_SDA = 5, PIN_SCL = 6;
 constexpr int PIN_PWM = 3;
-constexpr int PIN_VOEDING = 7; // -Q3/-Q2: 24 V naar de ventilator (hoog = aan)
+constexpr int PIN_VOEDING = 7; // -Q3/-Q2: 48 V naar de ventilator (hoog = aan)
 constexpr int PIN_TACHO = 4;
 constexpr int PULSEN_PER_OMW = 2;
 constexpr int PWM_KANAAL = 0;
-constexpr int PWM_FREQ = 25000; // Intel-specificatie voor 4-draads ventilatoren
+constexpr int PWM_FREQ = 25000; // C225: PWM-frequentie 25 kHz (catalogus Sanyo Denki)
 constexpr int PWM_BITS = 8;
 constexpr uint8_t SDP_ADRES = 0x25;
 constexpr float SDP_SCHAAL = 60.0f; // SDP810-500Pa: 60 per Pa (de meter stuurt de factor ook mee)
@@ -78,6 +85,36 @@ void IRAM_ATTR tachoIsr() {
   if (!tachoPulsGeldig(tachoLaatsteUs, t)) return;
   tachoLaatsteUs = t;
   tachoPulsen++;
+}
+
+// ---- leds: WS2811 over RMT (800 kHz; 0: 0,4 us hoog / 0,85 us laag, 1: 0,8 / 0,45; tick 50 ns) ----
+// Alle pixels krijgen dezelfde kleur. Een WS2811 voor 24 V stuurt 3 of 6 leds aan: 60 leds/m x 0,95 m = 10 tot 19
+// pixels; LED_PIXELS = 20 dekt beide (meer data dan pixels doet niets). De volgorde van de kleuren (RGB of GRB) hangt van
+// de strip af: LED_GRB na de eerste proef zetten (bouwschema).
+constexpr int PIN_LED = 10;
+constexpr int LED_PIXELS = 20;
+constexpr bool LED_GRB = false;
+rmt_obj_t *ledRmt = nullptr;
+rmt_data_t ledBits[LED_PIXELS * 24];
+Rgb ledVorig;
+bool ledGezet = false;
+
+void zetLeds(const Rgb &c) {
+  if (!ledRmt || (ledGezet && c.r == ledVorig.r && c.g == ledVorig.g && c.b == ledVorig.b)) return;
+  const uint8_t k[3] = {LED_GRB ? c.g : c.r, LED_GRB ? c.r : c.g, c.b};
+  for (int p = 0; p < LED_PIXELS; p++)
+    for (int i = 0; i < 24; i++) {
+      rmt_data_t &d = ledBits[p * 24 + i];
+      const bool een = k[i / 8] & (0x80 >> (i % 8));
+      d.level0 = 1;
+      d.duration0 = een ? 16 : 8;
+      d.level1 = 0;
+      d.duration1 = een ? 9 : 17;
+    }
+  if (rmtWriteBlocking(ledRmt, ledBits, LED_PIXELS * 24)) { // daarna minstens 50 us laag: reset van de strip
+    ledVorig = c;
+    ledGezet = true;
+  }
 }
 
 void zetPwm(int pct) {
@@ -216,6 +253,10 @@ void setup() {
   ledcAttachPin(PIN_PWM, PWM_KANAAL);
   zetPwm(0);
   Serial.begin(115200);
+  // leds: de datalijn laag en de strip zwart (na een herstart kan hij nog een oude kleur tonen)
+  if ((ledRmt = rmtInit(PIN_LED, RMT_TX_MODE, RMT_MEM_64)) != nullptr) rmtSetTick(ledRmt, 50);
+  else Serial.println("RMT voor de leds start niet: leds blijven zoals ze zijn");
+  zetLeds(Rgb());
 
   Wire.begin(PIN_SDA, PIN_SCL, 100000);
   if (sdpStart()) regel.meterHersteld();
@@ -262,7 +303,7 @@ void loop() {
   const uint32_t nu = millis();
   esp_task_wdt_reset();
 
-  // koppelen (alleen in de eerste 60 s na het aanzetten van de box, en pas na de bevestiging van de knop)
+  // koppelen (alleen in de eerste 60 s na het aanzetten van de module, en pas na de bevestiging van de knop)
   koppelen(nu);
   // na 5 s draaien is dit geen snelle start meer
   static bool snelGewist = false;
@@ -318,7 +359,16 @@ void loop() {
     vorigeTacho = nu;
   }
 
-  zetPwm(regel.stap(nu)); // PWM en 24 V samen
+  zetPwm(regel.stap(nu)); // PWM en 48 V samen
+
+  // leds: 20 keer per seconde (het knipperen bij "filter vervangen" duurt 150 ms)
+  static uint32_t vorigeLed = 0;
+  if (nu - vorigeLed >= 50) {
+    vorigeLed = nu;
+    Status s;
+    regel.vulStatus(s, nu);
+    zetLeds(ledKleur(s, nu));
+  }
 
   if (regel.nieuweIjking) {
     prefs.putBytes("schoon", regel.ijking(), 5 * sizeof(float));

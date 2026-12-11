@@ -10,9 +10,12 @@
 // luchtdichtheid en toerentalband geven geen valse melding), ander merk filter (eerste ijking wissen), ijking zonder filter
 // geweigerd, stop na 3 s zonder filter of luchtstroom op elke stand, stop na 10 min zonder knop en na 4 uur zonder
 // bediening, de knop toont de stop, tacho met ontdendering en periodemeting, koppelbewijs.
+// Versie 8.1: de gesimuleerde ventilator is een C225 (2900 min-1 vol, standen vanaf 35 %), vervangfactoren van het
+// nagelfilter, en de leds (aan, uit, dimmen met de knop, kleur per stand, rood bij storing en filter vol, grens boven 90 %).
 #include <unity.h>
 
 #include "bediening.h"
+#include "leds.h"
 #include "regel.h"
 
 using namespace afzuiging;
@@ -32,8 +35,8 @@ Opdracht cmd(bool aan, int pct, uint8_t ijk = 0, uint8_t boost = 0, uint16_t ses
   return o;
 }
 
-// gesimuleerde ventilator: toerental evenredig met de PWM (45 omw/min per %, 4500 bij 100 %)
-float versterking = 45;
+// gesimuleerde ventilator (8.1: zoals de C225): toerental evenredig met de PWM (29 omw/min per %, 2900 bij 100 %)
+float versterking = 29;
 bool zonderKnop = false; // 7.2: true = de knop zwijgt (anders leeft hij bij elke meting, zoals in het echt: 4 x per s)
 uint16_t fan(const Regelaar &r) { return (uint16_t)(versterking * r.gegeven); }
 
@@ -61,7 +64,7 @@ void ijk(Regelaar &r, uint32_t &nu, float basis = 20, float stap = 30, uint8_t t
 
 } // namespace
 
-void setUp() { versterking = 45; zonderKnop = false; }
+void setUp() { versterking = 29; zonderKnop = false; }
 void tearDown() {}
 
 void test_stroomherstel_start_uit() {
@@ -140,7 +143,7 @@ void test_ijken_zonder_toeren() {
 
 void test_ongeldige_opslag_niet_laden() {
   Regelaar r;
-  const float nul[5] = {0, 0, 0, 0, 0}, t[5] = {900, 1800, 2700, 3600, 4500};
+  const float nul[5] = {0, 0, 0, 0, 0}, t[5] = {580, 1160, 1740, 2320, 2900};
   r.laadIjking(nul, t, 5);
   TEST_ASSERT_FALSE(r.geijkt);
   const float goed[5] = {10, 20, 30, 40, 50}, vlak[5] = {2000, 2000, 2000, 2000, 2000};
@@ -175,7 +178,7 @@ void test_oude_meting_wordt_ongeldig() {
 }
 
 void test_stilstand_op_elke_stand() {
-  for (int pct = 20; pct <= 80; pct += 5) {
+  for (int pct = 35; pct <= 80; pct += 5) {
     Regelaar r;
     uint32_t nu = 1000;
     r.opdracht(cmd(true, pct, 0, 0, 7, 1), nu);
@@ -187,10 +190,10 @@ void test_stilstand_op_elke_stand() {
 void test_filter_vervangen_per_stand_en_lage_stand() {
   Regelaar r;
   uint32_t nu = 1000;
-  ijk(r, nu); // 20, 50, 80, 110, 140 Pa bij 900..4500 omw/min
-  // 80 %: schoon 110 Pa, vervangen bij 1,29 x = 142 Pa (7.2: tussen 1,18 op 75 % en 1,40 op 85 %)
+  ijk(r, nu); // 20, 50, 80, 110, 140 Pa bij 580..2900 omw/min
+  // 80 %: schoon 110 Pa, vervangen bij 1,185 x = 130 Pa (8.1: tussen 1,13 op 75 % en 1,24 op 85 %)
   r.opdracht(cmd(true, 80, 1, 0, 7, 30), nu);
-  loop(r, nu, nu + 8000, 135);
+  loop(r, nu, nu + 8000, 125);
   TEST_ASSERT_EQUAL(BEW_OK, r.bewaking);
   TEST_ASSERT_TRUE(r.vol > 0.5f && r.vol < 1.0f);
   loop(r, nu, nu + 8000, 150);
@@ -343,11 +346,11 @@ void test_gewone_stand_hooguit_80_boost_100() {
 void test_toerentalregeling_volgt_de_stand() {
   Regelaar r;
   uint32_t nu = 1000;
-  ijk(r, nu); // 45 omw/min per % PWM
-  versterking = 40; // de ventilator wordt zwakker: zelfde PWM, minder toeren
+  ijk(r, nu); // 29 omw/min per % PWM
+  versterking = 26; // de ventilator wordt zwakker: zelfde PWM, minder toeren
   r.opdracht(cmd(true, 60, 1, 0, 7, 30), nu);
   loop(r, nu, nu + 60000, 80);
-  const float doel = 0.60f * 4500;
+  const float doel = 0.60f * 2900;
   TEST_ASSERT_TRUE_MESSAGE(fabsf(r.toeren - doel) / doel < 0.03f, "toerental niet bijgeregeld");
   TEST_ASSERT_TRUE(r.gegeven > 60); // meer PWM nodig
 }
@@ -419,15 +422,15 @@ void test_ijkvoortgang_loopt_op() {
 
 // ---------------- eindverslag v4 ----------------
 
-// V4-04 toerentalvolging: doel 80 % van 4500 = 3600 omw/min; schone druk bij 80 % is 110 Pa
+// V4-04 toerentalvolging: doel 80 % van 2900 = 2320 omw/min; schone druk bij 80 % is 110 Pa
 void test_toeren_blijft_achter() {
   Regelaar r;
   uint32_t nu = 1000;
   ijk(r, nu);
   r.opdracht(cmd(true, 80, 1, 0, 7, 30), nu);
-  loop(r, nu, nu + 12000, 110, true, 1950); // 6 s stabiliseren + 6 s afwijking: nog geen oordeel
+  loop(r, nu, nu + 12000, 110, true, 1260); // 6 s stabiliseren + 6 s afwijking: nog geen oordeel
   TEST_ASSERT_NOT_EQUAL(STORING_TOEREN, r.storing);
-  loop(r, nu, nu + 20000, 110, true, 1950);
+  loop(r, nu, nu + 20000, 110, true, 1260);
   TEST_ASSERT_EQUAL(BEW_TOEREN, r.bewaking);
   TEST_ASSERT_EQUAL(STORING_TOEREN, r.storing);
   TEST_ASSERT_TRUE(isnan(r.vol)); // geen filtermelding
@@ -442,7 +445,7 @@ void test_toeren_te_hoog() {
   uint32_t nu = 1000;
   ijk(r, nu);
   r.opdracht(cmd(true, 80, 1, 0, 7, 30), nu);
-  loop(r, nu, nu + 30000, 110, true, 3900); // 8 % te hoog
+  loop(r, nu, nu + 30000, 110, true, 2510); // 8 % te hoog
   TEST_ASSERT_EQUAL(BEW_TOEREN, r.bewaking);
   TEST_ASSERT_EQUAL(STORING_TOEREN, r.storing);
 }
@@ -451,7 +454,7 @@ void test_toeren_verzadigde_pwm() {
   Regelaar r;
   uint32_t nu = 1000;
   ijk(r, nu);
-  versterking = 35; // zwakke ventilator: zelfs 95 % PWM geeft maar 3325 omw/min (8 % te laag)
+  versterking = 22.5f; // zwakke ventilator: zelfs 95 % PWM geeft maar 2137 omw/min (8 % te laag)
   r.opdracht(cmd(true, 80, 1, 0, 7, 30), nu);
   loop(r, nu, nu + 40000, 110);
   TEST_ASSERT_EQUAL(95, r.gegeven);
@@ -479,9 +482,9 @@ void test_toeren_geen_vals_alarm_bij_opstart() {
   // ventilator met traagheid (tijdconstante 2 s), druk met het kwadraat van het toerental
   float n = 0;
   for (const uint32_t t0 = nu; nu < t0 + 60000; nu += 250) {
-    n += (45.0f * r.gegeven - n) * 0.125f;
+    n += (29.0f * r.gegeven - n) * 0.125f;
     r.tacho((uint16_t)n, nu);
-    r.meting(true, 110.0f * (n / 3600.0f) * (n / 3600.0f), nu);
+    r.meting(true, 110.0f * (n / 2320.0f) * (n / 2320.0f), nu);
     r.stap(nu);
     TEST_ASSERT_NOT_EQUAL_MESSAGE(STORING_TOEREN, r.storing, "vals alarm bij de opstart");
     TEST_ASSERT_NOT_EQUAL(BEW_TOEREN, r.bewaking);
@@ -494,7 +497,7 @@ void test_toeren_herstelt_vanzelf() {
   uint32_t nu = 1000;
   ijk(r, nu);
   r.opdracht(cmd(true, 80, 1, 0, 7, 30), nu);
-  loop(r, nu, nu + 30000, 110, true, 1950);
+  loop(r, nu, nu + 30000, 110, true, 1260);
   TEST_ASSERT_EQUAL(STORING_TOEREN, r.storing);
   loop(r, nu, nu + 5000, 110); // de ventilator haalt het weer, maar nog geen 10 s
   TEST_ASSERT_EQUAL(STORING_TOEREN, r.storing);
@@ -557,8 +560,8 @@ void test_geen_stop_tijdens_het_oplopen() {
   r.opdracht(cmd(true, 80, 1, 0, 7, 31), nu);
   float n = 0, dp = 0;
   for (const uint32_t t0 = nu; nu < t0 + 30000; nu += 250) {
-    n += (45.0f * r.gegeven - n) * 0.125f;              // traagheid van de waaier
-    dp += (110.0f * (n / 3600.0f) * (n / 3600.0f) - dp) * 0.3f; // de druk loopt nog wat achter
+    n += (29.0f * r.gegeven - n) * 0.125f;              // traagheid van de waaier
+    dp += (110.0f * (n / 2320.0f) * (n / 2320.0f) - dp) * 0.3f; // de druk loopt nog wat achter
     r.tacho((uint16_t)n, nu);
     r.meting(true, dp, nu);
     r.stap(nu);
@@ -706,7 +709,7 @@ void test_tacho_ontdendering_en_periode() {
   TEST_ASSERT_UINT16_WITHIN(1, 900, toerenUitPeriode(29, 966667, 2));
   // de oude telling (pulsen per seconde) springt tussen 870 en 900 (3 %); de periodemeting niet
   TEST_ASSERT_UINT16_WITHIN(1, 870, toerenUitPeriode(29, 1000000, 2));
-  TEST_ASSERT_UINT16_WITHIN(1, 3900, toerenUitPeriode(129, 992308, 2));
+  TEST_ASSERT_UINT16_WITHIN(1, 2900, toerenUitPeriode(96, 993103, 2)); // C225 vol: 96,7 pulsen per seconde
 }
 
 // 7.2: koppelen met een publieke sleutel: zonder geldig bewijs geen koppeling
@@ -756,7 +759,7 @@ void test_vuile_ijking_geweigerd_schone_aanvaard() {
   for (int k = 0; k < 5; k++) TEST_ASSERT_EQUAL_FLOAT(eerste[k], r.eersteIjking()[k]);
   // na een herstart (eerste ijking uit het NVS): ook geweigerd
   Regelaar q;
-  const float w[5] = {20, 50, 80, 110, 140}, t[5] = {900, 1800, 2700, 3600, 4500};
+  const float w[5] = {20, 50, 80, 110, 140}, t[5] = {580, 1160, 1740, 2320, 2900};
   TEST_ASSERT_TRUE(q.laadIjking(w, t, 5));
   TEST_ASSERT_TRUE(q.laadEerste(w, 5));
   nu = 1000;
@@ -842,11 +845,11 @@ void test_nieuw_filter_bevestigen_of_annuleren() {
 
 // V4-14 ijking laden
 void test_ijking_laden_volledig_nagekeken() {
-  const float w[5] = {10, 20, 30, 40, 50}, t[5] = {900, 1800, 2700, 3600, 4500};
+  const float w[5] = {10, 20, 30, 40, 50}, t[5] = {580, 1160, 1740, 2320, 2900};
   Regelaar r;
   TEST_ASSERT_TRUE(r.laadIjking(w, t, 5));
-  const float nan_w[5] = {10, NAN, 30, 40, 50}, inf_t[5] = {900, 1800, 2700, 3600, INFINITY};
-  const float hoog_t[5] = {900, 1800, 2700, 3600, 25000}, daal_w[5] = {10, 20, 15, 40, 50}, daal_t[5] = {900, 1800, 1700, 3600, 4500};
+  const float nan_w[5] = {10, NAN, 30, 40, 50}, inf_t[5] = {580, 1160, 1740, 2320, INFINITY};
+  const float hoog_t[5] = {580, 1160, 1740, 2320, 25000}, daal_w[5] = {10, 20, 15, 40, 50}, daal_t[5] = {580, 1160, 1100, 2320, 2900};
   const float w2[5] = {11, 21, 31, 41, 51};
   TEST_ASSERT_FALSE(r.laadIjking(nan_w, t, 5));
   TEST_ASSERT_FALSE(r.laadIjking(w2, inf_t, 5));
@@ -1076,7 +1079,7 @@ void test_reset_in_een_boostreeks_geeft_geen_extra_tegoed() {
   TEST_ASSERT_TRUE_MESSAGE(op100 <= 1200000 / 5, "meer dan 1/5 op 100 % over de herstarts");
 }
 
-// voeding van de ventilator (-Q2/-Q3 op GPIO7): alleen 24 V als de PWM groter dan 0 is
+// voeding van de ventilator (-Q2/-Q3 op GPIO7): alleen 48 V als de PWM groter dan 0 is
 void test_voeding_ventilator_alleen_bij_pwm() {
   TEST_ASSERT_FALSE(voedingAan(0));
   TEST_ASSERT_TRUE(voedingAan(1));
@@ -1138,6 +1141,86 @@ void test_knop_ander_merk() {
   TEST_ASSERT_EQUAL(1, b.ijk);
 }
 
+// 8.1: de leds volgen de afzuiging: uit als ze uit staat, kleur per stand, rood bij een storing, kort rood bij "filter
+// vervangen" en boven 90 % zuigen hoogstens 50 % helderheid
+void test_leds_aan_uit_dimmen_en_grens() {
+  Status s;
+  s.aan = 0;
+  s.pct = 0;
+  s.led = 80;
+  Rgb c = ledKleur(s, 1000);
+  TEST_ASSERT_EQUAL(0, c.r + c.g + c.b); // afzuiging uit: leds uit
+  s.aan = 1;
+  s.pct = 35;
+  s.led = 0;
+  c = ledKleur(s, 1000);
+  TEST_ASSERT_EQUAL(0, c.r + c.g + c.b); // helderheid 0: uit
+  s.led = 100;
+  const Rgb laag = ledKleur(s, 1000);
+  s.pct = 80;
+  const Rgb dag = ledKleur(s, 1000);
+  TEST_ASSERT_TRUE(dag.b > laag.b && dag.g > laag.g); // de kleur volgt de stand (lichter bij meer zuigen)
+  s.led = 50;
+  const Rgb half = ledKleur(s, 1000);
+  TEST_ASSERT_UINT8_WITHIN(1, dag.r / 2, half.r); // dimmen schaalt
+  // boven 90 %: hoogstens 50 %
+  TEST_ASSERT_EQUAL(50, ledHelderheid(100, 100));
+  TEST_ASSERT_EQUAL(30, ledHelderheid(100, 30));
+  TEST_ASSERT_EQUAL(100, ledHelderheid(90, 100));
+  TEST_ASSERT_EQUAL(0, ledHelderheid(0, 100));
+  // storing: rood vast
+  s.led = 100;
+  s.storing = STORING_STIL;
+  c = ledKleur(s, 1000);
+  TEST_ASSERT_TRUE(c.r > 200 && c.g < 100 && c.b < 100);
+  // filter vervangen: de gewone kleur, elke 4 s twee keer 150 ms rood
+  s.storing = STORING_GEEN;
+  s.filterVol = 1;
+  TEST_ASSERT_EQUAL(ledKleur(s, 4000 + 50).g, (uint8_t)(0x53));
+  TEST_ASSERT_EQUAL(ledKleur(s, 4000 + 200).g, dag.g);
+  TEST_ASSERT_EQUAL(ledKleur(s, 4000 + 350).g, (uint8_t)(0x53));
+  TEST_ASSERT_EQUAL(ledKleur(s, 4000 + 1000).g, dag.g);
+}
+
+// 8.1: ingedrukt draaien dimt de leds; het loslaten zet de afzuiging dan niet aan of uit; de module bewaart de
+// helderheid en geeft ze in de status terug (een herstarte knop neemt ze over)
+void test_knop_dimt_de_leds() {
+  Bediening b;
+  uint32_t nu = 1000;
+  TEST_ASSERT_EQUAL(LED_STANDAARD, b.led);
+  b.knop(true, nu);
+  b.draai(-2, nu + 100);
+  TEST_ASSERT_EQUAL(LED_STANDAARD - 20, b.led);
+  b.draai(-10, nu + 200);
+  TEST_ASSERT_EQUAL(0, b.led); // niet onder 0
+  b.knop(false, nu + 300);
+  TEST_ASSERT_FALSE(b.aan); // het loslaten na het dimmen is geen druk
+  b.knop(true, nu + 1000);
+  b.draai(15, nu + 1100);
+  TEST_ASSERT_EQUAL(100, b.led); // niet boven 100
+  b.knop(false, nu + 1200);
+  TEST_ASSERT_FALSE(b.aan);
+  TEST_ASSERT_EQUAL(80, b.pct); // de stand bleef
+  Opdracht o;
+  b.vulOpdracht(o);
+  TEST_ASSERT_EQUAL(100, o.led);
+  Regelaar r;
+  r.opdracht(o, nu);
+  Status s;
+  r.vulStatus(s, nu);
+  TEST_ASSERT_EQUAL(100, s.led);
+  Bediening nieuw; // herstarte knop: neemt de helderheid van de module over
+  nieuw.status(s, nu);
+  TEST_ASSERT_EQUAL(100, nieuw.led);
+  // draaien zonder te drukken blijft de zuigkracht (35 tot 80 %)
+  Bediening c;
+  c.draai(1, nu);
+  TEST_ASSERT_TRUE(c.aan);
+  c.draai(-20, nu);
+  TEST_ASSERT_EQUAL(MIN_PCT, c.pct);
+  TEST_ASSERT_EQUAL(35, MIN_PCT);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_stroomherstel_start_uit);
@@ -1195,5 +1278,7 @@ int main() {
   RUN_TEST(test_voeding_ventilator_alleen_bij_pwm);
   RUN_TEST(test_knop_toont_stop_en_start_opnieuw);
   RUN_TEST(test_knop_ander_merk);
+  RUN_TEST(test_leds_aan_uit_dimmen_en_grens);
+  RUN_TEST(test_knop_dimt_de_leds);
   return UNITY_END();
 }

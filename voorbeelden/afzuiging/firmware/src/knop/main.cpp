@@ -3,19 +3,20 @@
 // protocol.h) en toont wat de module terugmeldt. De knop krijgt alleen 5 V over een gewone USB-C-kabel.
 //
 // Bediening (de logica staat in include/bediening.h en is op de pc getest)
-//   draaien                 zuigkracht in stappen van 5 % (20 tot 80 %); draaien als hij uit staat zet hem aan
+//   draaien                 zuigkracht in stappen van 5 % (35 tot 80 %); draaien als hij uit staat zet hem aan
+//   ingedrukt draaien       helderheid van de leds in stappen van 10 % (0 = uit; 8.1)
 //   drukken                 aan / uit (UIT heeft voorrang: ook een ijking stopt meteen)
 //   1 s vasthouden          boost: 2 minuten 100 % (de module houdt de tijd en het tegoed zelf bij)
 //   5 tot 10 s vasthouden   "Nieuw filter geplaatst?": kort drukken = ijken op het nieuwe filter, 3 tot 8 s
 //                           vasthouden = ander merk filter (nieuwe referentie, 7.2), draaien of 10 s niets doen = annuleren
-//   10 s vasthouden         opnieuw koppelen: zet daarna de schakelaar van de box 3 keer kort aan en uit (< 5 s)
+//   10 s vasthouden         opnieuw koppelen: zet daarna de schakelaar -Q4 van de module 3 keer kort aan en uit (< 5 s)
 // Het scherm toont wat de module bevestigt (niet wat de knop vraagt): de stand, het drukverschil over het filter en de
 // verbruikte drukreserve (balk: van schoon tot de vervanggrens, geen maat voor de belading). De stand is een
 // percentage van het maximale toerental. "Filter vervangen" (oranje ring) komt per stand vóór het debiet onder het
-// minimum voor de vangst zakt; onder 75 % (7.2) meldt het scherm "lage stand". De bewaking zegt altijd wat ze weet
+// minimum voor de vangst zakt; onder 75 % meldt het scherm "lage stand". De bewaking zegt altijd wat ze weet
 // (stabiliseren, niet geijkt, geen meting, buiten bereik, filter ontbreekt). Valt het drukverschil weg, draait de
 // ventilator niet of klopt het toerental niet, dan meldt het een storing (rode ring). Boost komt uit een tegoed.
-// Na het aanzetten staat de module UIT; een herstart van de box toont "afzuiging herstart". Zonder verse status (2 s)
+// Na het aanzetten staat de module UIT; een herstart van de module toont "afzuiging herstart". Zonder verse status (2 s)
 // is niets bevestigd: "UIT?" of "AAN?".
 // Versie 7.2: "filter vervangen" komt van de module (minimum over 5 min, blijft staan tot een nieuwe ijking); stopt de
 // module zelf (filter ontbreekt of geen luchtstroom, 10 min geen knop, 4 uur niets gedaan), dan toont de knop waarom;
@@ -352,7 +353,7 @@ void teken(uint32_t nu) {
       ring(0, nullptr);
       logo(S(120), S(52), BEIGE);
       tekst(TITEL, "KOPPELEN", S(120), S(104), WIT);
-      tekenTekst("schakelaar box 3 x", "kort aan en uit", LICHT);
+      tekenTekst("schakelaar module 3 x", "kort aan en uit", LICHT);
       break;
     case SCH_NIEUW_FILTER: // bevestigen voor het ijken; de ring loopt de 10 s af
       ring(BOOG * b.nieuwFilterRest(nu), &V_BEIGE);
@@ -371,7 +372,7 @@ void teken(uint32_t nu) {
       ring(0, nullptr);
       logo(S(120), S(52), BEIGE);
       tekst(TITEL, "AAN?", S(120), S(108), MIDDEN);
-      tekenTekst("geen verbinding met de box", "stand niet bevestigd", ORANJE);
+      tekenTekst("geen verbinding met de module", "stand niet bevestigd", ORANJE);
       break;
     case SCH_UIT_ONBEVESTIGD:
       ring(0, nullptr);
@@ -379,7 +380,7 @@ void teken(uint32_t nu) {
       tekst(TITEL, "UIT?", S(120), S(108), MIDDEN);
       tekenTekst("niet bevestigd", "geen verbinding", ORANJE);
       break;
-    case SCH_HERSTART: // de box is herstart terwijl de knop AAN wilde: zij staat UIT tot een nieuwe handeling
+    case SCH_HERSTART: // de module is herstart terwijl de knop AAN wilde: zij staat UIT tot een nieuwe handeling
       ring(0, nullptr);
       logo(S(120), S(52), BEIGE);
       tekst(GROOT, "UIT", S(120), S(112), MIDDEN);
@@ -411,13 +412,13 @@ void teken(uint32_t nu) {
       procent(st.pct, S(110));
       char s[40];
       if (st.storing == STORING_STIL) {
-        tekenTekst("ventilator draait niet", "M8-kabel nakijken", ROOD);
+        tekenTekst("ventilator draait niet", "stekker -X12 nakijken", ROOD);
       } else if (st.storing == STORING_TOEREN) {
         tekenTekst("toerental wijkt af", "ventilator nakijken", ROOD);
       } else if (st.storing == STORING_GEEN_LUCHT) {
         tekenTekst("geen luchtstroom", "slang en filter nakijken", ROOD);
       } else if (!st.meter) {
-        tekenTekst("drukmeter niet gevonden", "bedrading in de box nakijken", ORANJE);
+        tekenTekst("drukmeter niet gevonden", "bedrading in het vak nakijken", ORANJE);
       } else if (st.bewaking == BEW_GEEN_METING) {
         tekenTekst("meting niet actueel", "filterbewaking even uit", ORANJE);
       } else if (st.bewaking == BEW_BUITEN_BEREIK) {
@@ -432,6 +433,10 @@ void teken(uint32_t nu) {
         tekenTekst("ijking geweigerd", "filter ontbreekt?", ORANJE);
       } else if (st.ijkFout != IJK_OK && st.ijkFout != IJK_AFGEBROKEN) {
         tekenTekst("ijken mislukt", "vorige ijking blijft", ORANJE);
+      } else if (b.ledVraag && nu - b.ledVraag < 2000) { // 8.1: de helderheid die de knop vraagt
+        if (b.led) snprintf(s, sizeof s, "leds %d %%", b.led);
+        else snprintf(s, sizeof s, "leds uit");
+        tekenTekst(s, st.pct > LED_HOOG_VANAF && b.led > LED_MAX_HOOG ? "boven 90 %: hoogstens 50 %" : nullptr, BEIGE);
       } else if (st.boostRest) {
         snprintf(s, sizeof s, "BOOST %u:%02u", st.boostRest / 60, st.boostRest % 60);
         tekenTekst(s, nullptr, BEIGE);
@@ -475,7 +480,8 @@ void setup() {
   attachInterrupt(ENC_B, encIsr, CHANGE);
 
   prefs.begin("afzuiging", false);
-  b.pct = constrain(prefs.getInt("pct", 80), MIN_PCT, MAX_PCT); // 80 %: de dagstand en de laagste beschermende
+  b.pct = constrain(prefs.getInt("pct", 80), MIN_PCT, MAX_PCT); // 80 %: de dagstand
+  b.led = constrain(prefs.getInt("led", LED_STANDAARD), 0, 100); // 8.1: helderheid van de leds
   // na het aanzetten: wens UIT en niets sturen; de eerste status van de module geeft de stand (bediening.h)
   gekoppeld = prefs.getBytes("modulemac", moduleMac, 6) == 6 && prefs.getBytes("sleutel", sleutel, 16) == 16;
   if (!gekoppeld && !maakSleutelpaar(knopGeheim, knopPubliek)) Serial.println("geen sleutelpaar: koppelen kan niet");
@@ -525,7 +531,7 @@ void loop() {
     b.draai(stappen, nu);
   }
 
-  // drukknop: kort = aan/uit, 1 s = boost, 5..10 s = "Nieuw filter geplaatst?", 10 s = opnieuw koppelen
+  // drukknop (ingedrukt draaien = leds dimmen, bediening.h): kort = aan/uit, 1 s = boost, 5..10 s = "Nieuw filter geplaatst?", 10 s = opnieuw koppelen
   b.knop(digitalRead(KNOP) == LOW, nu);
   if (b.koppelVraag) {
     b.koppelVraag = false;
@@ -572,6 +578,11 @@ void loop() {
   if (b.pct != bewaardPct && nu - pctSinds > BEWAAR_NA_MS) {
     prefs.putInt("pct", b.pct);
     bewaardPct = b.pct;
+  }
+  static int bewaardLed = b.led;
+  if (b.led != bewaardLed && b.ledVraag && nu - b.ledVraag > BEWAAR_NA_MS) { // 8.1: ook de helderheid van de leds
+    prefs.putInt("led", b.led);
+    bewaardLed = b.led;
   }
 
   static uint32_t vorigBeeld = 0;
