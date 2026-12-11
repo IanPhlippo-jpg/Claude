@@ -1,41 +1,38 @@
-# Ingebouwde nagelstofafzuiging (Lush Beauty), versie 7.4 (2026-11-17)
+# Ingebouwde nagelstofafzuiging (Lush Beauty), versie 8.1 (2026-12-11)
 
 Alle uitvoer (KCAD, STL, tekeningen, bouwschema, schema, freesmallen, prijslijst) komt uit dezelfde generator en draagt dit
 revisienummer (`revisie.mjs`, met de lijst van wijzigingen). De berekeningen staan in `docs/Berekeningen.md`, het meet- en
-vrijgaveplan in `docs/Vrijgave-en-meetplan.md`, de risicoanalyse en de CE-vragen in `docs/Risicoanalyse-en-CE.md`.
+vrijgaveplan in `docs/Vrijgave-en-meetplan.md`, de risicoanalyse en de CE-vragen in `docs/Risicoanalyse-en-CE.md`. De eisen
+en keuzes van versie 8 staan in `EISEN-v8.md`.
 
-Een afzuiging voor in het bureaublad, met het LB-monogram in het RVS-rooster. Ze is niet stil: ongeveer 70 tot 76 dB(A) op oorhoogte op de dagstand (berekend, poort G1 meet het).
-De module zakt van bovenaf in een gefreesde uitsparing en klemt zich vast met vier geprinte klauwen (met een M4-moer erin), voor een blad van 10 tot 50 mm dik.
-Een radiale ventilator met achterwaarts gebogen schoepen zuigt door een gewoon interieurfilter van een auto (pollenfilter MANN CU 20 013 voor de Toyota Aygo, Peugeot 108 en Citroën C1, ook van Bosch, Valeo en Purflux) en houdt zijn kracht ook als het filter voller wordt. Het geplooide filter houdt vijlsel en grof stof tegen. Hoeveel van het fijnste stof het tegenhoudt, geeft de fabrikant niet op (zie [Wat het filter wel en niet doet](#wat-het-filter-wel-en-niet-doet)); het is geen HEPA-filter en houdt geen dampen tegen.
+Een afzuiging voor in het bureaublad, met het LB-monogram in het RVS-rooster en een lichtende rand van RGB-leds rond het filter.
+De module zakt van bovenaf in een gefreesde uitsparing van 286 x 286 en klemt zich vast met vier geprinte klauwen (met een M4-moer erin), voor een blad van 10 tot 50 mm dik.
+Een radiale ventilator San Ace C225 op 48 V zuigt door een gangbaar vervangfilter van een nagelafzuiger (175 x 175 x 10, wit geplooid) dat in een uitneembare cassette ligt. Het geplooide filter houdt vijlsel en grof stof tegen. Hoeveel van het fijnste stof het tegenhoudt, geeft de verkoper niet op (zie [Wat het filter wel en niet doet](#wat-het-filter-wel-en-niet-doet)); het is geen HEPA-filter en houdt geen dampen tegen.
 **De gefilterde lucht, met het fijne stof dat erdoor gaat en alle dampen, gaat terug in de salon: een afvoer naar buiten is bewust niet gekozen (Ian, 2026-11-12). Zorg voor aparte ventilatie.**
 Een VIEWE-knop van 1,5" (rond AMOLED-scherm) zit in het blad, regelt de zuigkracht en meldt wanneer het filter vol is.
-De netadapter en de elektronica zitten in een aparte voedingsbox die onderaan in het blad is ingefreesd; er komt geen enkele schroef door het bovenvlak van het bureau.
+Alles zit in één doos: de netadapter en de besturingsprint zitten in een vak achter de ventilator; het netsnoer gaat rechtstreeks in de module. Er komt geen enkele schroef door het bovenvlak van het bureau en van boven zie je geen schroef.
 
 ![Rooster](laser/rooster-voorbeeld.png)
 
-## Wat er in 7.4 veranderde
+## Wat er in 8.0 en 8.1 veranderde
 
-Het advies van Fable 5.2 (v1, `docs/Advies-Fable-5.2-v1.md`, met onderaan de stand per punt) is verwerkt:
+Versie 8.0 (vraag Ian, 2026-12-10: nieuwe printer van 300 x 300, groter, meer zuigkracht, RGB-leds):
 
-- **M8-verbinding (P1-1, P1-2):** de bus van de module zit nu verticaal naar onder in een console onderaan de romp, achter links, binnen de omtrek van 210 x 210: de module zakt met de bus erop door de uitsparing. De stekker van de box zit in de linkerwand (kopse wand). Een haakse M8-kabel van 0,3 m verbindt ze vrij onder het blad; de sleuf naar de module vervalt. Stekkers en kabel zitten als onderdelen in de assemblage (de botstest neemt ze mee).
-- **Instroom en waaier (P1-3, P1-4):** de trechter is vervangen door een instroomtuit naar de vorm van de nozzle 109-1073 waarmee Sanyo de curve meet (afronding R6, keel Ø125, 2 mm in het oog; een los geprint deel in een verzonken zitting van de instroomplaat). De waaier hangt 4 mm onder de instroomplaat (was 2): ook met 69 ± 1 mm en de printtoleranties blijft ongunstig 1,9 mm. Het rekenblad rekent met 0, 10 en 20 % inbouwverlies; "75 % vangt zeker" is vervangen door "berekend, nog niet gemeten".
-- **Ventilator star (P2-2):** rubberbuffers M4 hebben dwars en kantelend eigenfrequenties in het werkgebied (13 tot 65 Hz). De ventilator staat nu star op een massieve naaf met 8 ribben in de kuip: alle eigenfrequenties boven 92 Hz (rekenblad 3h).
-- **Veiligheid:** vingerrooster 17 mm hoog, 21 mm tot de waaier (EN ISO 13857 tabel 5, kinderen; AANNAME), aders in een goot in de wand van de kuip, schakelaar in de achterwand van de box, lamellen 2,5 mm, risicoanalyse met de grenzen van de machine.
-- **Printen op 300 x 300 (8.0):** bovenframe in één stuk met ingeprinte magneten (pauze op Z 2,0). Klauwen met het dak op het bed. Messing inzetmoeren M3 in de romp. Lijm voor PETG: MMA.
-- **Elektriek:** -C1 geschrapt, tachoklem (2 x BAT85), -R13 direct op -X1, netsnoer met IEC-lock, tussenstekker Molex Micro-Fit 3.0 op de aders van de ventilator.
-- **Bureau:** blad vast op de ALEX-kasten (4 schroeven), knieruimte nagerekend (de kuip hangt tot 598 mm boven de vloer: kartonproef vóór het frezen), proefgat in het LAGKAPTEN-blad vóór het frezen.
-- **Eén revisie:** alle uitvoer draagt 7.4 en een test eist dat.
+- **Groter, één rechte bak:** frame en RVS-plaat 296 x 296, de romp één bak van 284 x 284 met een vlakke bodemplaat; geen ronde kuip meer. Het bovenframe is weer één print.
+- **Ventilator San Ace C225** (48 V, 99,8 W) in plaats van de C175 op 24 V: dezelfde zuigkracht haalt hij op ongeveer de helft van zijn toerental.
+- **Alles in één doos:** de netadapter Mean Well GST120A48-P1M en de besturingsprint zitten in een vak achter de ventilator. De voedingsbox onder het blad, de M8-kabel en de sleuf naar de module vervallen.
+- **Nagelfilter in een cassette:** 175 x 175 x 10 in een cassette van 214 x 220 (8.1) die je aan twee grepen van boven uitneemt.
+- **Leds:** een adresseerbare 24 V-strip in een goot rond de cassette, met een melkwitte kap erover.
+- **Elektriek op 48 V:** regelaars 48 naar 5 V en 48 naar 24 V, P-FET IRF5210 voor de ventilator, -Q4 schakelt alleen EN van de regelaars.
+- **RVS-plaat zonder persbouten:** ze ligt los op 4 magneten (RVS 430 is magnetisch).
 
-## Wat er in 7.2 veranderde
+Versie 8.1 (vraag Ian, 2026-12-11: minder hoog, compacter, geen schroeven zichtbaar):
 
-Het advies van Fable 5.2 is verwerkt zonder sterkere ventilator, en onder het blad zijn de vormen rond (wens van Ian):
-
-- **Vangst eerlijk:** de werkhoogte was 10 cm boven het rooster (7.4: 5 cm, met 1,0 m/s); 15 cm haalt alleen boost. De verdeelruimte onder het filter is 15,5 mm (was 6,5), het filter ligt 3 tot 5 mm onder de plaat (ook de gaten naast het filter doen mee) en het rooster is opener (sleuven 5 mm, stegen 2 mm). Daardoor is 75 % volgens het model de laagste beschermende stand (was 80 %; berekend, nog niet gemeten).
-- **Rond onder het blad:** de vierkante romp stopt 70 mm onder het bovenvlak; de ventilator hangt eronder in een ronde, bolle kuip (Ø189) (7.2 op rubberbuffers, 7.4 star). De uitblaas gaat opzij en naar onder, niet meer naar achteren langs de voedingsbox. Bovenframe, RVS-plaat en uitsparing blijven vierkant.
-- **Veiliger:** het vingerrooster kreeg spleten van 5,6 mm (EN ISO 13857; 7.4: tabel 5), de ventilator stopt na 3 s zonder filter of luchtstroom, een watchdog herstart een vastgelopen besturing, na 10 min zonder knop of 4 uur zonder bediening gaat hij uit. De RVS-plaat zit vast met 4 persbouten in de frameopening.
-- **Geen valse filtermelding meer:** de knop meldt "filter vervangen" pas als de druk 5 minuten aan een stuk boven de grens bleef (een hand op het rooster telt niet); een filter van een ander merk krijgt een eigen handeling.
-- **Elektriek:** ompolingsbeveiliging, RC-filter op de tacho, een opbouwtekening van de print, de sleutel van de radio gaat niet meer over de lucht.
-- **Tafelblad:** houten latten tussen de huiden rond de uitsparingen, schroeven van de box in hout, stijve MDF-freesmallen met kopieerring.
+- **Minder hoog:** de motor staat in een kom van een vlakke bodemplaat (4 x M4 x 8 van onderen), met een kap en ribben bovenop de plaat. Cassette, ledgoot, instroomplaat en ventilator 4 mm hoger. **De module hangt 132,5 mm onder het bladoppervlak** (was 143,5); de bodem is helemaal vlak.
+- **Klauwen compacter:** M4 x 70 met een M4-moer (was M5), klauw 7 breed, arm 16, rubber 5,5 x 7 x 3; venster in de zijwand 23 x 11; de as op x 131,8.
+- **Van boven geen schroeven:** de kop van de M4 zit verzonken in de toren; een klikkader (een schuine witte rand van de ledstrip tot net onder de RVS-plaat) klikt er met 4 losse klikpennen over.
+- **Magneten ingeprint** in het bovenframe (pauze op Z 2,0, geen lijm meer).
+- **Cassette groter:** 214 x 220 (was 200 x 220), ledkanaal 12 mm.
 - De volledige lijst staat in `revisie.mjs`.
 
 ## Opbouw
@@ -45,65 +42,63 @@ Het advies van Fable 5.2 is verwerkt zonder sterkere ventilator, en onder het bl
 | RVS-plaat | RVS 430 (magnetisch), 296 x 296 mm, even groot als het frame; ligt los op 4 magneten die in het frame zijn ingeprint; geen persbouten, van boven geen rondjes |
 | Bovenframe | PETG, één print van 296 x 296 x 2,5, op de romp gelijmd; de 4 magneten Ø8 x 1,5 zijn ingeprint (gesloten kamer, de printer pauzeert op Z 2,0) |
 | Klikkader | PETG wit, een schuine rand van de buitenrand van de ledstrip (0,6 dik) tot net onder de RVS-plaat (2,45) aan de opening van het frame; geprint met de vlakke onderkant op het bed; 4 losse klikpennen (plat geprint, gespleten, nok 3,5) zitten met MMA in een vakje onderaan en klikken in de torens: ze dekken de koppen van de klauwschroeven |
-| Filter | interieurfilter MANN CU 20 013, 195 x 145 x 30 mm (overal te koop, niets te knippen); ligt los op een zachte foamband in een geleiderand, langs boven uitneembaar; een siliconenlip op de geleiderand dicht de rand rondom af; 3 tot 5 mm onder de RVS-plaat |
-| Romp | vierkant 210 x 210 x 70 mm: het filter, de verdeelruimte van 15,5 mm, de instroomplaat en de vier klauwtorens in de hoeken; onderaan achter links een console met de M8-bus (naar onder), in de achterwand het gat voor het slangetje; 4 messing inzetmoeren M3 voor de kuip |
-| Instroomplaat | met een verzonken zitting voor de losse instroomtuit (vorm van de Sanyo-nozzle 109-1073: afronding R6, keel Ø125, 2 mm in het oog), met daarin het vaste vingerrooster (18 ribben, spleten 5,6 mm, tot 21 mm boven de waaier, twee ringen), een steunrand van 12,5 mm met foamband en een geleiderand met de afdichtlip voor het filter; het meetpunt van de drukmeter zit erin, onder het filter |
-| Ventilatorkuip | rond (binnen Ø183, wand 3) met een bolle onderkant, rechtop te printen zonder support; schuine lamellen van 2,5 mm opzij (12 sectoren) en vier ringsleuven in de bodem; binnenin een massieve naaf met 8 ribben (de ventilator staat er star op); achteraan in de wand een goot voor de aders; hangt met 4 oren en 4 x M3 aan de romp, een celband dicht de rand af tegen de instroomplaat |
-| Ventilator | San Ace C175 (Ø175 mm, 24 V, 56 W) star op 4 bussen in de kuip (M4 x 16), 4 mm onder de instroomplaat |
-| Voedingsbox | bak van 210 x 100 x 50 met hoeken R10 en een afgeschuinde onderrand, de bovenste 14 mm in een uitsparing onderaan het blad; een vlakke rand van 5 mm opzij (220 breed) op de onderkant van het blad met 4 spaanplaatschroeven 4 x 16 verzonken (in hout: zie de latten); een los deksel bovenin (4 x M3); ventilatie onderaan en in de achterwand; netadapter, ESP32-C3, drukmeter, de USB-C voor de knop (rechts), de M8-stekker (links) en de aan/uit-schakelaar in de achterwand |
+| Filtercassette | PETG wit, 214 x 220 x 12, met een kom voor het nagelfilter 175 x 175 x 10 op een bodemrooster en twee grepen; ligt op een zachte foamband in een geleiderand, langs boven uitneembaar; een siliconenlip op de geleiderand dicht de rand rondom af; 4 mm onder de RVS-plaat |
+| Leds | ledstrip WS2811 24 V (10 mm) plat in een ledgoot rond de cassette, met een melkwitte kap (leddiffuser) erover: een lichtende rand onder het rooster |
+| Romp | één rechte bak van 284 x 284 x 128,5 (wand 4): de vier klauwtorens in de hoeken, de richel voor de instroomplaat, links en rechts 25 ventilatiesleuven, 6 bussen met messing inzetmoeren M3 voor de bodemplaat; rechts het gat voor het netsnoer (C13), links de USB-C naar de knop en de schakelaar -Q4 |
+| Instroomplaat | met een verzonken zitting voor de losse instroomtuit (keel Ø146, afronding R7, 2 mm in het oog), met daarin het vaste vingerrooster (20 ribben, spleten 5,6 mm, tot 10 mm boven de waaier, drie ringen), een steunrand met foamband en een geleiderand met de afdichtlip voor de cassette; het meetpunt van de drukmeter (messingbuisje) en de doorvoer van de ledkabel zitten erin |
+| Ventilator | San Ace C225 9TS48P0H001 (Ø225 x 99, 48 V, 99,8 W, PWM, tacho), star in een kom van de bodemplaat (4 x M4 x 8 van onderen), 18 mm naar voren |
+| Bodemplaat | PETG, 284 x 284 x 4, vlak gelijk met de onderkant van de wanden; een kap rond de motor, 7 ribben en een holle rib met de kabelgoot naar het vak, tot 3 mm onder de waaier; ringsleuven onder de waaier en uitlaatsleuven rondom; 6 x M3 x 8 in de inzetmoeren |
+| Vak | achter de ventilator, onder de instroomplaat: de netadapter Mean Well GST120A48-P1M (48 V, 120 W, klasse I) rechtop tegen de achterwand en de besturingsprint (ESP32-C3, drukmeter, regelaars, MOSFET) links |
 | Knop | VIEWE 1,5" op een houder die niet breder is dan de knop, in een gat van Ø44 |
 
-- **Diepte onder het blad:** gemeten vanaf de **onderkant** van het blad (34 mm) hangt de vierkante romp 36 mm lager, de rand van de kuip (Ø189) 76 mm en het midden van de bolle bodem 102 mm (bij een bureau van 734 mm: 598 mm boven de vloer in het midden). Versie 7.1 hing overal 82 mm lager, ook aan de voorrand. De voedingsbox 36 mm (664 mm boven de vloer). **Knieruimte (B-1):** de kuip hangt midden in de knieopening, 205 mm van de voor- en de achterrand; een vast bureau vraagt daar ongeveer 620 mm vrije hoogte (AANNAME EN 527-1, na te kijken). Onder 620 mm zitten de bolle bodem (598 tot 624 mm). Daarom: vóór het frezen een kartonnen proefmodel onder het blad en zitten met een grote man aan beide kanten (poort B1 in het meetplan); de ventilator naast in plaats van onder het filter zou 60 mm winnen (**keuze voor Ian**).
-- **Van boven alleen staal:** de RVS-plaat bedekt het frame volledig (ook de koppen van de persbouten zijn RVS). Van opzij zie je een randje PETG van 2,5 mm en de plaat van 1,5 mm, samen 4 mm boven het blad.
+- **Diepte onder het blad:** de module hangt **132,5 mm onder het bladoppervlak**: bij een blad van 34 mm 98,5 mm onder de onderkant, met een vlakke bodem van 284 x 284 (bij een bureau van 734 mm: 601,5 mm boven de vloer). Met de rand van het frame en de plaat is ze 136,5 mm hoog. **Knieruimte (B-1):** de module zit midden in de knieopening; een vast bureau vraagt daar ongeveer 620 mm vrije hoogte (AANNAME EN 527-1, na te kijken). 601,5 mm is lager: vóór het frezen een kartonnen proefmodel onder het blad en zitten met een grote man aan beide kanten (poort B1 in het meetplan).
+- **Van boven alleen staal en een witte rand:** de RVS-plaat bedekt het frame volledig; binnen het rooster zie je de lichtende ledrand en het klikkader, geen schroef. Van opzij zie je een randje PETG van 2,5 mm en de plaat van 1,5 mm, samen 4 mm boven het blad.
 - **Filter vervangen:** zie [Onderhoud](#onderhoud-het-filter-vervangen): eerst uitschakelen en de ventilator laten stilvallen, dan het filter stofarm in een zak.
-- **Kabels:** tussen de box en de afzuiging lopen een haakse M8-kabel van 0,3 m (de ventilator: van de linkerwand van de box naar de console onderaan de romp; de rest als lus met een kabelbinder) en een siliconeslangetje (de drukmeting, recht over de 40 mm tussen de box en de romp). Tussen de box en de knop loopt een USB-C-kabel in een sleuf onderaan het blad. Alle hebben ze aan beide kanten een koppeling: een andere lengte is gewoon een andere kabel. De M8-stekkers steken hoogstens 32 mm uit (AANNAME, de gekochte maat nameten).
-- **Draadloos:** de knop en de ESP32-C3 in de box praten met elkaar via ESP-NOW, versleuteld met een sleutel die bij het koppelen uit X25519 komt (hij gaat niet over de lucht). Valt de verbinding weg, dan blijft de ventilator op zijn laatste gewone stand, **hoogstens 10 minuten**; de knop toont "AAN?" of "UIT?" met "geen verbinding": zonder recente bevestiging van de box toont hij nooit een zekere stand.
-- **Aan/uit:** een wipschakelaar zit verzonken in een kom in de achterwand van de box, 55 mm van de achterrand van het bureau en 25 mm onder het blad: vanaf de achterrand (de kant van de klant) zonder bukken te bereiken. De wip ligt 1 mm binnen de wand, zodat je hem niet per ongeluk omzet. Na 4 uur zonder bediening gaat de afzuiging vanzelf uit.
-- **Veilig:** 230 V zit alleen in de gekeurde netadapter (klasse I, met aarding), die je met een vergrendeld netsnoer (C13 met IEC-lock) op het stopcontact aansluit. Er is geen eigen bedrading op 230 V. Valt de besturing weg (5 V weg, reset, flashen, watchdog), dan schakelt een MOSFET de 24 V naar de ventilator af: hij staat dan stil (waarheidstabel in docs/Berekeningen.md, hoofdstuk 4). Na elke herstart van de box staat de afzuiging UIT tot je ze op de knop opnieuw aanzet. Het vingerrooster in het oog ligt 21 mm boven de waaier: EN ISO 13857 tabel 5 (kinderen vanaf 3 jaar) vraagt 20 mm (AANNAME, na te kijken in de norm); ontbreekt het filter of is er geen luchtstroom, dan stopt de ventilator na 3 s, op elke stand.
-- **Luchtdicht:** lucht kan alleen langs het rooster binnen en langs de lamellen en ringsleuven van de kuip buiten. Rond het filter ligt een lip van 0,5 mm siliconenrubber op de geleiderand; de instroomplaat is rondom gelijmd (ook langs de torens); de kuip dicht af met een celband tegen de instroomplaat; de uitgang van de goot voor de aders zet je dicht met kit (docs/Berekeningen.md, 6c). Een test bemonstert het geheel per mm, met twee tegenproeven.
-- **Stevig:** de kop van elke M4-schroef zit verzonken in de toren van de romp (onder het klikkader) en drukt de romp met het gelijmde frame op het blad, en dat ligt rondom op een houten lat tussen de huiden. De klauwen zijn geprint in PETG (6 mm, 100 % vulling) met een ingeperste M4-moer en een rubberkussen (neopreen Shore A 40, 3 mm) op de arm: aandraaien tot het rubber het blad raakt en dan **een halve slag**; het rubber begrenst de kracht (zie docs/Berekeningen.md, hoofdstuk 6: 9 tot 16 N; omdat je het eerste contact maar op een kwart slag voelt, is dat geen robuuste grens: een vaste aanslag of een klauw van 8 mm in PA-CF is een **keuze voor Ian**). De knopklauwen hebben hetzelfde, met rubber van 3 mm.
-- **Geluid:** 70 tot 72 dB(A) op 0,5 m op de dagstand volgens het model, tot ongeveer 76 met een eerlijke marge voor toon en kast (docs/Berekeningen.md 3d): dat is niet stil, je praat er met stemverheffing naast. De uitblaas gaat opzij en naar onder, weg van het oor. Poort G1 meet het; boven 70 dB(A) vermeldt de handleiding de gemeten waarde.
+- **Kabels:** het netsnoer (C13 met IEC-lock) gaat rechts rechtstreeks in de module, in de C14 van de adapter. Tussen de module (linkerwand) en de knop loopt een USB-C-kabel vrij onder het blad, met clips vastgezet. De drukmeting zit binnen de module (slangetje van het meetpunt naar de drukmeter op de print).
+- **Draadloos:** de knop en de ESP32-C3 in de module praten met elkaar via ESP-NOW, versleuteld met een sleutel die bij het koppelen uit X25519 komt (hij gaat niet over de lucht). Valt de verbinding weg, dan blijft de ventilator op zijn laatste gewone stand, **hoogstens 10 minuten**; de knop toont "AAN?" of "UIT?" met "geen verbinding": zonder recente bevestiging van de module toont hij nooit een zekere stand.
+- **Aan/uit:** de wipschakelaar -Q4 zit in de linkerwand van de module, 95 mm onder het bladoppervlak: je bereikt hem door onder het blad te reiken (poort W1 kijkt of dat goed gaat). Hij schakelt de regelaars uit; de ventilator krijgt dan geen spanning. Na 4 uur zonder bediening gaat de afzuiging vanzelf uit.
+- **Veilig:** 230 V zit alleen in de gekeurde netadapter (klasse I, met aarding), die je met een vergrendeld netsnoer (C13 met IEC-lock) op het stopcontact aansluit. Er is geen eigen bedrading op 230 V. Valt de besturing weg (5 V weg, reset, flashen, watchdog), dan schakelt een MOSFET de 48 V naar de ventilator af: hij staat dan stil (schema blad 4). Na elke herstart staat de afzuiging UIT tot je ze op de knop opnieuw aanzet. Het vingerrooster in het oog reikt tot 10 mm boven de waaier (EN ISO 13857 tabel 4, sleuf 4 tot 6 mm; de 20 mm van tabel 5 voor kinderen haalt 8.1 niet: **keuze voor Ian**, zie het meetplan); ontbreekt het filter of is er geen luchtstroom, dan stopt de ventilator na 3 s, op elke stand. De adapter en de print zitten in dezelfde bak als de luchtweg: na morsen eerst het netsnoer eruit (zie "Na morsen").
+- **Luchtdicht:** lucht kan alleen langs het rooster binnen en langs de sleuven van de bodemplaat en de zijwanden buiten. Rond de cassette ligt een lip van 0,5 mm siliconenrubber op de geleiderand; de instroomplaat is rondom gelijmd (ook langs de torens); de doorvoer van de ledkabel zet je dicht met kit.
+- **Stevig:** de kop van elke M4-schroef zit verzonken in de toren van de romp (onder het klikkader) en drukt de romp met het gelijmde frame op het blad, en dat ligt rondom op een houten lat tussen de huiden. De klauwen zijn geprint in PETG (6 mm, 100 % vulling) met een ingeperste M4-moer en een rubberkussen (neopreen Shore A 40, 3 mm) op de arm: aandraaien tot het rubber het blad raakt en dan **een halve slag**; het rubber begrenst de kracht (docs/Berekeningen.md, hoofdstuk 6: 5 tot 8 N per klauw, ver onder de grens van 24 N; maar 3,8 mm van het rubber grijpt onder het blad, de klemkracht is dus klein: poort M1 trekt eraan, een vaste aanslag of dikker rubber is een **keuze voor Ian**). De knopklauwen hebben hetzelfde, met rubber van 3 mm.
+- **Geluid:** de C225 maakt vol 70,5 dB(A) (fabrikant); op de dagstand draait hij veel trager. Het geluid op de dagstand is voor 8.1 nog niet berekend (het rekenblad rekent nog met de C175): poort G1 meet het; boven 70 dB(A) vermeldt de handleiding de gemeten waarde.
 
 ## Zuigkracht en bediening
 
 | Ventilator | Vrij uitblazend | Max. statische druk | Geluid (vol) | Vermogen |
 |---|---|---|---|---|
-| San Ace C175 9TG24P0S01 | 696 m³/h | 609 Pa | 69 dB(A) | 56 W |
+| San Ace C225 9TS48P0H001 | 1362 m³/h | 590 Pa | 70,5 dB(A) | 99,8 W |
 
-- **Met rooster en filter:** niet gemeten. De cijfers in de tabel zijn de grenzen van de ventilator (vrij uitblazend en dichtgedrukt), geen werkpunt. Debiet, vangst en geluid worden gemeten volgens `docs/Vrijgave-en-meetplan.md`, eerst op een proefopstelling.
-- **Werkhoogte: 5 cm boven het rooster** (versie 7.4). Een nagelfrees werpt het stof weg: daar is 1,0 m/s nodig (ACGIH, HSE HSG258); die haalt het model op 5 cm op elke beschermende stand tot de melding "filter vervangen", en ook 0,5 m/s op 10 cm (docs/Berekeningen.md, hoofdstuk 1). Leg de hand van de klant op een lage polssteun of tussen zijschotjes naast het rooster (welke: keuze na W1). Berekend, nog niet gemeten: poort L2 meet met een draaiende frees en een deeltjesteller.
-- **Draaien:** de zuigkracht gaat van 20 tot 80 % in stappen van 5 % (100 % alleen als boost). De ventilator start zacht (50 % per seconde). **Dagstand: 75 tot 80 %.** 75 % is volgens het model de laagste beschermende stand tot de melding "filter vervangen", **berekend zonder inbouwverlies, nog niet gemeten**: met 20 % inbouwverlies haalt geen enkele stand het (docs/Berekeningen.md 3g). De stand wordt vastgelegd na poort L1. Op 80 % gaat een filter langer mee. Lager zegt de knop "lage stand" (docs/Berekeningen.md, hoofdstuk 3b).
-- **Drukken:** aan of uit. Na een stroomonderbreking of een herstart van de box staat alles UIT; de knop zegt dan "afzuiging herstart – druk om aan te zetten".
-- **1 seconde indrukken:** boost, 2 minuten op 100 % (de box telt de tijd, ook zonder knop). Het boosttegoed begint na elke start leeg: de eerste boost kan na 40 s, en hoogstens 1/5 van de tijd staat op 100 %.
-- **5 tot 10 seconden indrukken:** de knop vraagt "Nieuw filter?". Kort drukken = ijken op het schone filter; **3 s vasthouden = ander merk filter** (de eerste ijking vervalt en deze wordt de referentie); draaien of 10 s niets doen = annuleren. Doe dat na elke filterwissel. Ligt de nieuwe ijking meer dan 15 % boven de eerste ijking, dan weigert de box ze ("ijking geweigerd – ander merk? 5 s, dan 3 s"); onder 0,70 x de eerste ook ("filter ontbreekt?").
-- **10 seconden indrukken:** opnieuw koppelen. Zet daarna de box met de schakelaar **drie keer kort aan en uit** (telkens korter dan 5 s) en laat hem de derde keer aan: dan staat zijn koppelvenster 60 s open. Koppel één box tegelijk; de knop neemt alleen het eerste antwoord aan en bevestigt het. Koppelen wist de ijking niet.
-- **Filtermelding:** de drukmeter vergelijkt de weerstand met die van het schone filter. De balk toont de verbruikte drukreserve (geen gewicht aan stof). De ring wordt oranje met "filter vervangen" als de druk **5 minuten aan een stuk** boven de grens bleef: op 75 % bij 1,18 x de schone waarde, op 85 % bij 1,40 x, op 100 % bij 1,70 x (uit `regel.h`, nagerekend in docs/Berekeningen.md 3b). Een hand op het rooster of een korte schommeling geeft dus geen melding (3e). De melding blijft staan, ook na een herstart, tot je een nieuw filter ijkt. **Dat is het moment om te vervangen.** Is de meting ouder dan 1 s, dan toont de knop geen drukwaarde ("meting niet actueel").
-- **Filter ontbreekt of sluit niet af:** onder 0,70 x de schone druk: oranje melding, en na 3 s stopt de ventilator (op elke stand): "gestopt: filter ontbreekt of geen luchtstroom". Leg het filter goed, kijk of de lip rondom aanligt en zet weer aan.
-- **Storing (rood):** "geen luchtstroom" (slangetje), "ventilator draait niet" (het toerental blijft weg; kijk de M8-kabel na) of "toerental wijkt af" (meer dan 3 % naast het doel, 10 s lang: dan geeft de knop geen filteroordeel; een losse PWM-draad geeft vol toerental).
+- **Met rooster en filter:** niet gemeten en voor 8.1 nog niet berekend (de drukval van het nagelfilter is niet gekend). De cijfers in de tabel zijn de grenzen van de ventilator (vrij uitblazend en dichtgedrukt), geen werkpunt. Debiet, vangst en geluid worden gemeten volgens `docs/Vrijgave-en-meetplan.md`, eerst op een proefopstelling.
+- **Werkhoogte: 5 cm boven het rooster.** Een nagelfrees werpt het stof weg: daar is 1,0 m/s nodig (ACGIH, HSE HSG258), dus minstens 190 m³/h op elke beschermende stand tot de melding "filter vervangen" (docs/Berekeningen.md, hoofdstuk 1). Leg de hand van de klant op een lage polssteun of tussen zijschotjes naast het rooster (welke: keuze na W1). Poort L2 meet met een draaiende frees en een deeltjesteller.
+- **Firmware:** de firmware en haar grenzen zijn nog van 7.x (C175 op 24 V, geen leds). Hieronder staat de bediening zoals ze is; toerental, vervangfactoren en de ledsturing (kleur, helderheid, effect; kleur volgt de zuigstand, kort rood knipperen bij "filter vol") moeten nog voor de C225 en het nagelfilter (open punt, poort F1).
+- **Draaien:** de zuigkracht gaat van 20 tot 80 % in stappen van 5 % (100 % alleen als boost). De ventilator start zacht (50 % per seconde). De dagstand en de laagste beschermende stand worden vastgelegd na poort L1.
+- **Drukken:** aan of uit. Na een stroomonderbreking of een herstart van de module staat alles UIT; de knop zegt dan "afzuiging herstart – druk om aan te zetten".
+- **1 seconde indrukken:** boost, 2 minuten op 100 % (de module telt de tijd, ook zonder knop). Het boosttegoed begint na elke start leeg: de eerste boost kan na 40 s, en hoogstens 1/5 van de tijd staat op 100 %.
+- **5 tot 10 seconden indrukken:** de knop vraagt "Nieuw filter?". Kort drukken = ijken op het schone filter; **3 s vasthouden = ander merk filter** (de eerste ijking vervalt en deze wordt de referentie); draaien of 10 s niets doen = annuleren. Doe dat na elke filterwissel. Ligt de nieuwe ijking meer dan 15 % boven de eerste ijking, dan weigert de module ze ("ijking geweigerd – ander merk? 5 s, dan 3 s"); onder 0,70 x de eerste ook ("filter ontbreekt?").
+- **10 seconden indrukken:** opnieuw koppelen. Zet daarna de module met de schakelaar **drie keer kort aan en uit** (telkens korter dan 5 s) en laat hem de derde keer aan: dan staat zijn koppelvenster 60 s open. Koppel één module tegelijk; de knop neemt alleen het eerste antwoord aan en bevestigt het. Koppelen wist de ijking niet.
+- **Filtermelding:** de drukmeter vergelijkt de weerstand met die van het schone filter. De balk toont de verbruikte drukreserve (geen gewicht aan stof). De ring wordt oranje met "filter vervangen" als de druk **5 minuten aan een stuk** boven de grens bleef (de grenzen per stand staan in `regel.h`; voor het nagelfilter nog na te rekenen). Een hand op het rooster of een korte schommeling geeft dus geen melding. De melding blijft staan, ook na een herstart, tot je een nieuw filter ijkt. **Dat is het moment om te vervangen.** Is de meting ouder dan 1 s, dan toont de knop geen drukwaarde ("meting niet actueel").
+- **Filter ontbreekt of sluit niet af:** onder 0,70 x de schone druk: oranje melding, en na 3 s stopt de ventilator (op elke stand): "gestopt: filter ontbreekt of geen luchtstroom". Leg de cassette goed, kijk of de lip rondom aanligt en zet weer aan.
+- **Storing (rood):** "geen luchtstroom" (slangetje van de drukmeting), "ventilator draait niet" (het toerental blijft weg; kijk de tussenstekker -X12 en de kabel in de goot van de bodemplaat na) of "toerental wijkt af" (meer dan 3 % naast het doel, 10 s lang: dan geeft de knop geen filteroordeel; een losse PWM-draad geeft vol toerental).
 - **Vanzelf uit:** na 10 minuten zonder bericht van de knop ("gestopt: geen verbinding") en na 4 uur zonder bediening ("4 uur niets gedaan: uit"). Druk op de knop om weer aan te zetten.
 
 ## Wat het filter wel en niet doet
 
-De afzuiging vangt stof bij de bron (boven het rooster) en houdt het grove deel in een gewoon pollenfilter. De lucht gaat
-daarna terug in de salon: dit is geen ventilatie en geen luchtreiniger. Per bewering de bron:
+De afzuiging vangt stof bij de bron (boven het rooster) en houdt het grove deel in een gewoon vervangfilter van een
+nagelafzuiger. De lucht gaat daarna terug in de salon: dit is geen ventilatie en geen luchtreiniger. Per bewering de bron:
 
 | Bewering | Bron | Soort |
 |---|---|---|
-| CU 20 013 is 195 x 145 x 30 mm en past in de Aygo II, 108 en C1 II | MANN-FILTER-catalogus | fabrikant |
-| Het is een deeltjesfilter (pollenfilter), zonder actieve kool: dampen (aceton, monomeer) gaan erdoor | MANN-FILTER (de catalogus toont drie niveaus: CU, CUK met kool, FP) | fabrikant |
-| Drukval schoon 55 tot 115 Pa bij 250 m³/h (wij rekenen met 115) | Johansson e.a., AIVC 1999 (interieurfilters), geschaald op ons front | literatuur, aanname |
-| Vangst van het fijnste stof (0,1 tot 0,35 µm): bij betere interieurfilters ongeveer 45 % (55 % gaat erdoor) | Johansson e.a., AIVC 1999 | literatuur, niet voor dit filter |
-| Vangst van grover stof en vijlsel | geen fabrikantcurve voor CU 20 013 | **onbekend: we beloven geen getal; poort L3 meet PM2,5 voor en na** |
-| Vangst bij de bron: 1,0 m/s op 5 cm en 0,5 m/s op 10 cm boven het rooster, op 75 % of meer tot de melding "filter vervangen" | rekenblad 1, 3b (36 scenario's per stand) en 3g (inbouwverlies) | model, niet gemeten; poort L2 meet het met een draaiende frees |
+| Het nagelfilter 175 x 175 x 10 (wit geplooid vlies) is de meest verkochte vierkante maat van een vervangfilter voor nagelafzuigers, los en in pakjes te koop | webwinkels (december 2026) | handelaar |
+| Het is een deeltjesfilter zonder actieve kool: dampen (aceton, monomeer) gaan erdoor | productbeschrijvingen | handelaar |
+| Drukval en vangst van het fijnste stof | geen fabrikantcurve voor dit filter | **onbekend: we beloven geen getal; poort L1 meet de drukval, L3 meet PM2,5 voor en na** |
+| Vangst bij de bron: 1,0 m/s op 5 cm boven het rooster | rekenblad hoofdstuk 1 (Dalla Valle) | model; het werkpunt met de C225 en het nagelfilter is nog niet berekend; poort L2 meet het met een draaiende frees |
 | Het filter beschermt de ventilator tegen vijlsel en stof | geplooid vlies vóór de waaier; vervangen bij de melding | ontwerp |
-| Een filter **met actieve kool** in dezelfde maat bestaat: Castrol Filters CC0356C "Carbon+", 195 x 145 x 30, voor Aygo (2014-), 108 en C1 II | winparts.co.uk (productpagina, 2026) | handelaar; MANN CUK 20 013: niet gevonden |
 | Een koolfilter vangt dampen alleen zolang de kool niet verzadigd is en remt meer | algemeen; niet doorgerekend | **na te gaan: L1 en L3 opnieuw met een koolfilter** |
 
 **Wat je zelf moet regelen:** aparte ventilatie van de salon voor dampen en voor het fijne stof dat terugkomt. Een afvoer
-naar buiten (slang) is bewust niet gekozen (Ian, 2026-11-12): de afzuiging blaast vrij uit onder het blad. Een koolfilter
-in dezelfde maat (zie hierboven) is een optie voor dampen; het is niet doorgerekend en vraagt een nieuwe ijking ("ander merk
-filter") en de metingen L1 en L3. Poort L4 (meting door een arbeidshygiënist of preventieadviseur) is verplicht vóór
-gebruik met klanten.
+naar buiten (slang) is bewust niet gekozen (Ian, 2026-11-12): de afzuiging blaast vrij uit onder het blad. Een koolmat in
+de cassette is een optie voor dampen; ze is niet doorgerekend en vraagt een nieuwe ijking ("ander merk filter") en de
+metingen L1 en L3. Poort L4 (meting door een arbeidshygiënist of preventieadviseur) is verplicht vóór gebruik met klanten.
 
 ## Bestellijst
 
@@ -193,14 +188,14 @@ Wat de vrijgave zelf kost (meetplan) en het gereedschap dat niet in elke werkpla
 | Meting arbeidshygiënist of preventieadviseur (L4) | 1 | verplicht vóór gebruik met klanten (reken € 400 tot 800) | € 600,00 | € 600,00 |
 | **Totaal vrijgave en gereedschap** | | | | **€ 1075,00** |
 
-Het rooster, de persbouten en de MDF-mallen bestel je in één keer bij dezelfde lasersnijder (prijzen een indicatie: vraag
-een offerte; niet elke lasersnijder perst PEM-bouten in, en niet elke snijdt MDF). De klauwen worden geprint.
+Het rooster en de MDF-mal bestel je in één keer bij dezelfde lasersnijder (prijzen een indicatie: vraag een offerte; niet
+elke lasersnijder snijdt MDF). De klauwen worden geprint.
 
-Het rooster is één stuk, zonder losse eilanden, en geen steg of sleuf is smaller dan 1,6 mm. Recht boven het filter (145 x 195) is 151,0 cm² open, in totaal 221,5 cm² (laser-rapport; versie 7.1: 121,1 en 177,8). Rond elk persboutgat is 7,2 mm vlak staal (PEM: minstens 5,6 mm van het hart tot een rand).
+Het rooster is één stuk, zonder losse eilanden, en geen steg of sleuf is smaller dan 1,6 mm. Rondom is een rand van 11 mm zonder gaten. Open: 435,9 cm² in totaal (49,8 % van de plaat), waarvan 236,4 cm² recht boven de cassette (laserrapport 8.1). Geen persbouten en geen gaten voor bevestiging: de plaat ligt op de magneten.
 
 ### Printen (PETG, zonder support, printbed 300 x 300)
 
-PETG is taaier dan PLA, kruipt minder onder de klemkracht van de schroeven en kan tot 68 °C (Prusament PETG, HDT). Het kan **niet** tegen aceton (nagellakremover, gelremover): het zwelt. Reinig en ontsmet met een middel op alcohol, nooit met aceton; een spat meteen droog deppen. Van bovenaf zie je alleen staal; ABS en ASA lossen nog sneller op in aceton. Materialen, lijm en reinigingsmiddel met hun grenzen: `docs/Materiaalstaat.md`. Met de geharde spuitmond van de Centauri Carbon kan ook PETG-CF: stijver en het kruipt nog minder, goed voor de romp en het bovenframe. De knophouder en het deksel in zwart, de rest in wit.
+PETG is taaier dan PLA, kruipt minder onder de klemkracht van de schroeven en kan tot 68 °C (Prusament PETG, HDT). Het kan **niet** tegen aceton (nagellakremover, gelremover): het zwelt. Reinig en ontsmet met een middel op alcohol, nooit met aceton; een spat meteen droog deppen. Van bovenaf zie je alleen staal, het klikkader en de ledkap; ABS en ASA lossen nog sneller op in aceton. Materialen, lijm en reinigingsmiddel met hun grenzen: `docs/Materiaalstaat.md`. De knophouder, het deksel en de knopklauwen in zwart, de ledkap in melkwit of transparant, de rest in wit.
 
 Instellingen voor een zo sterk mogelijk resultaat:
 
@@ -209,7 +204,7 @@ Instellingen voor een zo sterk mogelijk resultaat:
 | Laaghoogte | 0,2 mm | goede hechting tussen de lagen |
 | Wanden | 5 (2 mm bij een spuitmond van 0,4) | de sterkte zit vooral in de wanden; schroefgaten en klauwkanalen worden zo massief |
 | Boven- en onderlagen | 6 | stevige platen en luchtdichte vlakken |
-| Vulling | 40 % gyroid | sterk in alle richtingen |
+| Vulling | 40 % gyroid (klauwen, klikpennen en ledkap 100 %) | sterk in alle richtingen |
 | Temperatuur | 240-245 °C, bed 80 °C | warmer = betere laaghechting |
 | Koeling | 30-50 %, bij bruggen 100 % | weinig koeling voor sterkte, veel voor strakke bruggen |
 | Snelheid | buitenwand 40 mm/s | nette en dichte wanden |
@@ -217,30 +212,29 @@ Instellingen voor een zo sterk mogelijk resultaat:
 
 Droog PETG vooraf (4 uur op 65 °C) als de rol open heeft gelegen: vocht maakt het bros en draderig.
 
-Welke bestanden, hoeveel, welke kleur en in welke stand: `print/PRINTLIJST.md` (14 STL's in printstand, elk dicht en manifold, getest). Het bovenframe krijgt een pauze op Z 2,0 voor de magneten; de 4 klikpennen worden plat geprint en onder het klikkader gelijmd. Massief gerekend ongeveer 2,3 kg PETG, met 40 % vulling ongeveer 1,6 kg.
+Welke bestanden, hoeveel, welke kleur en in welke stand: `print/PRINTLIJST.md` (14 STL's in printstand, elk dicht en manifold, getest). Het bovenframe krijgt een pauze op Z 2,0 voor de magneten; de 4 klikpennen worden plat geprint en onder het klikkader gelijmd. Massief gerekend ongeveer 2,3 kg PETG, met 40 % vulling ongeveer 1,6 kg. Romp, bovenframe, instroomplaat, ledgoot, ledkap en bodemplaat zijn tot 296 x 296 groot: alleen op een bed van 300 x 300.
 
-Overhangen: alleen korte bruggen (de vensters en de vloer van de zwaaikamers van de klauwen, de kom van de schakelaar, de vloer van de knophouder van 22 mm). De richels voor de instroomplaat en de bolle rand en de oren van de kuip zijn getrapt of schuin onder 45°. De instroomtuit is een los deel (de keel op het bed): zo print de plaat plat en de tuit zonder support. De lamellen van de kuip zijn banden onder 45°. Zet de brugkoeling op 100 %.
+Overhangen: alleen korte bruggen (de vensters en de vloer van de zwaaikamers van de klauwen, de kamers van de klikgaten, de vloer van de knophouder van 22 mm). De richels voor de instroomplaat zijn getrapt onder 45°. De instroomtuit is een los deel (de keel op het bed): zo print de plaat plat en de tuit zonder support. Het klikkader print met de vlakke onderkant op het bed, de schuine kant boven. Zet de brugkoeling op 100 %.
 
 ### Gereedschap
 
-- **Bovenfrees met kopieerring Ø17 en frees Ø12:** Bosch-kopieerring 2 609 200 139 (17 mm) of gelijk, een spiraalfrees Ø12 (hardmetaal, snijlengte minstens 40 mm) en de twee MDF-freesmallen van de lasersnijder: voor de uitsparing van 212 x 212 mm (hoeken R6) en de uitsparing van 212 x 102 x 15 mm onderaan voor de box (hoeken R6). De opening van de mal is (17 − 12) / 2 = 2,5 mm groter rondom (tekening AFZ-21).
+- **Bovenfrees met kopieerring Ø17 en frees Ø12:** Bosch-kopieerring 2 609 200 139 (17 mm) of gelijk, een spiraalfrees Ø12 (hardmetaal, snijlengte minstens 40 mm) en de MDF-freesmal van de lasersnijder (400 x 400) voor de uitsparing van 286 x 286 mm (hoeken R6). De opening van de mal is (17 − 12) / 2 = 2,5 mm groter rondom (tekening AFZ-21).
 - **Gatzaag Ø44 mm:** voor de knop.
-- **Frees Ø5 mm:** voor de kabelsleuf naar de knop onderaan het blad, langs een lat (7.4: geen sleuf meer naar de module).
 - **Mes, lange schroevendraaier, lijmklemmen, zaag:** voor de latten tussen de huiden.
-- **Boor Ø2,5 en Ø3:** de 8 voorboorgaten (14 diep) van de schroeven van de box en van het blad op de kasten; het proefgat Ø3 (stap 0).
-- **Soldeerbout met een stift voor inzetmoeren** (of een gewone punt van 3 mm): de 4 messing inzetmoeren M3 in de romp.
+- **Boor Ø2,5 en Ø3:** de 4 voorboorgaten (14 diep) van de schroeven van het blad op de kasten; het proefgat Ø3 (stap 0).
+- **Soldeerbout met een stift voor inzetmoeren** (of een gewone punt van 3 mm): de 6 messing inzetmoeren M3 in de romp.
 - **Scherp mes en een lat:** voor de afdichtlip (snijmal).
-- **Soldeerbout, krimptang Micro-Fit en multimeter:** voor de gaatjesprint, de M8-bus, de tussenstekker en om + en − van de DC-kabel na te meten.
+- **Soldeerbout, krimptang Micro-Fit en multimeter:** voor de gaatjesprint, de tussenstekker en om + en − van de DC-kabel na te meten.
 
 ### Wat het kost
 
-Prijzen per stuk incl. 21 % btw, zonder verzendkosten: een indicatie van november 2026 bij de winkels in `tekeningen/prijslijst.csv`. Losse schroeven koop je meestal per zakje; de prijs per stuk is dan het zakje gedeeld door het aantal.
+Prijzen per stuk incl. 21 % btw, zonder verzendkosten: een indicatie van december 2026 bij de winkels in `tekeningen/prijslijst.csv`. Losse schroeven koop je meestal per zakje; de prijs per stuk is dan het zakje gedeeld door het aantal.
 
 | Groep | Totaal |
 |---|--:|
 | Kopen (elektronica, ventilator, filter, schroeven en moeren) | € 783,44 |
 | Laten lasersnijden (rooster en freesmal) | € 99,00 |
-| Filament: 2 rollen PETG wit, 1 rol PETG zwart en 0,5 kg PA12-CF | € 95,00 |
+| Filament: 2 rollen PETG wit, 1 rol PETG zwart en 1 rol PETG melkwit of transparant | € 80,00 |
 | Vrijgave en gereedschap (verzending, meetgerief, L4, frees) | € 1075,00 |
 | **Eindtotaal** | **€ 2037,44** |
 
@@ -248,54 +242,53 @@ Prijzen per stuk incl. 21 % btw, zonder verzendkosten: een indicatie van novembe
 
 ## Maken en monteren
 
-0. **Eerst kijken en proberen (vóór je frezt).** (a) **Proefgat (B-2):** boor in het midden van de toekomstige uitsparing een gat Ø3 door de bovenhuid en voel met een haakje (een gebogen draad) hoe dik de huid is en waar de rand van spaanplaat of vezelplaat stopt (aan de kopse kanten: de schroeven naar de kasten moeten in die rand). De binnenkant van LAGKAPTEN is niet opgegeven (AANNAME: huiden 3 mm, rand minstens 30 mm); wijkt het af, pas de latten aan. IKEA verkoopt het blad voor huishoudelijk gebruik: voor een salon is een massief blad (multiplex berken 30 mm) de eerste keuze. (b) **Kartonproef (B-1):** plak een kartonnen model van de kuip (Ø189, 102 mm onder de onderkant van het blad) onder het blad en ga aan beide kanten zitten, ook met een grote man: raken de knieën het, dan niet frezen en eerst beslissen (zie Opbouw, knieruimte). (c) **Proefkast (meetplan, stap 0):** de geprinte kuip, instroomplaat en tuit met de ventilator, eerst meten.
-1. **Uitsparingen in het blad.** Bestel de MDF-freesmallen samen met het rooster (`laser/freesmal-mdf.dxf`). Zet de mal met dubbelzijdige tape en twee lijmklemmen op het blad, de gegraveerde hartlijnen op je potloodlijnen, en frees met de kopieerring Ø17 en de frees Ø12 in drie tot vier gangen.
+0. **Eerst kijken en proberen (vóór je frezt).** (a) **Proefgat (B-2):** boor in het midden van de toekomstige uitsparing een gat Ø3 door de bovenhuid en voel met een haakje (een gebogen draad) hoe dik de huid is en waar de rand van spaanplaat of vezelplaat stopt (aan de kopse kanten: de schroeven naar de kasten moeten in die rand). De binnenkant van LAGKAPTEN is niet opgegeven (AANNAME: huiden 3 mm, rand minstens 30 mm); wijkt het af, pas de latten aan. IKEA verkoopt het blad voor huishoudelijk gebruik: voor een salon is een massief blad (multiplex berken 30 mm) de eerste keuze. (b) **Kartonproef (B-1):** plak een kartonnen doos van 284 x 284 x 98,5 mm onder het blad (zo diep hangt de module bij 34 mm) en ga aan beide kanten zitten, ook met een grote man: raken de knieën het, dan niet frezen en eerst beslissen (zie Opbouw, knieruimte). (c) **Proefkast (meetplan, stap 0):** romp, instroomplaat, tuit en bodemplaat met de ventilator, eerst meten.
+1. **Uitsparingen in het blad.** Bestel de MDF-freesmal samen met het rooster (`laser/freesmal-mdf.dxf`). Zet de mal met dubbelzijdige tape en twee lijmklemmen op het blad, de gegraveerde hartlijnen op je potloodlijnen, en frees met de kopieerring Ø17 en de frees Ø12 in drie tot vier gangen.
 
    | Uitsparing | Gereedschap | Plaats |
    |---|---|---|
-   | Afzuiging, 212 x 212 mm, hoeken R6 | MDF-mal, kopieerring Ø17, frees Ø12 | midden van het blad (700 van links, 300 van voor) |
+   | Afzuiging, 286 x 286 mm, hoeken R6 | MDF-mal, kopieerring Ø17, frees Ø12 | midden van het blad (700 van links, 300 van voor) |
    | Knop, Ø44 mm | gatzaag | 250 mm rechts van het midden, 100 mm van de voorkant |
-   | Voedingsbox, 212 x 102 x 15 mm, hoeken R6, onderaan | MDF-mal, kopieerring Ø17, frees Ø12 | achter de afzuiging, midden op 195 mm achter het midden; ernaast 4 voorboorgaten Ø2,5 x 14 (door de gaatjes van de mal) |
    | Voorboorgaten voor de kasten, Ø2,5 x 14, onderaan | boor Ø2,5 | 4 stuks, 22 mm van de kopse randen, op 130 en 510 mm van de voorrand: het blad wordt van onderen op de ALEX-kasten geschroefd (4 x 30) |
-   | Sleuf naar de knop, 5 x 5 mm, onderaan | frees Ø5 | na de latten: van de rechterkant van de box schuin naar het knopgat, rechts langs de afzuiging |
 
-   De papieren mallen in `schema/` (`Freesmal-afzuiging`, `-knop` en `-voedingsbox`, op 100 % afdrukken en de controlemaat van 100 mm nameten) zijn om af te tekenen en na te meten; frees langs de MDF-mal.
-2. **Latten tussen de huiden.** LAGKAPTEN is vanbinnen een honingraat van papier: snij die in de uitsparing van de module rondom 45 mm diep weg, lijm vier latten 28 x 44 x 212 (vuren; achteraan een van 28 x 38, tot de uitsparing van de box) met PU-lijm op beide huiden, de binnenkant gelijk met de rand, en klem ze een nacht. Achter de box: honingraat 32 mm diep weg en een lat 10 x 30 x 200 tegen de binnenkant van de onderhuid lijmen. Meet eerst de kern (28 mm bij huiden van 3 mm, een aanname). Frees daarna de sleuven. Tekening AFZ-21 en docs/Berekeningen.md 6d.
-3. **Bovenframe en magneten:** print het bovenframe met een pauze op Z 2,0 (de kamers zijn dan open); leg de vier magneten erin, allemaal met dezelfde pool naar boven (test met één magneet: ze moeten allemaal even sterk aantrekken), en laat de printer verder gaan: de laatste 0,5 mm sluit ze in. Lijm het frame met MMA op de romp.
-4. **Lijmen:** lijm de vier latten van het bovenframe op de bovenrand van de romp (MMA, rondom luchtdicht; de naden tegen elkaar). Druk met de soldeerbout de 4 messing inzetmoeren M3 in de bussen onderaan de romp, vlak met de onderkant. Laat de lijm een nacht uitharden.
-5. **Klauwen:** druk in elke klauw van onderen een M4-moer in de zeskantkamer (een tik met een hamer, of de moer even opwarmen). Lijm met secondelijm een rubberkussen van 5,5 x 7 x 3 mm op de bovenkant van de arm, aan het uiteinde (tussen 9,5 en 15 mm van het schroefgat). Doe hetzelfde op de twee knopklauwen (6 x 6 x 3 mm, tussen 7,5 en 13,5 mm). Schuif elke klauw liggend door het venster onderaan de zijwand, tot het gat onder de schroef zit. Draai de M4 x 70 van bovenaf door de lip van het bovenframe in en draai hem een paar slagen terug.
-6. **Ventilator in de kuip:** zet de ventilator op de 4 bussen van de naaf, de aders in de groef van de naaf naar achter (de goot), en schroef hem van onderen vast met 4 x M4 x 16 verzonken (4 mm in de motor: niet tot op de bodem, de fabrikant laat 4 tot 6 mm toe). Leid de vier aders door de opening onderaan de goot naar boven en bovenaan naar buiten; zet de uitgang dicht met siliconenkit en bind de aders met een kabelbinder vast aan het oor achteraan (trekontlasting). Krimp de stekker van de tussenstekker (Molex Micro-Fit 3.0, -X12) op de aders.
-7. **Instroomplaat en tuit:** lijm de instroomtuit (de kraag van 45°) met MMA in de verzonken zitting van de instroomplaat en een messingbuisje in de plaat (meetpunt). Soldeer vier korte draden (0,25 mm², 4 kleuren, ± 60 mm) op de M8-bus en krimp er de bus van de tussenstekker op; zet de M8-bus van boven in de console onderaan de romp (achter links) en draai de moer er van onder op. Leg de plaat op de getrapte richel (die loopt ook langs de torens) en lijm ze rondom. Schuif een siliconeslangetje op het buisje onder de plaat en leid het door het gat Ø6 in de achterwand naar buiten. Kleef de foamband op de steunrand (6 mm breed, binnen de geleiderand), de naad op een korte kant. Snij de afdichtlip uit met de snijmal (`schema/Snijmal-afdichtlip-1op1-A4.pdf`, één stuk) en kleef ze op de bovenkant van de geleiderand, de buitenrand gelijk met de buitenkant: 3,5 mm steekt naar binnen uit.
-8. **Kuip aan de romp:** kleef de celband 6 x 2 op de rand van de kuip. Steek de tussenstekker van de ventilator in die van de M8-bus (de draden naar de M8: rood 1, geel 2, zwart 3, bruin 4; eerst nameten met de datasheet). Duw de kuip tegen de onderkant van de instroomplaat, de oren onder de bussen, en schroef ze vast met 4 x M3 x 12 cilinderkop in de inzetmoeren. Meet met een voelermaat op vier plaatsen de speling tussen de waaier en de instroomplaat (poort M2: minstens 1,5 mm) en draai de waaier met de hand: hij moet vrij en stil lopen.
-9. **Inbouwen:** laat de module in de uitsparing zakken en draai de vier M4-schroeven (in de hoeken, verzonken in de torens) rechtsom aan. Elke klauw zwaait naar buiten en schuift omhoog tot het rubber de onderkant van het blad raakt (de schroef gaat dan zwaarder). Draai daarna **een halve slag** verder (de inbussleutel wijst de andere kant op) en stop: de klauw duwt dan met 9 tot 16 N, onder zijn grens van 24 N. Een hele slag is te veel. De klauwen houden de module alleen tegen optillen; het gewicht rust op het frame en via de lat op het blad (docs/Berekeningen.md, hoofdstuk 6).
-10. **Kader, filter en plaat:** lijm de 4 klikpennen met MMA in de vakjes onder het klikkader (de spleet van voor naar achter) en laat de lijm uitharden. Druk het klikkader in de opening van het frame tot de 4 pennen in de torens klikken: de schroeven zijn dan bedekt (losmaken: een kunststof spatel onder de buitenrand). Leg het nagelfilter in de cassette en zet de cassette tussen de geleiderand op de foamband; de lip ligt rondom tegen de zijkant. Leg de RVS-plaat erop: de magneten houden ze op haar plaats.
-11. **Voedingsbox:** bouw de print volgens `schema/Aansluitschema-afzuiging.pdf` (opbouw op blad 11) en schroef ze op de bussen. Zet de netadapter op de bodem tegen de aanslagen en schroef de twee klemmen (PA12-CF) op de paaltjes (M3 x 10 verzonken). Kort de DC-kabel van de adapter in, **meet met de multimeter welke ader + is** en klem ze op -X1 (+ op 1; -R13 beschermt bij een vergissing: de adapter blijft dan in hiccup tot de stekker eruit gaat). Zet de schakelaar (achterwand), de M8-stekker (linkerwand), het messingbuisje (voorwand) en de USB-C-bus (rechterwand) in de wanden. Schuif een stukje slang van 10 cm op de "+"-poort van de drukmeter, met het open einde naar onder en een propje filtervlies erin (tegen stof uit de salon). Leid het slangetje door de ring tegen de voorwand. Schroef het deksel met 4 x M3 x 8 op de paaltjes. Duw de box van onderen in de uitsparing en zet de rand vast met 4 spaanplaatschroeven 4 x 16 verzonken: door de onderhuid in de latten, tot de kop vlak ligt.
-12. **Knop:** druk een M4-moer in elke knopklauw. Zet de houder in het gat van Ø44, schuif de klauwen van onderen in hun kanaal en draai de M4 x 65 van bovenaf in tot het rubber van de klauwen het blad raakt, dan een halve slag. Steek de FPC door de sleuf in de kom, zet de knop in de kom en schroef hem van onderen vast met 2 x M2,5 x 6 verzonken. Soldeer 4 draden (VBUS, GND, D+, D-) van de adapterprint naar het USB-C-printje. Steek de FPC in de adapterprint en schuif de print in de groeven. Leg het USB-C-printje (zonder gaten) tussen de 2 palen: de bus steekt opzij onderaan door de wand, naar de sleuf. Schroef het deksel vast: de 2 pennetjes van het deksel klemmen het printje (het deksel is dicht).
+   Onderaan het blad komt niets meer (geen uitsparing voor een box, geen sleuf). Een blad van 7.x: frees de uitsparing van 212 naar 286; de oude uitsparing van de box en de sleuf blijven over. De papieren mallen in `schema/` (`Freesmal-afzuiging`, 4 bladen, en `Freesmal-knop`, op 100 % afdrukken en de controlemaat van 100 mm nameten) zijn om af te tekenen en na te meten; frees langs de MDF-mal.
+2. **Latten tussen de huiden.** LAGKAPTEN is vanbinnen een honingraat van papier: snij die in de uitsparing rondom 45 mm diep weg, lijm vier latten 28 x 44 x 286 (vuren) met PU-lijm op beide huiden, de binnenkant gelijk met de rand, en klem ze een nacht. Meet eerst de kern (28 mm bij huiden van 3 mm, een aanname). Tekening AFZ-21 en docs/Berekeningen.md 6d.
+3. **Bovenframe en magneten:** print het bovenframe met een pauze op Z 2,0 (de kamers zijn dan open); leg de vier magneten erin, allemaal met dezelfde pool naar boven (test met één magneet: ze moeten allemaal even sterk aantrekken), en laat de printer verder gaan: de laatste 0,5 mm sluit ze in.
+4. **Lijmen:** lijm het bovenframe met MMA op de bovenrand van de romp (rondom luchtdicht). Druk met de soldeerbout de 6 messing inzetmoeren M3 in de bussen onderaan de wanden, vlak met de onderkant. Laat de lijm een nacht uitharden.
+5. **Klauwen:** druk in elke klauw van onderen een M4-moer in de zeskantkamer (een tik met een hamer, of de moer even opwarmen). Lijm met secondelijm een rubberkussen van 5,5 x 7 x 3 mm op de bovenkant van de arm, aan het uiteinde (tussen 9,5 en 15 mm van het schroefgat). Doe hetzelfde op de twee knopklauwen (6 x 6 x 3 mm, tussen 7,5 en 13,5 mm). Schuif elke klauw liggend door het venster onderaan de zijwand, tot het gat onder de schroef zit. Steek de M4 x 70 van bovenaf in de verzonken toren, draai hem in de moer en een paar slagen terug.
+6. **Instroomplaat, tuit en leds:** lijm de instroomtuit (de kraag van 45°) met MMA in de verzonken zitting van de instroomplaat en een messingbuisje in de plaat (meetpunt). Leg de plaat op de getrapte richel (die loopt ook langs de torens) en lijm ze rondom. Schuif een siliconeslangetje op het buisje onder de plaat. Kleef de foamband op de steunrand (6 mm breed, binnen de geleiderand), de naad op een korte kant. Snij de afdichtlip uit met de snijmal (`schema/Snijmal-afdichtlip-1op1-A4.pdf`, 2 bladen, één stuk rondom) en kleef ze op de bovenkant van de geleiderand, de buitenrand gelijk met de buitenkant: 3,5 mm steekt naar binnen uit. Lijm de ledgoot op de instroomplaat, leg de ledstrip plat in het kanaal (leds naar boven), steek de aders door het gat in de goot en de doorvoer in de plaat naar het vak en zet de doorvoer dicht met kit. Druk de leddiffuser met de lip in het kanaal.
+7. **Vak (van onderen):** bouw de print volgens `schema/Aansluitschema-afzuiging.pdf` (opbouw op blad 12). Zet de netadapter rechtop tegen de achterwand, de C14 tegen het gat in de rechterwand, en de print links ernaast. Hoe adapter en print vastzitten, is nog niet getekend (open punt). Kort de DC-kabel van de adapter in, **meet met de multimeter welke ader + is** en klem ze op -X1 (+ op 1; -R13 beschermt bij een vergissing: de adapter blijft dan in hiccup tot de stekker eruit gaat). Zet de schakelaar -Q4 en de USB-C-bus -X8 (2 x M2 x 5) in de linkerwand. Steek het slangetje van het meetpunt op de "−"-poort van de drukmeter; schuif een stukje slang van 10 cm op de "+"-poort, met het open einde naar onder en een propje filtervlies erin (tegen stof). Steek de ledkabel in -X13.
+8. **Ventilator op de bodemplaat:** zet de motor in de kom van de bodemplaat en schroef hem van onderen vast met 4 x M4 x 8 verzonken (5 mm in de motor). Leg de vier aders in de kabelgoot van de holle rib naar het vak en krimp de stekker van de tussenstekker (Molex Micro-Fit 3.0, -X12) erop.
+9. **Bodemplaat aan de romp:** steek de tussenstekker van de ventilator in die van de print (de draden: rood +, zwart −, geel tacho, bruin PWM; eerst nameten met de datasheet). Duw de bodemplaat tegen de onderkant van de wanden en schroef ze vast met 6 x M3 x 8 verzonken in de inzetmoeren. Draai de waaier met de hand door het vingerrooster: hij moet vrij en stil lopen (poort M2 meet de spelingen).
+10. **Inbouwen:** laat de module in de uitsparing zakken en draai de vier M4-schroeven (in de hoeken, verzonken in de torens) rechtsom aan. Elke klauw zwaait naar buiten en schuift omhoog tot het rubber de onderkant van het blad raakt (de schroef gaat dan zwaarder). Draai daarna **een halve slag** verder (de inbussleutel wijst de andere kant op) en stop: de klauw duwt dan met 5 tot 8 N, ver onder zijn grens van 24 N. De klauwen houden de module alleen tegen optillen; het gewicht rust op het frame en via de lat op het blad (docs/Berekeningen.md, hoofdstuk 6).
+11. **Kader, filter en plaat:** lijm de 4 klikpennen met MMA in de vakjes onder het klikkader (de spleet van voor naar achter) en laat de lijm uitharden. Druk het klikkader in de opening van het frame tot de 4 pennen in de torens klikken: de schroeven zijn dan bedekt (losmaken: een kunststof spatel onder de buitenrand). Leg het nagelfilter in de cassette en zet de cassette tussen de geleiderand op de foamband; de lip ligt rondom tegen de zijkant. Leg de RVS-plaat erop: de magneten houden ze op haar plaats.
+12. **Knop:** druk een M4-moer in elke knopklauw. Zet de houder in het gat van Ø44, schuif de klauwen van onderen in hun kanaal en draai de M4 x 65 van bovenaf in tot het rubber van de klauwen het blad raakt, dan een halve slag. Steek de FPC door de sleuf in de kom, zet de knop in de kom en schroef hem van onderen vast met 2 x M2,5 x 6 verzonken. Soldeer 4 draden (VBUS, GND, D+, D-) van de adapterprint naar het USB-C-printje. Steek de FPC in de adapterprint en schuif de print in de groeven. Leg het USB-C-printje (zonder gaten) tussen de 2 palen: de bus steekt opzij onderaan door de wand. Schroef het deksel vast: de 2 pennetjes van het deksel klemmen het printje (het deksel is dicht).
     De USB-C zit 52 tot 56 mm onder het **bovenvlak** van het blad (bij elk blad hetzelfde; bij 34 mm dus 18 tot 22 mm onder de onderkant): tot een blad van 48 mm past de stekker onder het blad.
-13. **Kabels:** steek de haakse M8-kabel in de stekker in de linkerwand van de box en in de bus onderaan de romp; leg de rest van de 0,3 m als lus en zet ze vast met een kabelbinder of een zelfklevende clip onder het blad (niets hangt lager dan de kuip). Steek het slangetje van de box (voorwand) in de romp (achterwand, 40 mm verder). Leg de USB-C-kabel in de sleuf naar de knop en steek hem in. Schroef het blad met 4 spaanplaatschroeven 4 x 30 van onderen door de bovenplaat van de ALEX-kasten vast (bovenste lade eruit; B-3).
-14. **Opstarten:** steek het netsnoer in de box en in het stopcontact, flash de firmware (zie hieronder) en zet de schakelaar aan. Koppel (zie Bediening), houd de knop 5 seconden ingedrukt, bevestig "Nieuw filter?" met kort drukken en wacht tot het ijken klaar is (40 s).
+13. **Kabels:** leg de USB-C-kabel van de linkerwand van de module onder het blad naar de knop en zet hem vast met zelfklevende clips (niets hangt lager dan de module). Schroef het blad met 4 spaanplaatschroeven 4 x 30 van onderen door de bovenplaat van de ALEX-kasten vast (bovenste lade eruit; B-3).
+14. **Opstarten:** steek het netsnoer in de module (rechterwand) en in het stopcontact, flash de firmware (zie hieronder) en zet de schakelaar aan. Koppel (zie Bediening), houd de knop 5 seconden ingedrukt, bevestig "Nieuw filter?" met kort drukken en wacht tot het ijken klaar is (40 s).
 
 ## Aansluitschema
 
 Het aansluitschema staat in `schema/Aansluitschema-afzuiging.pdf`, opgemaakt zoals EPLAN Electric P8 het afdrukt en
 volgens de Europese normen: IEC/EN 61082-1 (opbouw, kruisverwijzing /blad.kolom), IEC/EN 60617 (symbolen), IEC/EN
-81346-1/-2 (aanduidingen =AFZ +BOX -K1), IEC 61355 (documentsoort per blad), ISO 7200 (titelblok) en ISO 5457 (A3 met
-kader). De bladen zijn ook los beschikbaar als `schema/blad-1.svg` tot `schema/blad-12.svg`.
+81346-1/-2 (aanduidingen =AFZ +VAK -K1), IEC 61355 (documentsoort per blad), ISO 7200 (titelblok) en ISO 5457 (A3 met
+kader). De bladen zijn ook los beschikbaar als `schema/blad-1.svg` tot `schema/blad-14.svg`.
 
 | Blad | Documentsoort | Inhoud |
 |---|---|---|
 | 1 | &EAA titelblad | project- en installatiegegevens, de normen |
 | 2 | &EAB inhoudsopgave | alle bladen |
-| 3 | &EFS schema | net (C13 met IEC-lock, L, N, PE) en voeding 24 V en 5 V: -T1, -X1, ompolingsbeveiliging -R13, hoofdschakelaar -Q4, -F1, -C2 en de regelaar -T3 |
-| 4 | &EFS schema | ventilator: -Q2/-Q3 (24 V naar de ventilator, aan/uit vanaf GPIO7), haakse M8-kabel -W2, tussenstekker -X12, PWM met -Q1 (0 % = stil), tacho met RC-filter (-R14, -C3) en klem (-R15, -R16) naar -K1 |
+| 3 | &EFS schema | voeding: net (C13 met IEC-lock, L, N, PE), netadapter -T1 (48 V, 120 W), -X1, ompolingsbeveiliging -R13, -F1, -C2, regelaars -T3 (5 V) en -T4 (24 V leds), schakelaar -Q4 op EN; het vermogensbudget |
+| 4 | &EFS schema | ventilator: -Q2 (P-FET, 48 V naar de ventilator) met -Q3, tussenstekker -X12, PWM met -Q1 (0 % = stil), tacho met RC-filter (-R14, -C3) en klem (-R15, -R16) naar -K1 |
 | 5 | &EFS schema | besturing -K1 (ESP32-C3), drukmeter -B1 (de "+"-poort afgeschermd), USB-C-koppeling -X8 / -W1 / -X7 naar de knop -S1 |
-| 6 tot 10 | &EMA klemmenplan | -X1, -X7, -X8, -X9, -X10 en -X12, een rij per klem met de doelen buiten en binnen |
-| 11 | &ELU opstellingsplan | opbouw van de gaatjesprint -U1 (raster, plaatsing, draadbruggen, netlijst) |
-| 12 | &EPC stuklijst | alle elektronica |
+| 6 | &EFS schema | leds: ledstrip -E1 (WS2811, 24 V) rond de filtercassette, niveauomzetter -K2 (74AHCT125), stekker -X13 |
+| 7 tot 11 | &EMA klemmenplan | -X1, -X7, -X8, -X12 en -X13, een rij per klem met de doelen buiten en binnen |
+| 12 | &ELU opstellingsplan | opbouw van de gaatjesprint -U1 (raster, plaatsing, draadbruggen, netlijst) |
+| 13 en 14 | &EPC stuklijst | alle elektronica |
 
-Aanduidingen volgens ISO/IEC 81346-2: -B sensor, -C condensator, -F zekering, -K besturing, -M motor, -Q schakelen
-(hoofdschakelaar, transistoren, MOSFET), -R weerstand en diode, -S de knop, -T voeding en regelaar, -U de print,
--W kabel, -X klem, stekker en adapterprint.
+Aanduidingen volgens ISO/IEC 81346-2: -B sensor, -C condensator, -E ledstrip, -F zekering, -K besturing en
+niveauomzetter, -M motor, -Q schakelen (hoofdschakelaar, transistoren, MOSFET), -R weerstand en diode, -S de knop, -T
+voeding en regelaar, -U de print, -W kabel, -X klem, stekker en adapterprint.
 
 Meet de draadkleuren van de ventilator na voor het solderen (datasheet van San Ace: rood +, zwart −, geel tacho, bruin PWM).
 
@@ -303,33 +296,33 @@ Meet de draadkleuren van de ventilator na voor het solderen (datasheet van San A
 
 Dezelfde stappen staan in het bouwschema (uit `onderhoud.mjs`). Dit is het eindpunt van het filter: vervangen bij de melding "filter vervangen".
 
-1. Zet de afzuiging uit met de knop en daarna met de schakelaar op de achterkant van de voedingsbox (de ventilator is dan spanningsloos).
+1. Zet de afzuiging uit met de knop en daarna met de schakelaar in de linkerwand van de module (de ventilator krijgt dan geen spanning).
 2. Wacht 10 seconden tot de ventilator stilstaat. Grijp nooit in de module zolang je hem nog hoort draaien.
 3. Doe handschoenen en een stofmasker FFP2 aan en houd een vuilniszak open naast het rooster.
-4. Neem de RVS-plaat eraf en trek het filter aan de randen recht omhoog en horizontaal eruit (de lip buigt mee): het stof blijft bovenop.
-5. Leg het filter meteen in de zak en sluit de zak. Niet uitkloppen, niet uitblazen, geen perslucht.
-6. Neem de lip, de foamband en de instroomplaat af met een vochtige doek. Is de lip gescheurd of los, of de foamband plat, vervang ze.
-7. Duw een nieuw interieurfilter MANN CU 20 013 (of gelijk: Bosch 1 987 435 066, Valeo 715828) recht naar onder door de lip tot op de foamband, de lange kant van voor naar achter en de pijl naar onder.
-8. Kijk en voel rondom: de lip ligt overal naar onder gebogen tegen de zijkant van het filter, zonder kier.
+4. Neem de RVS-plaat eraf (ze ligt op magneten) en til de cassette aan de twee grepen recht omhoog eruit (de lip buigt mee): het stof blijft bovenop.
+5. Neem het nagelfilter uit de cassette, leg het meteen in de zak en sluit de zak. Niet uitkloppen, niet uitblazen, geen perslucht.
+6. Neem de cassette, de lip, de foamband en de instroomplaat af met een vochtige doek. Is de lip gescheurd of los, of de foamband plat, vervang ze.
+7. Leg een nieuw nagelfilter 175 x 175 x 10 vlak in de kom van de cassette en zet de cassette recht naar onder door de lip tot op de foamband, de grepen voor en achter.
+8. Kijk en voel rondom: de lip ligt overal naar onder gebogen tegen de zijkant van de cassette, zonder kier.
 9. Leg de RVS-plaat erop en zet de schakelaar aan. Houd de knop 5 seconden ingedrukt, bevestig "Nieuw filter?" met kort drukken en wacht tot het ijken klaar is.
 
 ### Na morsen
 
-Een fles nagellak of remover tot 15 ml blijft in het filter (docs/Berekeningen.md, hoofdstuk 7). Toch altijd zo:
+Een nagelfilter van 10 mm houdt minder vloeistof vast dan het oude autofilter (voor 8.1 nog niet berekend). De adapter en de print zitten in dezelfde bak: altijd zo:
 
-1. Zet de schakelaar op de box meteen uit en wacht tot de ventilator stilstaat. Veeg het rooster droog met keukenpapier.
-2. Neem de RVS-plaat eraf. Het natte filter gaat in een zak en weg (ook als het nog maar half vol was).
+1. Zet de schakelaar in de linkerwand van de module meteen uit, trek het netsnoer uit de module (rechterwand) en wacht tot de ventilator stilstaat. Veeg het rooster droog met keukenpapier.
+2. Neem de RVS-plaat eraf. Het natte nagelfilter gaat in een zak en weg (ook als het nog maar half vol was); dep de cassette droog.
 3. Kijk met een zaklamp door het vingerrooster: is de instroomplaat droog en de waaier droog en schoon, ga dan naar de laatste stap.
-4. Is er vloeistof voorbij het filter gekomen: trek de M8-stekker onder de romp en het slangetje uit, draai de vier klauwschroeven los en til de module eruit. Schroef de kuip met de ventilator los (4 x M3, van onderen) en dep alles droog. Reinig met een middel op alcohol, nooit met aceton.
-5. Afkeuren en vervangen: een PETG-deel dat wit, zacht of plakkerig is geworden (aceton), of een lip die gezwollen is. Draait de waaier met de hand niet vrij en stil rond, of ruikt de motor verbrand: nieuwe ventilator.
-6. Laat alles minstens een uur open drogen. Bouw weer in (kuip met de celband, module, klauwen: contact plus een halve slag, M8-stekker en slangetje).
+4. Is er vloeistof voorbij het filter gekomen: trek de USB-C-kabel uit, wip het klikkader los (kunststof spatel), draai de vier klauwschroeven los en til de module eruit. Schroef de bodemplaat met de ventilator los (6 x M3, van onderen), kijk ook in het vak bij de adapter en de print, en dep alles droog. Reinig met een middel op alcohol, nooit met aceton.
+5. Afkeuren en vervangen: een PETG-deel dat wit, zacht of plakkerig is geworden (aceton), of een lip die gezwollen is. Draait de waaier met de hand niet vrij en stil rond, of ruikt de motor verbrand: nieuwe ventilator. Is de netadapter of de print nat geworden: niet meer aansluiten, vervangen.
+6. Laat alles minstens een uur open drogen. Bouw weer in (bodemplaat, module, klauwen: contact plus een halve slag, klikkader, netsnoer en USB-C-kabel).
 7. Leg een nieuw filter in zoals bij het filter vervangen en ijk. De knop moet daarna "x Pa, y tpm" tonen zonder rode of oranje melding; anders uit laten en nakijken.
 
 ### Eens per jaar
 
 1. Bij een filterwissel, met de schakelaar uit en de ventilator stil: zuig de instroomplaat en het vingerrooster af met een stofzuiger met een smal mondstuk.
-2. Til de module eruit (zoals na morsen), schroef de kuip los en zuig de waaier, de lamellen en de ringsleuven af. Kijk of de waaier vrij draait, of de M4-schroeven van de ventilator vast zitten, of de celband van de kuip en de kit van de goot heel zijn en of de klauwen en het rubber heel zijn.
-3. Vervang het propje vlies op de "+"-poort van de drukmeter in de voedingsbox (deksel eraf, netsnoer uit).
+2. Til de module eruit (zoals na morsen), schroef de bodemplaat los en zuig de waaier, de ringsleuven, de uitlaatsleuven en de zijsleuven af. Kijk of de waaier vrij draait, of de 4 M4-schroeven van de ventilator vast zitten, of de kabel in de goot van de bodemplaat heel is en of de klauwen, het rubber en de klikpennen heel zijn.
+3. Zuig het vak met de adapter en de print stofvrij (netsnoer uit) en vervang het propje vlies op de "+"-poort van de drukmeter.
 4. Reinig de RVS-plaat met een middel op alcohol en droog ze af; vlekjes of roestpuntjes (RVS 430 is minder corrosievast dan 304) weg met een RVS-reiniger of een zachte schuurspons, in de richting van het borstelpatroon.
 5. Druk de knop na de inbouw 5 seconden in en ijk opnieuw met een nieuw filter.
 
@@ -339,16 +332,16 @@ Een fles nagellak of remover tot 15 ml blijft in het filter (docs/Berekeningen.m
 python -m pip install platformio
 ```
 
-Er zijn twee programma's in één project: `knop` (scherm en bediening) en `module` (ventilator en drukmeter, in de box). Ze praten draadloos met elkaar. Beide hebben een task-watchdog van 3 s. Het regelhart (`include/regel.h`, `include/bediening.h`) is op de pc getest: `python -m platformio test -e native` (55 tests, alle geslaagd op 2026-11-12; de envs knop en module bouwen).
+Er zijn twee programma's in één project: `knop` (scherm en bediening) en `module` (ventilator, drukmeter en leds, in het vak van de module). Ze praten draadloos met elkaar. Beide hebben een task-watchdog van 3 s. Het regelhart (`include/regel.h`, `include/bediening.h`) is op de pc getest: `python -m platformio test -e native` (55 tests, alle geslaagd op 2026-11-12; de envs knop en module bouwen). **De firmware is nog van 7.x** (C175 op 24 V, geen leds): voor 8.1 moeten de grenzen, het toerental en de ledsturing nog bijgewerkt worden (open punt, poort F1).
 
-Knop: trek de USB-C-kabel uit de box en steek dat uiteinde in de computer.
+Knop: trek de USB-C-kabel uit de module en steek dat uiteinde in de computer.
 
 ```bash
 cd voorbeelden/afzuiging/firmware
 python -m platformio run -e knop -t upload
 ```
 
-Box: steek een USB-C-kabel in de USB-C van de ESP32-C3, aan de rechterkant van de box.
+Module: neem de bodemplaat af en steek een USB-C-kabel in de USB-C van de ESP32-C3 op de print in het vak.
 
 ```bash
 python -m platformio run -e module -t upload
@@ -361,22 +354,23 @@ De knop gebruikt GFX Library for Arduino (CO5300-driver). Tekst en cijfers zijn 
 | Bestand | Wat |
 |---|---|
 | `Afzuiging-alles-afdrukken.pdf` | **alles in één PDF om af te drukken** (A4 staand, A4 liggend en A3: het voorblad zegt welke bladen A3 zijn): deze README, het bouwschema, de werktekeningen, het aansluitschema, de freesmallen en de snijmal op ware grootte, de knopschermen, de materiaalstaat, het rekenblad, het meetplan, de risicoanalyse en de besparingen; afdrukken op 100 % (`node e2e/tools/alles-afzuiging-pdf.mjs`) |
-| `Afzuiging.kcad` | assemblage van de afzuiging, de voedingsbox en de knop |
-| `../bureau/Bureau.kcad` | het bureau met alles, de uitsparingen en de sleuf naar de knop in het blad, en de 4 schroeven naar de kasten |
-| `../bureau/Tafelblad-detail.kcad` | een stuk blad met de twee huiden en de latten ertussen, met de afzuiging en de box |
-| `laser/`, `print/` | DXF's (rooster, MDF-freesmallen) en STL's |
-| `schema/` | aansluitschema (PDF en SVG), de opbouw van de print (`print-u1.mjs`), de papieren mallen op ware grootte, per doos een PDF: `Freesmal-afzuiging-1op1-A4.pdf` (uitsparing, 2 bladen), `Freesmal-knop-1op1-A4.pdf` (knopgat) en `Freesmal-voedingsbox-1op1-A4.pdf` (onderkant: box en sleuven), en `Snijmal-afdichtlip-1op1-A4.pdf` |
-| `tekeningen/Werktekeningen-afzuiging.pdf` | werktekeningen A3 (ISO E, eerste hoek): samenstelling met stuklijst (AFZ-00), doorsnede, alle zelfgemaakte delen (AFZ-01 tot AFZ-13), de bewerkingen in het blad (AFZ-20) en de MDF-freesmallen met de latten (AFZ-21); losse SVG's, `stuklijst.csv` en `prijslijst.csv` (prijs per stuk, totaal per regel en eindtotaal) ernaast |
+| `EISEN-v8.md` | de vragen en keuzes van Ian voor versie 8 en wat er in 8.1 veranderde |
+| `Afzuiging.kcad` | assemblage van de afzuiging (met de adapter en de print in het vak) en de knop |
+| `../bureau/Bureau.kcad` | het bureau met alles, de uitsparingen in het blad en de 4 schroeven naar de kasten |
+| `../bureau/Tafelblad-detail.kcad` | een stuk blad met de twee huiden en de latten ertussen, met de afzuiging |
+| `laser/`, `print/` | DXF's (rooster, MDF-freesmal) en de STL's met `print/PRINTLIJST.md` |
+| `schema/` | aansluitschema (PDF en SVG, 14 bladen), de opbouw van de print (`print-u1.mjs`), de papieren mallen op ware grootte, per doos een PDF: `Freesmal-afzuiging-1op1-A4.pdf` (uitsparing, 4 bladen), `Freesmal-knop-1op1-A4.pdf` (knopgat) en `Snijmal-afdichtlip-1op1-A4.pdf` (2 bladen) |
+| `tekeningen/Werktekeningen-afzuiging.pdf` | werktekeningen A3 (ISO E, eerste hoek): samenstelling met stuklijst (AFZ-00), doorsnede, alle zelfgemaakte delen (AFZ-01 tot AFZ-15), de bewerkingen in het blad (AFZ-20) en de MDF-freesmal met de latten (AFZ-21); losse SVG's, `stuklijst.csv` en `prijslijst.csv` (prijs per stuk, totaal per regel en eindtotaal) ernaast |
 | `tekeningen/Bouwschema-afzuiging.pdf` | bouwschema A4, met beelden uit Phlippo CAD |
-| `docs/` | rekenblad (`berekeningen.py` maakt `Berekeningen.md`), meetplan, materiaalstaat, besparingen, risicoanalyse en CE |
-| `firmware/` | PlatformIO-project voor de knop en de box |
+| `docs/` | rekenblad (`berekeningen.py` maakt `Berekeningen.md`), meetplan, materiaalstaat, besparingen, risicoanalyse en CE, typeplaatje (`maak-typeplaatje.mjs`) |
+| `firmware/` | PlatformIO-project voor de knop en de module |
 | `maak-afzuiging.mjs`, `logo/*.py`, `schema/maak-schema.mjs`, `schema/maak-mallen.mjs` | generators; alle maten staan bovenaan in `maak-afzuiging.mjs` |
 
 ## Onderhoud en veiligheid
 
 - **Filter:** vervang het (in een zak) als de knop "filter vervangen" meldt. Ijk daarna opnieuw ("Nieuw filter?" bevestigen; een ander merk: 3 s vasthouden).
-- **Gebruik:** gebruik de afzuiging nooit zonder filter. Zonder filter of met een slecht liggend filter stopt de ventilator na 3 s ("gestopt: filter ontbreekt"); een kleine kier ziet de drukmeter niet: kijk bij elke wissel of de lip rondom aanligt.
+- **Gebruik:** gebruik de afzuiging nooit zonder filter. Zonder filter of met een slecht liggende cassette stopt de ventilator na 3 s ("gestopt: filter ontbreekt"); een kleine kier ziet de drukmeter niet: kijk bij elke wissel of de lip rondom aanligt.
 - **Ventilatie:** de afzuiging blaast de gefilterde lucht terug in de salon (geen afvoer naar buiten, keuze van Ian). Dampen (aceton, monomeer) en het fijnste stof gaan erdoor: zorg voor aparte ventilatie en laat de blootstelling meten (poort L4).
 - **Aceton:** het PETG onder de plaat kan er niet tegen. Een spat op de plaat meteen droog deppen; morsen: zie "Na morsen".
-- **Netspanning:** 230 V zit alleen in de gekeurde netadapter in de box. Trek het netsnoer uit voor je de box opent. Het snoer heeft een vergrendelde C13 (IEC-lock) en ligt in een kabelgoot langs de zijwand van een ALEX-kast (het bureau heeft geen poten).
-- **Vrijgave:** zolang niet elke poort van `docs/Vrijgave-en-meetplan.md` groen is, is dit een prototype: niet gebruiken met klanten. De CE-vragen en de risicoanalyse staan in `docs/Risicoanalyse-en-CE.md`.
+- **Netspanning:** 230 V zit alleen in de gekeurde netadapter in het vak van de module. Trek het netsnoer uit voor je de bodemplaat afneemt of de module uit het blad haalt. Het snoer heeft een vergrendelde C13 (IEC-lock) en ligt in een kabelgoot langs de zijwand van een ALEX-kast (het bureau heeft geen poten).
+- **Vrijgave:** zolang niet elke poort van `docs/Vrijgave-en-meetplan.md` groen is, is dit een prototype: niet gebruiken met klanten. De CE-vragen en de risicoanalyse staan in `docs/Risicoanalyse-en-CE.md`; het typeplaatje (`docs/typeplaatje.svg`, 90 x 45 mm) komt op de module.

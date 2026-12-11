@@ -1920,3 +1920,13 @@ een kliksysteem eronder (geen schroeven); de magneten in het frame inprinten. Bl
 - [x] Genereren, testen (body, B-rep, botsingen, STL op bed 300), foto's en STL's naar Ian; klikgaten in de torens als sleufjes (platte pen)
 - [x] Onderdelenlijst en prijzen naar v8 (C225, GST120A48, regelaars, nagelfilter, rooster 296): kopen € 783, eindtotaal € 2037
 - [~] README/EISEN/revisie, commit en push: c6c5a9f/eb0c57e; agent brengt README, docs, schema, mallen, tekeningen en typeplaatje naar 8.1
+
+## Afzuiging: teksten en afgeleide documenten naar 8.1 (2026-12-11)
+Geometrie blijft; alleen teksten, generators van tekeningen/schema/mallen/bouwschema en hun uitvoer.
+- [x] Typeplaatje (48 V, GST120A48, C225) en zijn test
+- [x] Schema (14 bladen) en mallen (alleen de module 400 x 400, knop, lip; mal van de box weg), PDF's
+- [x] docs: rekenblad (klauw M4), Materiaalstaat, Meetplan, Risicoanalyse, Besparingen
+- [x] onderhoud.mjs en README naar 8.1
+- [x] Werktekeningen (generator naar de delen van 8.1) en Werktekeningen-PDF
+- [x] Bouwschema naar de stappen van 8.1 (16 stappen; foto-tool zet het rebuild-budget op 5 min)
+- [x] Tests (teksten, tekeningen, typeplaatje), tsc, commit (niet pushen); graphify: geen graphify-out in deze repo

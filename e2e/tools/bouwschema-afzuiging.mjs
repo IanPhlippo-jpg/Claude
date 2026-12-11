@@ -20,37 +20,41 @@ const detail = JSON.parse(readFileSync('voorbeelden/bureau/Tafelblad-detail.kcad
 delete detail.format;
 // 7.4 (P2-16): de maten van de normdelen komen uit het model (de naam van het onderdeel in de assemblage)
 const deelNaam = (id) => bureau.components.find((c) => c.id === id).part.name;
-const M5 = deelNaam('as51'), M4V = deelNaam('as41');
+const M4L = deelNaam('as51'), M4V = deelNaam('as41');
 // positie in de stuklijst per benaming
 const pos = new Map(readFileSync(`${UIT}/stuklijst.csv`, 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/).slice(1).map((r) => r.split(';').map((v) => v.replace(/^"(.*)"$/, '$1').replace(/""/g, '"'))).map(([p, , n]) => [n, p]));
 
-// groepen onderdelen (id's zoals in Bureau.kcad)
+// groepen onderdelen (id's zoals in Bureau.kcad, versie 8.1: alles in één doos)
 const G = {
   blad: /^t1$/,
-  romp: /^a1$/, frame: /^a6$/, magneten: /^a6m\d$/, inzet: /^a1i\d$/, rooster: /^a2$/, persbouten: /^a2p\d$/, filter: /^a3$/, foam: /^a3f$/, lip: /^a3l$/, instroom: /^a9$/, tuit: /^a9t$/, bodem: /^a4$/, dichting: /^a4d$/, fan: /^a5$/,
-  m8bus: /^a10$/, kabel: /^a11$/, klauwen: /^ak\d$/, rubber: /^akr\d$/, moeren: /^an\d$/, m5: /^as5\d$/, m3: /^as3\d$/, m4: /^as4\d$/, meetbuis: /^a18$/, bladschroeven: /^bs\d$/,
-  box: /^a20$/, boxdeksel: /^a28$/, dekselschroeven: /^asbd\d$/, boxschroeven: /^asb\d$/, boxinhoud: /^(a2[1-79]b?|as25\d|as2\d|asa\d)$/,
+  romp: /^a1$/, frame: /^a6$/, magneten: /^a6m\d$/, inzet: /^avi\d$/, klikkader: /^a6k$/, klikpennen: /^a6p\d$/, rooster: /^a2$/,
+  cassette: /^a3$/, nagelfilter: /^a3n$/, foam: /^a3f$/, lip: /^a3l$/, instroom: /^a9$/, tuit: /^a9t$/, meetbuis: /^a18$/,
+  ledgoot: /^aled3$/, diffuser: /^aled1$/, strip: /^aled2$/, adapter20: /^a20$/, print: /^a22$/,
+  bodem: /^a4$/, fan: /^a5$/, m4v: /^as4\d$/, m3: /^asv\d$/,
+  klauwen: /^ak\d$/, rubber: /^akr\d$/, moeren: /^an\d$/, m4: /^as5\d$/, bladschroeven: /^bs\d$/,
   knophouder: /^a7$/, knopdeksel: /^a12$/, knop: /^a8$/, adapter: /^a14$/, usbknop: /^a15$/, knopklauwen: /^adk\d$/, knoprubber: /^adkr\d$/, knopmoeren: /^adn\d$/, m4knop: /^asd\d$/, m25knop: /^ask\d$/, m25deksel: /^asdk\d$/, m2knop: /^asu\d$/,
   kasten: /^[kl]\d+$/,
 };
 const of = (...namen) => namen.map((n) => G[n]);
-const MODULE = of('romp', 'frame', 'magneten', 'inzet', 'klauwen', 'rubber', 'moeren', 'm5', 'instroom', 'tuit', 'foam', 'lip', 'meetbuis', 'm8bus', 'bodem', 'dichting', 'fan', 'm4', 'm3');
-const BOX = of('box', 'boxinhoud', 'boxdeksel', 'dekselschroeven', 'boxschroeven');
+const ROMP = of('romp', 'frame', 'magneten', 'inzet', 'klauwen', 'rubber', 'moeren', 'm4', 'instroom', 'tuit', 'foam', 'lip', 'meetbuis', 'ledgoot', 'diffuser', 'strip');
+const VAK = of('adapter20', 'print');
+const ONDER = of('bodem', 'fan', 'm4v', 'm3');
+const MODULE = [...ROMP, ...VAK, ...ONDER];
 const KNOP = of('knophouder', 'knopdeksel', 'knop', 'adapter', 'usbknop', 'knopklauwen', 'knoprubber', 'knopmoeren', 'm4knop', 'm25knop', 'm25deksel', 'm2knop');
-const FILTERS = of('filter', 'rooster', 'persbouten');
+const FILTERS = of('klikkader', 'klikpennen', 'cassette', 'nagelfilter', 'rooster');
 
 /** een beeld: welke groepen, welke verschoven (dx, dy, dz in mm), van onderen bekeken (180° om Z gedraaid) en de toets van het aanzicht */
 const beeld = (toon, schuif = [], opts = {}) => ({ toon, schuif, ...opts });
 const STAPPEN = [
   {
-    titel: 'Uitsparingen in het tafelblad', tijd: '1 uur', gereedschap: 'Bovenfrees met kopieerring Ø17 en frees Ø12, frees Ø5, MDF-freesmallen (laser), gatzaag Ø44, stofzuiger',
+    titel: 'Uitsparingen in het tafelblad', tijd: '1 uur', gereedschap: 'Bovenfrees met kopieerring Ø17 en frees Ø12, MDF-freesmal (laser), gatzaag Ø44, boor Ø2,5, stofzuiger',
     beelden: [beeld(of('blad')), beeld(of('blad'), [], { onder: true })],
-    extra: 'MDF-freesmallen (laser/freesmal-mdf.dxf, tekening AFZ-21); de papieren mallen in schema/ zijn alleen om af te tekenen en na te meten.',
+    extra: 'MDF-freesmal 400 x 400 (laser/freesmal-mdf.dxf, tekening AFZ-21); de papieren mallen in schema/ zijn alleen om af te tekenen en na te meten.',
     tekst: [
-      'Bovenkant, doorgaand: de uitsparing 212 x 212 mm met hoeken R6 in het midden, langs de MDF-mal met kopieerring Ø17 en frees Ø12 (de opening van de mal is rondom 2,5 mm groter). Het gat Ø44 voor de knop (950 van links, 100 van voor) met de gatzaag.',
-      'Onderkant, 15 mm diep: de uitsparing 212 x 102 mm voor de voedingsbox (MDF-mal), met het midden 495 mm van de voorkant, en ernaast 4 voorboorgaten Ø2,5 x 14 (door de gaatjes van de mal).',
-      'Alle maten staan op tekening AFZ-20 en AFZ-21. Frees in drie tot vier gangen: LAGKAPTEN is vanbinnen een honingraat van papier. De sleuf naar de knop komt pas na de latten (volgende stap).',
-      'Vooraf (7.4): boor een proefgat Ø3 in het midden van de uitsparing en voel met een haakje de huiden en de rand (B-2); plak een kartonnen model van de kuip onder het blad en ga aan beide kanten zitten (B-1, knieruimte). Onderaan ook 4 voorboorgaten Ø2,5 x 14 aan de kopse randen voor de schroeven naar de kasten.',
+      'Bovenkant, doorgaand: de uitsparing 286 x 286 mm met hoeken R6 in het midden, langs de MDF-mal met kopieerring Ø17 en frees Ø12 (de opening van de mal is rondom 2,5 mm groter). Het gat Ø44 voor de knop (950 van links, 100 van voor) met de gatzaag.',
+      'Onderaan komt niets meer (geen uitsparing voor een box, geen sleuf): alleen 4 voorboorgaten Ø2,5 x 14 aan de kopse randen voor de schroeven naar de kasten.',
+      'Alle maten staan op tekening AFZ-20 en AFZ-21. Frees in drie tot vier gangen: LAGKAPTEN is vanbinnen een honingraat van papier.',
+      'Vooraf: boor een proefgat Ø3 in het midden van de uitsparing en voel met een haakje de huiden en de rand (B-2); plak een kartonnen doos van 284 x 284 x 98,5 onder het blad en ga aan beide kanten zitten (B-1, knieruimte).',
     ],
     delen: [],
   },
@@ -60,19 +64,18 @@ const STAPPEN = [
     beelden: [beeld([/^(h\d|l\d)$/], [[/^l\d$/, [0, -60, 0]]], { onder: true, detail: true }), beeld([/^(h\d|l\d)$/], [], { detail: true, snede: { plane: 'right', offset: 0, flip: false, cap: true }, toets: 'Control+4' })],
     tekst: [
       'Snij in de uitsparing van de module de honingraat rondom 45 mm diep weg (mes en een lange schroevendraaier), tussen de twee huiden.',
-      'Zaag vier latten 28 x 44 mm van 212 mm (vuren, geschaafd; meet eerst de kern na: 28 mm bij huiden van 3 mm) en één van 28 x 38 voor de achterkant (de strook tot de uitsparing van de box).',
+      'Zaag vier latten 28 x 44 mm van 286 mm (vuren, geschaafd; meet eerst de kern na: 28 mm bij huiden van 3 mm).',
       'Smeer lijm op de boven- en onderkant, schuif elke lat in de holte, de binnenkant gelijk met de rand van de uitsparing, en klem ze tot de lijm hard is.',
-      'Achter de box: snij de honingraat 32 mm diep weg en lijm een lat 10 x 30 x 200 tegen de binnenkant van de onderhuid. Pas daarna de sleuf 5 x 5 naar het knopgat frezen (7.4: geen sleuf meer naar de module).',
     ],
     delen: [],
   },
   {
-    titel: 'Magneten in het bovenframe', tijd: '15 min', gereedschap: 'MMA-lijm, een magneet als hulp voor de pool',
+    titel: 'Magneten in het bovenframe', tijd: '15 min (tijdens het printen)', gereedschap: 'Printer met pauze, een magneet als hulp voor de pool',
     beelden: [beeld(of('frame', 'magneten'), [[G.magneten, [0, 20, 0]]])],
     tekst: [
-      'Het bovenframe is geprint als 4 latten (2 zijlatten met de lippen en de magneetgaten, 2 dwarslatten): het bed is 230 x 230.',
-      'Lijm de vier magneten Ø8 x 1,5 in de gaten aan de bovenkant van de zijlatten, vlak met het oppervlak.',
-      'Leg ze allemaal met dezelfde pool naar boven: zet ze eerst op een stapel en neem ze er één voor één af.',
+      'Het bovenframe is één print van 296 x 296 x 2,5 (bed 300 x 300). Zet in de slicer een pauze op Z 2,0: dan liggen de vier kamers Ø8 open.',
+      'Leg de vier magneten Ø8 x 1,5 in de kamers, allemaal met dezelfde pool naar boven: zet ze eerst op een stapel en neem ze er één voor één af (ze moeten allemaal even sterk aantrekken).',
+      'Laat de printer verder gaan: de laatste 0,5 mm sluit de magneten in. Geen lijm nodig.',
     ],
     delen: ['Bovenframe', 'Neodymiummagneet Ø8 x 1,5'],
   },
@@ -80,126 +83,135 @@ const STAPPEN = [
     titel: 'Lijmen: frame op de romp, inzetmoeren', tijd: '30 min + een nacht drogen', gereedschap: 'MMA-lijm, lijmklemmen of gewichten, soldeerbout',
     beelden: [beeld(of('romp', 'frame', 'magneten', 'inzet'), [[G.frame, [0, 45, 0]], [G.magneten, [0, 45, 0]], [G.inzet, [0, -25, 0]]])],
     tekst: [
-      'Lijm de vier latten van het bovenframe rondom op de bovenrand van de romp, de naden tegen elkaar: de naad moet luchtdicht zijn.',
-      'Druk met de soldeerbout de 4 messing inzetmoeren M3 in de bussen onderaan de romp, vlak met de onderkant.',
+      'Lijm het bovenframe rondom op de bovenrand van de romp: de naad moet luchtdicht zijn.',
+      'Druk met de soldeerbout de 6 messing inzetmoeren M3 in de bussen onderaan de wanden, vlak met de onderkant.',
       'Laat alles een nacht uitharden voor je verder gaat.',
     ],
     delen: ['Romp', 'Bovenframe', 'Inzetmoer M3 x 5,7 messing'],
   },
   {
-    titel: 'Klauwen met rubber en M5-schroeven', tijd: '15 min', gereedschap: 'Inbussleutel 3 mm, secondelijm-gel, mes',
-    beelden: [beeld(of('romp', 'frame', 'klauwen', 'rubber', 'moeren', 'm5'), [[G.moeren, [0, -15, 0]], [G.m5, [0, 70, 0]]], { ingeklapt: true })],
+    titel: 'Klauwen met rubber en M4-schroeven', tijd: '15 min', gereedschap: 'Inbussleutel 2,5 mm, secondelijm-gel, mes',
+    beelden: [beeld(of('romp', 'frame', 'klauwen', 'rubber', 'moeren', 'm4'), [[G.moeren, [0, -15, 0]], [G.m4, [0, 70, 0]]], { ingeklapt: true })],
     tekst: [
-      'Snij vier kussentjes van 7,5 x 8 mm uit het neopreen van 4 mm en lijm er één met secondelijm op de bovenkant van elke arm, aan het uiteinde (9,5 tot 17 mm van het schroefgat). Snij ook twee van 6 x 6 uit het neopreen van 3 mm voor de knopklauwen (7,5 tot 13,5 mm).',
-      'Druk in elke klauw van onderen een M5-moer in de zeskantkamer (eventueel met een tik of een warme bout).',
+      'Snij vier kussentjes van 5,5 x 7 mm uit het neopreen van 3 mm en lijm er één met secondelijm op de bovenkant van elke arm, aan het uiteinde (9,5 tot 15 mm van het schroefgat). Snij ook twee van 6 x 6 voor de knopklauwen (7,5 tot 13,5 mm).',
+      'Druk in elke klauw van onderen een M4-moer in de zeskantkamer (eventueel met een tik of een warme bout).',
       'Schuif elke klauw liggend door het venster onderaan de zijwand in het kanaal van de toren, tot het gat onder de schroef zit.',
-      `Draai de ${M5.replace(' DIN 7991', '')} van bovenaf door de lip van het frame een paar slagen in de moer: de klauw blijft ingeklapt binnen de romp liggen.`,
+      `Steek de ${M4L.replace(' DIN 7991', '')} van bovenaf in de verzonken toren en draai hem een paar slagen in de moer: de klauw blijft ingeklapt binnen de romp liggen.`,
     ],
-    delen: ['Klauw', 'Klauwrubber', 'M5 zeskantmoer DIN 934', M5],
+    delen: ['Klauw', 'Klauwrubber', 'M4 zeskantmoer DIN 934', M4L],
   },
   {
-    titel: 'Ventilator star in de kuip', tijd: '30 min', gereedschap: 'Inbussleutel 2,5 mm, siliconenkit, kabelbinder, krimptang Micro-Fit',
-    beelden: [beeld(of('bodem', 'fan', 'm4'), [[G.fan, [0, 60, 0]], [G.m4, [0, -40, 0]]], { onder: true }), beeld(of('bodem', 'fan'), [], { snede: { plane: 'right', offset: 0, flip: false, cap: true }, toets: 'Control+4' })],
-    tekst: [
-      `Zet de ventilator op de 4 bussen van de naaf in de kuip, de aders in de groef van de naaf naar achter, en schroef hem van onderen vast met 4 x ${M4V.replace(' DIN 7991', '')} verzonken: 4 mm in de motor (de fabrikant laat 4 tot 6 mm toe), niet tot op de bodem. Hij staat star (geen rubber): zo ligt geen eigenfrequentie in het werkgebied.`,
-      'Leid de vier aders door de opening onderaan de goot achteraan in de wand, door de goot naar boven en bovenaan naar buiten. Zet de uitgang dicht met siliconenkit (luchtdicht) en bind de aders met een kabelbinder vast aan het oor achteraan (trekontlasting).',
-      'Krimp de stekker van de tussenstekker (Molex Micro-Fit 3.0) op de vier aders. De waaier mag nergens de wand raken: draai hem met de hand.',
-      'Op het bovenste beeld (van onderen gezien) staan de 4 schroeven uitgeschoven boven hun gaten (gestippeld). De richel rechts achteraan op de kuip is de goot voor de aders (een deel van de kuip, ballon 9): ze volgt de bolle vorm tot op het bed.',
-    ],
-    delen: ['San Ace C175 9TG24P0S01', 'Ventilatorkuip', M4V],
-  },
-  {
-    titel: 'Instroomplaat, tuit, M8-bus, foamband en afdichtlip', tijd: '45 min', gereedschap: 'MMA-lijm, soldeerbout, krimptang, siliconeslangetje 3 x 5 mm, schaar, scherp mes, lat, snijmal',
-    beelden: [beeld(of('romp', 'frame', 'klauwen', 'm5', 'm8bus', 'instroom', 'tuit', 'foam', 'lip', 'meetbuis'), [[G.instroom, [0, 90, 0]], [G.tuit, [0, 60, 0]], [G.meetbuis, [0, 90, 0]], [G.foam, [0, 120, 0]], [G.lip, [0, 150, 0]], [G.m8bus, [0, -40, 0]]])],
+    titel: 'Instroomplaat, tuit, foamband en afdichtlip', tijd: '45 min', gereedschap: 'MMA-lijm, siliconeslangetje 3 x 5 mm, schaar, scherp mes, lat, snijmal',
+    beelden: [beeld(of('romp', 'frame', 'klauwen', 'm4', 'instroom', 'tuit', 'foam', 'lip', 'meetbuis'), [[G.instroom, [0, 90, 0]], [G.tuit, [0, 60, 0]], [G.meetbuis, [0, 90, 0]], [G.foam, [0, 120, 0]], [G.lip, [0, 150, 0]]])],
     tekst: [
       'Lijm de instroomtuit (de kraag van 45°) met MMA in de verzonken zitting van de instroomplaat, en een messingbuisje in de plaat: dat is het meetpunt onder het filter.',
-      'Soldeer vier korte draden (0,25 mm², 4 kleuren) op de M8-bus en krimp er de andere helft van de tussenstekker op. Zet de bus van boven in de console onderaan de romp (achter links) en draai de moer er van onder op: de bus wijst naar onder en blijft binnen de omtrek van de romp.',
-      'Leg de plaat op de getrapte richel in de romp (die loopt ook langs de torens), de randen naar boven, en lijm ze rondom: ook langs de torens, want onder de plaat is het buiten de luchtweg.',
-      'Schuif een siliconeslangetje op het buisje onder de plaat en leid het door het gat Ø6 in de achterwand naar buiten.',
+      'Leg de plaat op de getrapte richel in de romp (die loopt ook langs de torens) en lijm ze rondom: ook langs de torens, want onder de plaat zit het vak met de adapter en de print.',
+      'Schuif een siliconeslangetje op het buisje onder de plaat (het gaat later naar de drukmeter in het vak).',
       'Kleef de foamband (6 x 4) rondom op de steunrand, binnen de geleiderand; de naad op een korte kant.',
-      'Snij de afdichtlip in één stuk uit het zelfklevende siliconenrubber met de snijmal (schema/Snijmal-afdichtlip-1op1-A4.pdf) en kleef ze op de bovenkant van de geleiderand, de buitenrand gelijk met de buitenkant: 3,5 mm steekt naar binnen uit.',
+      'Snij de afdichtlip in één stuk uit het zelfklevende siliconenrubber met de snijmal (schema/Snijmal-afdichtlip-1op1-A4.pdf, 2 bladen) en kleef ze op de bovenkant van de geleiderand, de buitenrand gelijk met de buitenkant: 3,5 mm steekt naar binnen uit.',
     ],
-    delen: ['Instroomplaat', 'Instroomtuit', 'Messingbuisje Ø3 x 12', 'M8-inbouwbus 4-polig', 'Foamband 6 x 4', 'Afdichtlip'],
+    delen: ['Instroomplaat', 'Instroomtuit', 'Messingbuisje Ø3 x 12', 'Foamband 6 x 4', 'Afdichtlip'],
   },
   {
-    titel: 'Kuip met ventilator aan de romp', tijd: '20 min', gereedschap: 'Soldeerbout, krimpkous, inbussleutel 2,5 mm',
-    beelden: [beeld([...of('romp', 'frame', 'klauwen', 'm5', 'm8bus', 'instroom', 'tuit', 'meetbuis', 'inzet'), ...of('bodem', 'dichting', 'fan', 'm4', 'm3')], [[G.bodem, [0, -80, 0]], [G.fan, [0, -80, 0]], [G.m4, [0, -80, 0]], [G.dichting, [0, -40, 0]], [G.m3, [0, -125, 0]]], { onder: true })],
+    titel: 'Leds rond de cassette', tijd: '30 min', gereedschap: 'MMA-lijm, soldeerbout, krimpkous, siliconenkit',
+    beelden: [beeld(of('romp', 'frame', 'instroom', 'tuit', 'foam', 'lip', 'ledgoot', 'strip', 'diffuser'), [[G.ledgoot, [0, 50, 0]], [G.strip, [0, 90, 0]], [G.diffuser, [0, 130, 0]]])],
     tekst: [
-      'Kleef de celband 6 x 2 rondom op de rand van de kuip (de naad stomp tegen elkaar).',
-      'Steek de tussenstekker van de ventilator in die van de M8-bus (draden naar de M8: rood 1, geel 2, zwart 3, bruin 4; eerst nameten met de datasheet). De stekker ligt in de dode ruimte van de romp, niet in de beenruimte.',
-      'Duw de kuip met de ventilator tegen de onderkant van de instroomplaat, de oren onder de bussen, en schroef ze vast met 4 x M3 x 12 cilinderkop in de inzetmoeren: de celband wordt ongeveer 0,5 mm ingedrukt en dicht rondom.',
-      'Meet met een voelermaat op vier plaatsen de speling tussen de waaier en de instroomplaat: minstens 1,5 mm (poort M2), en draai de waaier met de hand.',
+      'Lijm de ledgoot op de instroomplaat, rond de geleiderand van de cassette.',
+      'Leg de ledstrip (WS2811, 24 V) plat in het kanaal, de leds naar boven. Soldeer drie aders (24 V, data, GND) aan het begin, steek ze door het gat in de goot en de doorvoer in de plaat naar het vak en zet de doorvoer dicht met kit (luchtdicht).',
+      'Druk de melkwitte leddiffuser met zijn lip in het kanaal.',
     ],
-    delen: ['Kuipdichting', 'M3 x 12 DIN 912'],
+    delen: ['Ledgoot', 'Ledstrip RGB 24 V', 'Leddiffuser'],
   },
   {
-    titel: 'Module in het blad', tijd: '5 min', gereedschap: 'Inbussleutel 3 mm',
+    titel: 'Vak: netadapter en besturingsprint', tijd: '2 uur (print solderen)', gereedschap: 'Soldeerbout, krimptang Micro-Fit, multimeter, schroevendraaier',
+    beelden: [beeld([...ROMP, ...VAK], [[G.adapter20, [0, -120, 0]], [G.print, [0, -120, 0]]], { onder: true })],
+    tekst: [
+      'Bouw de besturingsprint volgens het aansluitschema (opbouw op blad 12).',
+      'Zet de netadapter rechtop tegen de achterwand, de C14 tegen het gat in de rechterwand, en de print links ernaast. Hoe adapter en print vastzitten, is nog niet getekend (open punt).',
+      'Kort de DC-kabel van de adapter in, meet met de multimeter welke ader + is en klem + op -X1.1 en − op -X1.2 (-R13 beschermt bij een vergissing).',
+      'Zet de schakelaar -Q4 en de USB-C-bus -X8 (2 x M2 x 5) in de linkerwand. Steek het slangetje van het meetpunt op de "−"-poort van de drukmeter; schuif een stukje slang van 10 cm op de "+"-poort, open einde naar onder, met een propje filtervlies erin. Steek de ledkabel in -X13.',
+    ],
+    delen: ['Mean Well GST120A48-P1M', 'Besturingsprint'],
+  },
+  {
+    titel: 'Ventilator op de bodemplaat', tijd: '20 min', gereedschap: 'Inbussleutel 2,5 mm, krimptang Micro-Fit',
+    beelden: [beeld(of('bodem', 'fan', 'm4v'), [[G.fan, [0, 60, 0]], [G.m4v, [0, -40, 0]]], { onder: true }), beeld(of('bodem', 'fan'), [], { snede: { plane: 'right', offset: 0, flip: false, cap: true }, toets: 'Control+4' })],
+    tekst: [
+      `Zet de motor in de kom van de bodemplaat en schroef hem van onderen vast met 4 x ${M4V.replace(' DIN 7991', '')} verzonken door de vloer van de kap: 5 mm in de motor, niet tot op de bodem van het gat. Hij staat star (geen rubber).`,
+      'Leg de vier aders in de kabelgoot van de holle rib naar het vak en krimp de stekker van de tussenstekker (Molex Micro-Fit 3.0, -X12) erop.',
+      'De waaier mag nergens de kap raken: draai hem met de hand. Op het bovenste beeld (van onderen gezien) staan de 4 schroeven uitgeschoven boven hun gaten.',
+    ],
+    delen: ['San Ace C225 9TS48P0H001', 'Bodemplaat', M4V],
+  },
+  {
+    titel: 'Bodemplaat aan de romp', tijd: '15 min', gereedschap: 'Inbussleutel 2 mm',
+    beelden: [beeld(MODULE, [[G.bodem, [0, -140, 0]], [G.fan, [0, -140, 0]], [G.m4v, [0, -140, 0]], [G.m3, [0, -185, 0]]], { onder: true })],
+    tekst: [
+      'Steek de tussenstekker van de ventilator in die van de print (rood +, zwart −, geel tacho, bruin PWM; eerst nameten met de datasheet).',
+      'Duw de bodemplaat tegen de onderkant van de wanden en schroef ze vast met 6 x M3 x 8 verzonken in de inzetmoeren: de bodem is daarna helemaal vlak.',
+      'Draai de waaier met de hand door het vingerrooster: hij moet vrij en stil lopen (poort M2 meet de spelingen).',
+    ],
+    delen: ['M3 x 8 DIN 7991'],
+  },
+  {
+    titel: 'Module in het blad', tijd: '5 min', gereedschap: 'Inbussleutel 2,5 mm',
     beelden: [beeld([G.blad, ...MODULE], MODULE.map((g) => [g, [0, 260, 0]]), { ingeklapt: true }), beeld([G.blad, ...MODULE], [], { onder: true })],
     tekst: [
       'Laat de module van bovenaf in de uitsparing zakken tot het frame op het blad ligt.',
-      'Draai de vier M5-schroeven rechtsom aan: de klauw kruipt omhoog, de schuine kant van de kamer duwt hem vanzelf naar buiten door het venster, en daarna schuift hij in de sleuf omhoog tot het rubber de onderkant van het blad raakt (de schroef gaat dan zwaarder).',
-      'Draai daarna elke schroef een halve slag verder (de inbussleutel wijst de andere kant op) en stop: het rubber begrenst de kracht (het blad is hol). Een hele slag is te veel.',
+      'Draai de vier M4-schroeven (verzonken in de torens) rechtsom aan: de klauw kruipt omhoog, de schuine kant van de kamer duwt hem vanzelf naar buiten door het venster, en daarna schuift hij in de sleuf omhoog tot het rubber de onderkant van het blad raakt (de schroef gaat dan zwaarder).',
+      'Draai daarna elke schroef een halve slag verder (de inbussleutel wijst de andere kant op) en stop: 5 tot 8 N per klauw. Een hele slag is te veel.',
     ],
     delen: [],
   },
   {
-    titel: 'Filter en RVS-plaat', tijd: '5 min', gereedschap: 'Geen',
-    beelden: [beeld([G.blad, ...MODULE, ...FILTERS], [[G.filter, [0, 120, 0]], [G.rooster, [0, 230, 0]]])],
+    titel: 'Klikkader, cassette en RVS-plaat', tijd: '10 min + lijm laten uitharden', gereedschap: 'MMA-lijm',
+    beelden: [beeld([G.blad, ...MODULE, ...FILTERS], [[G.klikkader, [0, 70, 0]], [G.klikpennen, [0, 70, 0]], [G.cassette, [0, 130, 0]], [G.nagelfilter, [0, 180, 0]], [G.rooster, [0, 250, 0]]])],
     tekst: [
-      'Duw het interieurfilter MANN CU 20 013 (195 x 145 x 30, of gelijk) recht naar onder door de lip tot op de foamband, de lange kant van voor naar achter en de pijl (luchtrichting) naar onder; niets te knippen.',
-      'Kijk en voel rondom: de lip ligt overal naar onder gebogen tegen de zijkant van het filter. Leg de RVS-plaat erop met de 4 persbouten in de opening van het frame: ze centreren de plaat, de magneten houden ze vast. Tussen de plaat en de plooien blijft 3 tot 5 mm lucht.',
+      'Lijm de 4 klikpennen met MMA in de vakjes onder het klikkader (de spleet van voor naar achter) en laat de lijm uitharden.',
+      'Druk het klikkader in de opening van het frame tot de 4 pennen in de torens klikken: de schroeven zijn dan bedekt (losmaken: een kunststof spatel onder de buitenrand).',
+      'Leg het nagelfilter 175 x 175 x 10 in de kom van de cassette en zet de cassette recht naar onder door de lip op de foamband. Kijk en voel rondom: de lip ligt overal tegen de zijkant van de cassette.',
+      'Leg de RVS-plaat erop: de magneten in het frame houden ze op haar plaats.',
     ],
-    delen: ['Interieurfilter MANN CU 20 013', 'Rooster LB', 'Persbout PEM FH4-M3-6'],
-  },
-  {
-    titel: 'Voedingsbox', tijd: '2 uur (print solderen)', gereedschap: 'Soldeerbout, schroevendraaier, inbussleutels 2 en 2,5 mm, boor Ø2,5',
-    beelden: [beeld(BOX, [[G.boxinhoud, [0, 70, 0]], [G.boxdeksel, [0, 130, 0]], [G.dekselschroeven, [0, 160, 0]], [G.boxschroeven, [0, -40, 0]]]), beeld([G.blad, ...MODULE, ...BOX], BOX.map((g) => [g, [0, -110, 0]]), { onder: true })],
-    tekst: [
-      'Bouw de voedingsprint volgens het aansluitschema en schroef ze met 4 x M2,5 op de bussen.',
-      'Zet de netadapter op de bodem tegen de aanslagen en schroef de twee klemmen op de paaltjes (M3 x 10). Kort de DC-kabel in, meet met de multimeter welke ader + is en klem + op -X1.1 en - op -X1.2 (-R13 beschermt bij een vergissing).',
-      'Zet de schakelaar (achterwand), de M8-stekker (linkerwand), het messingbuisje (voorwand) en de USB-C-bus (rechterwand, 2 x M2) in de wanden. Schuif een stukje slang van 10 cm op de "+"-poort van de drukmeter, open einde naar onder, met een propje filtervlies erin.',
-      'Leid het slangetje door de ring tegen de voorwand en schroef het deksel op de paaltjes (4 x M3 x 8). Duw de box van onderen in de uitsparing en zet de rand vast met 4 spaanplaatschroeven 4 x 16 verzonken in de voorboorgaten: tot de kop vlak ligt, niet verder.',
-    ],
-    delen: ['Voedingsbox', 'Mean Well GST90A24-P1M', 'Voedingsprint', 'Schottky SB560', 'USB-C-bus knop', 'Wipschakelaar C&K D502', 'M8-inbouwstekker 4-polig', 'Adapterklem', 'M3 x 10 DIN 7991', 'Deksel voedingsbox', 'M3 x 8 DIN 7991', 'Spaanplaatschroef 4 x 16 verzonken', 'M2,5 x 6 zelftappend', 'M2 x 5 zelftappend'],
+    delen: ['Klikkader', 'Klikpen', 'Filtercassette', 'Nagelfilter 175 x 175 x 10', 'Rooster LB'],
   },
   {
     titel: 'Knop', tijd: '30 min', gereedschap: 'Inbussleutel 2 mm, kruiskop PH0, soldeerbout',
     beelden: [beeld(KNOP, [[G.knop, [0, 30, 0]], [G.m4knop, [0, 50, 0]], [G.knopmoeren, [0, -48, 0]], [G.m25knop, [0, -12, 0]], [G.adapter, [0, -70, 0]], [G.usbknop, [40, -55, 40]], [G.m2knop, [40, -68, 40]], [G.knopdeksel, [0, -110, 0]], [G.m25deksel, [0, -122, 0]], [G.knopklauwen, [0, -30, 0]], [G.knoprubber, [0, -30, 0]]]),
       beeld(KNOP, [], { toets: 'Control+2' })],
     tekst: [
-      'Druk een M4-moer in elke knopklauw (met het rubberkussentje van stap 4 erop). Zet de houder in het gat Ø44, schuif de klauwen van onderen in hun kanaal en draai de M4 x 65 van bovenaf in tot het rubber het blad raakt, dan een halve slag.',
+      'Druk een M4-moer in elke knopklauw (met het rubberkussentje van stap 5 erop). Zet de houder in het gat Ø44, schuif de klauwen van onderen in hun kanaal en draai de M4 x 65 van bovenaf in tot het rubber het blad raakt, dan een halve slag.',
       'Steek de FPC van de knop door de sleuf in de kom, zet de knop in de kom en schroef hem van onderen vast met 2 x M2,5 x 6 verzonken.',
       'Soldeer 4 draden (VBUS, GND, D+, D-) van de adapterprint naar het USB-C-printje. Steek de FPC in de adapterprint en schuif de print in de groeven.',
-      'Leg het USB-C-printje (zonder gaten) tussen de 2 palen: de bus steekt opzij onderaan door de wand, aan de kant van de sleuf. Schroef het deksel vast: de 2 pennetjes van het deksel klemmen het printje.',
+      'Leg het USB-C-printje (zonder gaten) tussen de 2 palen: de bus steekt opzij onderaan door de wand. Schroef het deksel vast: de 2 pennetjes van het deksel klemmen het printje.',
     ],
     delen: ['Knophouder', 'Knopklauw', 'Knopklauwrubber', 'M4 zeskantmoer DIN 934', 'M4 x 65 DIN 7991', 'VIEWE-knop 1,5"', 'M2,5 x 6 DIN 7991', 'Adapterprint knop', 'USB-C-bus knophouder', 'Knopdeksel', 'M2,5 x 8 DIN 7991'],
   },
   {
-    titel: 'Kabels, en het blad vast op de kasten', tijd: '15 min', gereedschap: 'Kabelbinder of zelfklevende clip, schroevendraaier',
-    beelden: [beeld([G.blad, ...MODULE, ...BOX, ...KNOP, G.kabel], [], { onder: true }), beeld([G.blad, ...MODULE, ...BOX, G.kabel], [], { toets: 'Control+3' })],
+    titel: 'Kabels, en het blad vast op de kasten', tijd: '15 min', gereedschap: 'Zelfklevende clips, schroevendraaier',
+    beelden: [beeld([G.blad, ...MODULE, ...KNOP, G.bladschroeven], [], { onder: true }), beeld([G.blad, ...MODULE, ...FILTERS, ...KNOP], [], { toets: 'Control+3' })],
     tekst: [
-      'Steek de haakse M8-kabel (0,3 m) in de stekker in de linkerwand van de box en in de bus onderaan de romp; leg de rest als lus en zet ze vast onder het blad (niets hangt lager dan de kuip).',
-      'Steek het siliconeslangetje van de box (voorwand) in de romp (achterwand, 40 mm verder). Leg de USB-C-kabel (haakse stekkers) in de sleuf naar de knop en steek hem opzij in de knophouder.',
+      'Leg een USB-C-kabel (haakse stekkers) van de linkerwand van de module onder het blad naar de knop, steek hem opzij in de knophouder en zet hem vast met zelfklevende clips (niets hangt lager dan de module).',
+      'Het netsnoer (C13 met IEC-lock) gaat rechts rechtstreeks in de module; leg het in een kabelgoot langs de zijwand van een ALEX-kast.',
       'Schroef het blad met 4 spaanplaatschroeven 4 x 30 van onderen door de bovenplaat van de ALEX-kasten vast, in de voorboorgaten aan de kopse randen (bovenste lade eruit).',
     ],
-    delen: ['M8-kabel haaks 0,3 m', 'Spaanplaatschroef 4 x 30 verzonken'],
+    delen: ['Spaanplaatschroef 4 x 30 verzonken'],
   },
   {
     titel: 'Opstarten en ijken', tijd: '10 min', gereedschap: 'Computer met USB-C-kabel (alleen om te flashen)',
     beelden: [beeld([/./])],
     tekst: [
       'Flash de firmware van de knop en de module (zie de README, PlatformIO, envs knop en module).',
-      'Steek het netsnoer in de box en in het stopcontact en zet de schakelaar aan.',
-      'Koppel de knop met de box (10 s indrukken, dan de box drie keer kort aan en uit). Houd de knop daarna 5 seconden ingedrukt, bevestig "Nieuw filter?" met kort drukken en wacht tot het ijken klaar is: de drukmeter onthoudt de schone waarde. Een filter van een ander merk: op "Nieuw filter?" 3 s vasthouden.',
+      'Steek het netsnoer in de module (rechterwand) en in het stopcontact en zet de schakelaar in de linkerwand aan.',
+      'Koppel de knop met de module (10 s indrukken, dan de module met de schakelaar drie keer kort aan en uit). Houd de knop daarna 5 seconden ingedrukt, bevestig "Nieuw filter?" met kort drukken en wacht tot het ijken klaar is: de drukmeter onthoudt de schone waarde. Een filter van een ander merk: op "Nieuw filter?" 3 s vasthouden.',
       'Draaien regelt de zuigkracht, klikken zet aan en uit. Meldt de knop Filter vervangen, volg dan de volgende stap.',
     ],
     delen: [],
   },
   {
     titel: 'Onderhoud: het filter vervangen', tijd: '5 min', gereedschap: 'Handschoenen, stofmasker FFP2, vuilniszak, vochtige doek',
-    beelden: [beeld([G.blad, ...MODULE, ...FILTERS], [[G.filter, [0, 120, 0]], [G.rooster, [0, 230, 0]]])],
+    beelden: [beeld([G.blad, ...MODULE, ...FILTERS], [[G.cassette, [0, 120, 0]], [G.nagelfilter, [0, 170, 0]], [G.rooster, [0, 240, 0]]])],
     tekst: ONDERHOUD,
-    delen: ['Interieurfilter MANN CU 20 013'],
+    delen: ['Nagelfilter 175 x 175 x 10'],
   },
 ];
 
@@ -430,6 +442,28 @@ function overlay({ lijnen, ballonnen, ids, clip }) {
 let n = 0;
 // BS_ALLEEN=6,8: alleen de beelden van die stappen maken (om te controleren), zonder PDF
 const ALLEEN = process.env.BS_ALLEEN?.split(',').map(Number);
+// 8.1: eerst elk onderdeel apart laten herbouwen (elk met zijn eigen budget van 45 s; de app onthoudt het resultaat per
+// onderdeel). Anders delen de zware onderdelen die voor het eerst samen op een beeld staan (rooster met logo,
+// filtercassette) één budget en haalt de filtercassette het niet ("What's Wrong" over het beeld).
+// Op een drukke machine haalt de filtercassette (bodemrooster met 81 openingen) zelfs alleen de 45 s niet: voor de
+// foto's krijgt de rebuild 5 min (de dev-server levert dezelfde module als de app; niets aan het model verandert).
+{
+  const budget = await page.evaluate(async () => {
+    const r = await import('/src/core/features/rebuild.ts');
+    r.setRebuildBudget(300000);
+    return r.rebuildBudgetMs;
+  });
+  if (budget !== 300000) throw new Error(`rebuild-budget niet gezet (${budget})`);
+}
+{
+  const gehad = new Set();
+  for (const c of bureau.components) {
+    if (gehad.has(c.part.name)) continue;
+    gehad.add(c.part.name);
+    await page.evaluate((x) => window.__phlippoStore.getState().openDocument(x), { ...structuredClone(bureau), components: [c], mates: [] });
+    await page.waitForFunction(() => !window.__phlippoStore.getState().rebuild?.pending, null, { timeout: 330000, polling: 250 });
+  }
+}
 for (const [i, s] of STAPPEN.entries()) {
   s.foto = [];
   for (const b of s.beelden) {
@@ -443,6 +477,9 @@ for (const [i, s] of STAPPEN.entries()) {
     await page.keyboard.press('f');
     await page.mouse.move(5, 5);
     await page.waitForTimeout(1500); // fixed: shot tool, time for the light and the exact bodies before the photo
+    // nooit een beeld met een onvolledig model (of met "What's Wrong" erover)
+    const herbouwfouten = await page.evaluate(() => Object.keys(window.__phlippoStore.getState().rebuild?.errors ?? {}));
+    if (herbouwfouten.length) throw new Error(`stap ${i + 1}: niet herbouwd: ${herbouwfouten.join(', ')}`);
     const f = `${BEELD}/stap-${String(i + 1).padStart(2, '0')}-${++n}.jpg`;
     // zonder de werkbalk bovenaan en het assenkruis onderaan
     const vb = await page.locator('.k-viewport').boundingBox();
@@ -468,11 +505,11 @@ const img = (f) => `data:image/jpeg;base64,${readFileSync(f).toString('base64')}
 const N = STAPPEN.length;
 const kop = (t) => `<div class="kop"><span>Bouwschema afzuiging Lush Beauty · ${REVISIE_TEKST}</span><span>${t}</span></div>`;
 const voorblad = `<section class="blad voor">${kop('')}
-  <h1>Bouwschema<br><small>Ingebouwde afzuiging met voedingsbox en knop</small></h1>
+  <h1>Bouwschema<br><small>Ingebouwde afzuiging (alles in één doos) en knop</small></h1>
   <div class="voorinhoud"><img src="${img(STAPPEN[N - 1].foto[0])}">
   <ol>${STAPPEN.map((s) => `<li>${esc(s.titel)} <em>${esc(s.tijd)}</em></li>`).join('')}</ol></div>
-  <p class="noot">De posnummers verwijzen naar de stuklijst op tekening AFZ-00. Maten staan op de werktekeningen AFZ-01 tot AFZ-20, de bedrading in het aansluitschema.
-  Print alle delen in PETG op de Elegoo Centauri Carbon, zonder support (zie de README).</p></section>`;
+  <p class="noot">De posnummers verwijzen naar de stuklijst op tekening AFZ-00. Maten staan op de werktekeningen AFZ-01 tot AFZ-21, de bedrading in het aansluitschema.
+  Print alle delen in PETG op een printer met een bed van 300 x 300, zonder support (zie print/PRINTLIJST.md).</p></section>`;
 const bladen = STAPPEN.map((s, i) => `<section class="blad">${kop(`stap ${i + 1} / ${N}`)}
   <div class="stap"><div class="beelden b${s.foto.length}">${s.foto.map((f) => `<img src="${img(f)}">`).join('')}</div>
   <div class="tekst"><div class="nr">${i + 1}</div><h2>${esc(s.titel)}</h2>

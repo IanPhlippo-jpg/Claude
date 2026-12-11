@@ -4,9 +4,10 @@
 <line x1="105.00" y1="297.00" x2="105.00" y2="282.00" stroke="#111" stroke-width="0.5" />
 <line x1="0.00" y1="148.50" x2="25.00" y2="148.50" stroke="#111" stroke-width="0.5" />
 <line x1="210.00" y1="148.50" x2="195.00" y2="148.50" stroke="#111" stroke-width="0.5" />
-<text x="23.00" y="16.00" font-size="4.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Freesmal 1:1 · uitsparing afzuiging, deel 2 (rechts)</text>
-<text x="23.00" y="22.00" font-size="2.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >Deel 2 (rechts). Knip af langs de stippellijn links en leg het op de lijmrand van deel 1 (kruisjes op elkaar).</text>
-<text x="23.00" y="26.40" font-size="2.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >Controle: 594 mm van de linker- en de rechterrand, 194 mm van de voorrand, 194 mm van de achterrand.</text>
+<text x="23.00" y="16.00" font-size="4.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Freesmal 1:1 · uitsparing, deel 2 (achterrechts)</text>
+<text x="23.00" y="22.00" font-size="2.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >Deel 2 van 4 (achterrechts). Knip langs de buitenkant van de grijze strook; leg de delen 10 mm over elkaar:</text>
+<text x="23.00" y="26.40" font-size="2.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >de kruisjes en de hartlijnen vallen samen. Plak ze samen en dan met afplaktape op het blad (midden: 700 van links, 300 van voor).</text>
+<text x="23.00" y="30.80" font-size="2.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >Alleen om af te tekenen en na te meten: frezen langs de MDF-mal (AFZ-21) met kopieerring Ø17 en frees Ø12.</text>
 <line x1="23.00" y1="266.00" x2="123.00" y2="266.00" stroke="#111" stroke-width="0.35" />
 <line x1="23.00" y1="266.00" x2="23.00" y2="262.50" stroke="#111" stroke-width="0.25" />
 <line x1="33.00" y1="266.00" x2="33.00" y2="264.00" stroke="#111" stroke-width="0.25" />
@@ -24,52 +25,47 @@
 <rect x="110" y="271" width="90" height="16" fill="none" stroke="#111" stroke-width="0.5"/>
 <line x1="110.00" y1="279.00" x2="200.00" y2="279.00" stroke="#111" stroke-width="0.25" />
 <text x="111.00" y="273.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Titel</text>
-<text x="111.00" y="277.60" font-size="2.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Freesmal uitsparing afzuiging, dee</text>
+<text x="111.00" y="277.60" font-size="2.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Freesmal uitsparing, deel 2</text>
 <line x1="166.00" y1="271.00" x2="166.00" y2="279.00" stroke="#111" stroke-width="0.25" />
 <text x="167.00" y="273.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Tekeningnr.</text>
 <text x="167.00" y="277.60" font-size="2.4" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-weight="bold">AFZ-M1</text>
 <line x1="187.00" y1="271.00" x2="187.00" y2="279.00" stroke="#111" stroke-width="0.25" />
 <text x="188.00" y="273.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Blad</text>
-<text x="188.00" y="277.60" font-size="2.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >2/2</text>
+<text x="188.00" y="277.60" font-size="2.2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >2/4</text>
 <text x="111.00" y="281.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Eigenaar</text>
 <text x="111.00" y="285.60" font-size="2.1" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >Phlippo CAD · Ian</text>
 <line x1="140.00" y1="279.00" x2="140.00" y2="287.00" stroke="#111" stroke-width="0.25" />
 <text x="141.00" y="281.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Rev. / uitgifte</text>
-<text x="141.00" y="285.60" font-size="1.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >7.4 · 2026-11-17</text>
+<text x="141.00" y="285.60" font-size="1.9" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >8.1 · 2026-12-11</text>
 <line x1="166.00" y1="279.00" x2="166.00" y2="287.00" stroke="#111" stroke-width="0.25" />
 <text x="167.00" y="281.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Schaal</text>
 <text x="167.00" y="285.60" font-size="2.1" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >1:1</text>
 <line x1="179.00" y1="279.00" x2="179.00" y2="287.00" stroke="#111" stroke-width="0.25" />
 <text x="180.00" y="281.40" font-size="1.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" fill="#555">Soort / taal</text>
 <text x="180.00" y="285.60" font-size="2" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >mal · nl</text>
-<defs><clipPath id="h1"><rect x="50" y="24" width="136" height="252"/></clipPath></defs>
-<g clip-path="url(#h1)">
-<path d="M-40,44 H160 A6,6 0 0 1 166,50 V250 A6,6 0 0 1 160,256 H-40 A6,6 0 0 1 -46,250 V50 A6,6 0 0 1 -40,44 Z" fill="none" stroke="#111" stroke-width="0.6" />
-<path d="M-39.99,50 H159.99 A0.01,0.01 0 0 1 160,50.01 V249.99 A0.01,0.01 0 0 1 159.99,250 H-39.99 A0.01,0.01 0 0 1 -40,249.99 V50.01 A0.01,0.01 0 0 1 -39.99,50 Z" fill="none" stroke="#111" stroke-width="0.18" stroke-dasharray="2 1.5"/>
-<circle cx="160.70" cy="49.30" r="5" fill="none" stroke="#111" stroke-width="0.2" stroke-dasharray="1 1"/>
-<line x1="158.70" y1="49.30" x2="162.70" y2="49.30" stroke="#111" stroke-width="0.2" /><line x1="160.70" y1="47.30" x2="160.70" y2="51.30" stroke="#111" stroke-width="0.2" /><circle cx="160.70" cy="49.30" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<circle cx="160.70" cy="250.70" r="5" fill="none" stroke="#111" stroke-width="0.2" stroke-dasharray="1 1"/>
-<line x1="158.70" y1="250.70" x2="162.70" y2="250.70" stroke="#111" stroke-width="0.2" /><line x1="160.70" y1="248.70" x2="160.70" y2="252.70" stroke="#111" stroke-width="0.2" /><circle cx="160.70" cy="250.70" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<circle cx="-40.70" cy="49.30" r="5" fill="none" stroke="#111" stroke-width="0.2" stroke-dasharray="1 1"/>
-<line x1="-42.70" y1="49.30" x2="-38.70" y2="49.30" stroke="#111" stroke-width="0.2" /><line x1="-40.70" y1="47.30" x2="-40.70" y2="51.30" stroke="#111" stroke-width="0.2" /><circle cx="-40.70" cy="49.30" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<circle cx="-40.70" cy="250.70" r="5" fill="none" stroke="#111" stroke-width="0.2" stroke-dasharray="1 1"/>
-<line x1="-42.70" y1="250.70" x2="-38.70" y2="250.70" stroke="#111" stroke-width="0.2" /><line x1="-40.70" y1="248.70" x2="-40.70" y2="252.70" stroke="#111" stroke-width="0.2" /><circle cx="-40.70" cy="250.70" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<line x1="-61.00" y1="150.00" x2="181.00" y2="150.00" stroke="#111" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
-<line x1="60.00" y1="29.00" x2="60.00" y2="271.00" stroke="#111" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<defs><clipPath id="k2"><rect x="23" y="40" width="173" height="173"/></clipPath></defs>
+<g clip-path="url(#k2)">
+<path d="M33,40 H23 V213 H33 Z" fill="#e7e2dc" stroke="none"/>
+<path d="M23,203 H196 V213 H23 Z" fill="#e7e2dc" stroke="none"/>
+<path d="M-104,60 H170 A6,6 0 0 1 176,66 V340 A6,6 0 0 1 170,346 H-104 A6,6 0 0 1 -110,340 V66 A6,6 0 0 1 -104,60 Z" fill="none" stroke="#111" stroke-width="0.6" />
+<path d="M-103.99,66 H169.99 A0.01,0.01 0 0 1 170,66.01 V339.99 A0.01,0.01 0 0 1 169.99,340 H-103.99 A0.01,0.01 0 0 1 -104,339.99 V66.01 A0.01,0.01 0 0 1 -103.99,66 Z" fill="none" stroke="#111" stroke-width="0.18" stroke-dasharray="2 1.5"/>
+<circle cx="170.70" cy="65.30" r="5" fill="none" stroke="#111" stroke-width="0.2" stroke-dasharray="1 1"/>
+<line x1="168.70" y1="65.30" x2="172.70" y2="65.30" stroke="#111" stroke-width="0.2" /><line x1="170.70" y1="63.30" x2="170.70" y2="67.30" stroke="#111" stroke-width="0.2" /><circle cx="170.70" cy="65.30" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
+<line x1="-125.00" y1="203.00" x2="191.00" y2="203.00" stroke="#111" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
+<line x1="33.00" y1="45.00" x2="33.00" y2="361.00" stroke="#111" stroke-width="0.18" stroke-dasharray="8 1.5 1.5 1.5"/>
 </g>
-<line x1="55.00" y1="80.00" x2="65.00" y2="80.00" stroke="#111" stroke-width="0.2" /><line x1="60.00" y1="75.00" x2="60.00" y2="85.00" stroke="#111" stroke-width="0.2" /><circle cx="60.00" cy="80.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<line x1="55.00" y1="150.00" x2="65.00" y2="150.00" stroke="#111" stroke-width="0.2" /><line x1="60.00" y1="145.00" x2="60.00" y2="155.00" stroke="#111" stroke-width="0.2" /><circle cx="60.00" cy="150.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<line x1="55.00" y1="220.00" x2="65.00" y2="220.00" stroke="#111" stroke-width="0.2" /><line x1="60.00" y1="215.00" x2="60.00" y2="225.00" stroke="#111" stroke-width="0.2" /><circle cx="60.00" cy="220.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
-<line x1="50.00" y1="26.00" x2="50.00" y2="274.00" stroke="#111" stroke-width="0.3" stroke-dasharray="4 2"/>
-<text x="51.50" y="29.00" font-size="2.6" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >hier afknippen</text>
-<line x1="166.00" y1="226.00" x2="192.00" y2="226.00" stroke="#111" stroke-width="0.25" /><polygon points="192.00,226.00 189.00,227.00 189.00,225.00" fill="#111"/>
-<text x="180.00" y="224.00" font-size="2.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >594 tot de rechterrand</text>
-<line x1="100.00" y1="256.00" x2="100.00" y2="270.00" stroke="#111" stroke-width="0.25" /><polygon points="100.00,270.00 99.00,267.00 101.00,267.00" fill="#111"/>
-<text x="102.00" y="265.00" font-size="2.8" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >194 tot de voorrand</text>
-<text x="112.00" y="244.00" font-size="3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold">VOOR (kant waar je zit)</text>
-<text x="112.00" y="56.00" font-size="3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold">ACHTER</text>
-<text x="112.00" y="142.00" font-size="2.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >uitsparing 212 x 212, hoeken R6, doorgaand</text>
-<text x="112.00" y="147.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >dikke lijn = rand van de uitsparing</text>
-<text x="112.00" y="152.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >stippellijn = middellijn frees Ø12</text>
-<text x="112.00" y="157.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >cirkels in de hoeken = voorboren Ø10</text>
+<line x1="28.00" y1="203.00" x2="38.00" y2="203.00" stroke="#111" stroke-width="0.2" /><line x1="33.00" y1="198.00" x2="33.00" y2="208.00" stroke="#111" stroke-width="0.2" /><circle cx="33.00" cy="203.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
+<line x1="28.00" y1="133.00" x2="38.00" y2="133.00" stroke="#111" stroke-width="0.2" /><line x1="33.00" y1="128.00" x2="33.00" y2="138.00" stroke="#111" stroke-width="0.2" /><circle cx="33.00" cy="133.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
+<line x1="98.00" y1="203.00" x2="108.00" y2="203.00" stroke="#111" stroke-width="0.2" /><line x1="103.00" y1="198.00" x2="103.00" y2="208.00" stroke="#111" stroke-width="0.2" /><circle cx="103.00" cy="203.00" r="1.2" fill="none" stroke="#111" stroke-width="0.2" />
+<text x="108.00" y="207.00" font-size="2.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >overlap: hier komt het buurdeel op</text>
+<line x1="176.00" y1="90.00" x2="194.00" y2="90.00" stroke="#111" stroke-width="0.25" /><polygon points="194.00,90.00 191.00,91.00 191.00,89.00" fill="#111"/>
+<text x="185.00" y="88.00" font-size="2.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >557</text>
+<text x="185.00" y="94.00" font-size="2.4" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >tot rechts</text>
+<line x1="73.00" y1="60.00" x2="73.00" y2="46.00" stroke="#111" stroke-width="0.25" /><polygon points="73.00,46.00 74.00,49.00 72.00,49.00" fill="#111"/>
+<text x="75.00" y="51.00" font-size="2.8" text-anchor="start" font-family="Arial, Helvetica, sans-serif" >157 tot de achterrand</text>
+<text x="105.00" y="121.00" font-size="3" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold">ACHTER</text>
+<text x="105.00" y="128.00" font-size="2.8" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >uitsparing 286 x 286, R6, doorgaand</text>
+<text x="105.00" y="133.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >dikke lijn = rand van de uitsparing</text>
+<text x="105.00" y="138.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >stippellijn = middellijn frees Ø12</text>
+<text x="105.00" y="143.00" font-size="2.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" >cirkel in de hoek = voorboren Ø10</text>
 </svg>

@@ -13,6 +13,9 @@ from pathlib import Path
 RHO = 1.2  # kg/m³, lucht bij 20 °C
 HIER = Path(__file__).resolve().parent
 REGEL_H = HIER.parent / 'firmware' / 'include' / 'regel.h'
+# de revisie uit revisie.mjs (één revisie in alle uitvoer)
+_REV = re.search(r"REVISIE = \{ versie: '([^']+)', datum: '([^']+)' \}", (HIER.parent / 'revisie.mjs').read_text(encoding='utf-8'))
+REVISIE_V, REVISIE_D = _REV.group(1), _REV.group(2)
 
 
 def lees_regel(tekst=None):
@@ -81,7 +84,11 @@ A_OPENING = 0.201 * 0.201  # m², opening van het bovenframe onder de RVS-plaat
 # versie 7.2: het open oppervlak komt uit het laserrapport (laser/rooster.loops, geschreven door logo/rooster.py). Boven het
 # filter telt het helemaal; de gaten erbuiten tellen voor de helft (AANNAME): hun lucht moet door de spleet van 3 tot 5 mm
 # tussen de plaat en de plooien opzij naar het filter.
-LASER = json.loads((HIER.parent / 'laser' / 'rooster.loops').read_text(encoding='utf-8'))['rapport']
+# 8.0/8.1: laser/rooster.loops beschrijft nu de plaat van 296 x 296 (frameopening 275 x 275). De luchtweg hieronder (1 tot
+# 3, 7) rekent nog het v7-model (C175, MANN CU 20 013, opening 201 x 201): dat model krijgt daarom het laserrapport van
+# 7.4 (vast), anders mengt het een rooster van 296 met een frame van 201 (onzin). LASER_V8 staat in de kop als referentie.
+LASER_V8 = json.loads((HIER.parent / 'laser' / 'rooster.loops').read_text(encoding='utf-8'))['rapport']
+LASER = dict(open_cm2=221.5, open_boven_filter_cm2=151.0)  # laserrapport 7.4 (plaat 222 x 222, sleuven 5, stegen 2)
 A_ROOSTER_BOVEN = LASER['open_boven_filter_cm2'] * 1e-4  # m²
 A_ROOSTER_BUITEN = (LASER['open_cm2'] - LASER['open_boven_filter_cm2']) * 1e-4  # m²
 A_ROOSTER = A_ROOSTER_BOVEN + 0.5 * A_ROOSTER_BUITEN  # m², werkzaam open oppervlak
@@ -313,9 +320,39 @@ def box_dt(p, h):
 
 
 # ---------------------------------------------------------------- bevestiging
-# arm = afstand schroefas -> resultante van het rubbercontact (maak-afzuiging.mjs: rubber van 9,5 tot 17 mm, knop 7,5 tot
-# 13,5 mm); `zone` = binnen- en buitenrand van het rubber: de resultante ligt ergens daartussen, beide grenzen worden gerekend
-KLAUW = dict(b=8.0, h=6.0, arm=13.25, zone=(9.5, 17.0), moer_s=8.0, dak=1.8, spoed=0.8, rubber=dict(t=4.0, b=8.0, l=7.5))
+# arm = afstand schroefas -> resultante van het rubbercontact; `zone` = binnen- en buitenrand van het deel van het rubber dat
+# onder het blad ligt: de resultante ligt ergens daartussen, beide grenzen worden gerekend (knop: 7,5 tot 13,5 mm).
+# 8.1: de moduleklauw komt rechtstreeks uit M in maak-afzuiging.mjs (M4, 7 breed, 6 dik, arm 16, rubber 3 mm van 9,5 tot 15,
+# as op x 131,8). De klauw zwaait uit naar buiten (langs x): alleen het stuk van het rubber voorbij de rand van de uitsparing
+# (286 / 2 = 143) raakt het blad: van 143 - 131,8 = 11,2 tot 15 mm, dus 3,8 mm van de 5,5.
+MAAK = (HIER.parent / 'maak-afzuiging.mjs').read_text(encoding='utf-8')
+
+
+def lees_m(blok):
+    """het object `blok: { ... }` uit M (alleen getallen en geneste objecten van één niveau)"""
+    m = re.search(r'\n  ' + blok + r': \{(.*?)\},? *(//[^\n]*)?\n', MAAK)
+    return m.group(1)
+
+
+def getal_m(tekst, sleutel):
+    return float(re.search(r'(?<![A-Za-z_])' + sleutel + r':\s*(-?[0-9.]+)', tekst).group(1))
+
+
+_K = lees_m('klauw')
+_RUB = re.search(r'rubber:\s*\{\s*x:\s*\[([0-9.]+),\s*([0-9.]+)\],\s*h:\s*([0-9.]+)', _K)
+_MOER = re.search(r'moer:\s*\{\s*s:\s*([0-9.]+),\s*m:\s*([0-9.]+)', _K)
+KLAUW_M = dict(x=getal_m(_K, 'x'), naaf=getal_m(_K, 'naaf'), arm=getal_m(_K, 'arm'), b=getal_m(_K, 'breed'), h=getal_m(_K, 'dik'),
+               rubber=(float(_RUB.group(1)), float(_RUB.group(2)), float(_RUB.group(3))), moer=(float(_MOER.group(1)), float(_MOER.group(2))),
+               uitsparing=getal_m(lees_m('uitsparing'), 'b'))
+assert (KLAUW_M['b'], KLAUW_M['h'], KLAUW_M['arm'], KLAUW_M['x']) == (7.0, 6.0, 16.0, 131.8), 'klauw uit maak-afzuiging.mjs veranderd: rekenblad nakijken'
+_rand = KLAUW_M['uitsparing'] / 2 - KLAUW_M['x']  # mm van de as tot de rand van de uitsparing
+_zone = (max(KLAUW_M['rubber'][0], _rand), KLAUW_M['rubber'][1])
+GRIJP = _zone[1] - _zone[0]  # mm rubber onder het blad (8.1: 3,8)
+KLAUW = dict(b=KLAUW_M['b'], h=KLAUW_M['h'], arm=sum(_zone) / 2, zone=_zone, moer_s=KLAUW_M['moer'][0],
+             dak=KLAUW_M['h'] - KLAUW_M['moer'][1] - 0.2,  # boven de zeskantkamer (moer m + 0,2)
+             spoed=0.7,  # M4 (ISO 261 grof)
+             rubber=dict(t=KLAUW_M['rubber'][2], b=KLAUW_M['b'], l=GRIJP),  # alleen het deel onder het blad wordt ingedrukt
+             rubber_l=KLAUW_M['rubber'][1] - KLAUW_M['rubber'][0])
 KNOPKLAUW = dict(b=6.0, h=5.0, arm=10.5, zone=(7.5, 13.5), moer_s=7.0, dak=1.6, spoed=0.7, rubber=dict(t=3.0, b=6.0, l=6.0))
 SLAG = 0.5  # montage: tot het rubber het blad raakt, dan een halve slag (180°)
 T_MAX_KLAUW = 40.0  # °C onder het blad (AANNAME); PETG verliest tot 40 °C ongeveer 10 % stijfheid en sterkte: factor 0,9
@@ -324,12 +361,11 @@ T_MAX_KLAUW = 40.0  # °C onder het blad (AANNAME); PETG verliest tot 40 °C ong
 # De klauw ligt plat (de arm buigt in de laag); het dak boven de moer schuift af over de lagen: 0,5 x 30 MPa.
 PETG = dict(sigma=47.0, sigma_z=30.0, tau=0.5 * 30.0, kruip=47.0 / 5)  # MPa
 K_SCHROEF = 0.2
-# rubberkussen op de arm (maak-afzuiging.mjs, M.klauw.rubber): neopreen Shore A 40 ± 5, 4 mm, 7,5 x 8 mm.
+# rubberkussen op de arm (maak-afzuiging.mjs, M.klauw.rubber): neopreen Shore A 40 ± 5; 8.1: 3 mm, 5,5 x 7 mm (was 4 mm, 7,5 x 8).
 # E uit de hardheid (Gent 1958): E = 0,0981 (56 + 7,62 S) / (0,1375 (254 - 2,54 S)) MPa; compressie met de vormfactor
-# Sf = A / (omtrek x t): Ec = E (1 + 2 phi Sf²), phi = 0,85 bij Shore 40 (Gent/Lindley). Spoed M5: 0,8 mm per slag.
-RUBBER = dict(shore=(35, 40, 45), t=4.0, b=8.0, l=7.5, phi=0.85)
+# Sf = A / (omtrek x t): Ec = E (1 + 2 phi Sf²), phi = 0,85 bij Shore 40 (Gent/Lindley). Spoed M4: 0,7 mm per slag (8.1, was M5 met 0,8).
+RUBBER = dict(shore=(35, 40, 45), t=KLAUW['rubber']['t'], b=KLAUW['rubber']['b'], l=KLAUW['rubber']['l'], phi=0.85)
 E_PETG = 1500.0  # MPa, Prusament PETG (datablad)
-SPOED_M5 = 0.8  # mm
 
 
 def rubber_veer(shore, R=None):
@@ -868,7 +904,18 @@ def f2(x):
 def maak():
     L = ['# Afzuiging: rekenblad', '',
          'Gemaakt door `docs/berekeningen.py` (niet met de hand aanpassen). Invoer en bronnen staan bovenaan dat script.',
-         'Het is een ontwerpberekening: de metingen in `Vrijgave-en-meetplan.md` beslissen.', '']
+         'Het is een ontwerpberekening: de metingen in `Vrijgave-en-meetplan.md` beslissen.', '',
+         f'**Revisie: versie {REVISIE_V} ({REVISIE_D}).** Wat bij {REVISIE_V} hoort en wat nog niet:', '',
+         f'- **Bijgewerkt voor {REVISIE_V}:** hoofdstuk 6 (bevestiging: de moduleklauw M4, 7 x 6, arm 16, rubber 3 mm, as op x '
+         f'{f1(KLAUW_M["x"])}, {f1(GRIJP)} mm grip onder het blad; de ventilatorschroeven M4 x 8 in de bodemplaat; de voedingsbox vervalt).',
+         '- **Nog het model van versie 7.4 (open punt):** hoofdstuk 1 tot 3 (luchtweg, werkpunt, melding, geluid, eigenfrequenties), '
+         '4 (elektriek), 5 (warmte), 6b (speling van de waaier en vingerrooster), 6c (afdichting), 6d (uitsparing 212 x 212) en 7 '
+         '(morsen) rekenen nog met de San Ace C175 op 24 V, het interieurfilter MANN CU 20 013 (195 x 145 x 30), de ronde kuip, '
+         'de voedingsbox met de GST90A24 en het rooster van 222 x 222. Voor 8.1 moeten ze opnieuw met de San Ace C225 9TS48P0H001 '
+         '(48 V, 99,8 W; de curve uit de datasheet), het nagelfilter 175 x 175 x 10 in de cassette (drukval van de fabrikant of '
+         'gemeten), de netadapter GST120A48-P1M in de module, de uitsparing van 286 x 286 en het rooster van 296 x 296 '
+         f'(laserrapport 8.1: {f1(LASER_V8["open_cm2"])} cm² open, {f1(LASER_V8["open_procent"])} %, {f1(LASER_V8["open_boven_filter_cm2"])} cm² boven het filter). '
+         'Tot dan gelden hun getallen niet voor 8.1: de metingen (L1, L2, G1, E1) beslissen.', '']
 
     L += ['## 1. Doel: hoeveel lucht', '',
           f'Vangst bij de bron (versie 7.4): **{f1(V_VANG)} m/s op {X_HAND * 100:.0f} cm** boven het rooster (een nagelfrees werpt het stof weg: '
@@ -1137,50 +1184,68 @@ def maak():
           'warme herstart) begrenst vooral het geluid. Valt de besturing weg, dan staat de ventilator stil (hoofdstuk 4).', '']
 
     L += ['## 6. Bevestiging', '',
-          f'Montage van beide klauwtypen: draaien tot het rubberkussen het blad raakt, dan **een halve slag** ({f0(SLAG * 360)}°). '
+          f'**Versie 8.1:** de moduleklauw is M4 (M4 x 70 DIN 7991 met een M4-moer DIN 934, s {f0(KLAUW["moer_s"])}), '
+          f'{f0(KLAUW["b"])} breed en {f0(KLAUW["h"])} dik, arm {f0(KLAUW_M["arm"])}, naaf R{f1(KLAUW_M["naaf"])}, rubber neopreen '
+          f'{f1(KLAUW["rubber_l"])} x {f0(KLAUW["b"])} x {f0(KLAUW["rubber"]["t"])} van {f1(KLAUW_M["rubber"][0])} tot {f0(KLAUW_M["rubber"][1])} mm '
+          f'op de arm; de as staat op x {f1(KLAUW_M["x"])}. Uitgezwaaid wijst de arm naar buiten: de rand van de uitsparing '
+          f'({f0(KLAUW_M["uitsparing"])} / 2) ligt {f1(KLAUW["zone"][0])} mm van de as, dus **grijpt maar {f1(GRIJP)} mm van het rubber** '
+          f'onder het blad (van {f1(KLAUW["zone"][0])} tot {f1(KLAUW["zone"][1])} mm). Alleen dat stuk wordt ingedrukt; de rest hangt boven '
+          'de uitsparing. De klemkracht hieronder is daarom met een rubber van '
+          f'{f1(GRIJP)} x {f0(KLAUW["b"])} gerekend.', '',
+          f'Montage van beide klauwtypen: draaien tot het rubberkussen het blad raakt, dan **een halve slag** ({f0(SLAG * 360)}°; '
+          f'M4: {f2(SLAG * KLAUW["spoed"])} mm, was {f2(SLAG * 0.8)} mm met M5). '
           'De kracht volgt uit het rubber (Gent: E uit de Shore-hardheid, met de vormfactor) en de arm (PETG) in serie. De '
           'resultante van het contact ligt ergens op het rubber; beide randen worden gerekend, Shore 35 tot 45, koud en warm '
           f'({f0(T_MAX_KLAUW)} °C: stijfheid en sterkte x 0,9, AANNAME). De blijvende spanning is 1/5 van de vloeigrens '
           f'(47 MPa, Prusament PETG): {f1(PETG["kruip"])} MPa. Dat is een AANNAME (er is geen gepubliceerde kruipwaarde voor PETG), '
           'geen datablad.', '',
-          rij('klauw', 'arm (mm)', 'rubber', 'veer rubber (N/mm)', 'kracht na een halve slag (N)', 'kruipgrens arm, slechtst (N)', 'marge', 'dak boven de moer (N)'),
-          rij('---', '---', '---', '---:', '---:', '---:', '---:', '---:')]
-    for naam, K, d in (('module (M5, 8 x 6)', KLAUW, 5), ('knop (M4, 6 x 5)', KNOPKLAUW, 4)):
+          rij('klauw', 'arm (mm)', 'rubber onder het blad', 'veer rubber (N/mm)', 'kracht na een halve slag (N)', 'buigspanning (MPa)', 'kruipgrens arm, slechtst (N)', 'marge', 'dak boven de moer (N)'),
+          rij('---', '---', '---', '---:', '---:', '---:', '---:', '---:', '---:')]
+    for naam, K, d in ((f'module (M4, {f0(KLAUW["b"])} x {f0(KLAUW["h"])})', KLAUW, 4), ('knop (M4, 6 x 5)', KNOPKLAUW, 4)):
         marge, fmax, g = klauw_band(K)
         # 7.4 (P2-9): de grootste kracht over de hele band (niet die van het geval met de kleinste marge)
         fs = [min(klauw_slag(K, SLAG, a, w)[0] for a in K['zone'] for w in (1.0, 0.9)),
               max(max(klauw_slag(K, SLAG, a, w)) for a in K['zone'] for w in (1.0, 0.9))]
+        # 8.1: buigspanning in de arm bij de grootste kracht (σ = 6 F L / (b h²)), over de hele contactzone
+        sig = max(6 * max(klauw_slag(K, SLAG, a, w)) * a / (K['b'] * K['h'] ** 2) for a in K['zone'] for w in (1.0, 0.9))
         assert marge >= 1.5, f'{naam}: te weinig marge op de kruipgrens'
         R = K['rubber']
         L.append(rij(naam, f'{f1(K["zone"][0])} tot {f1(K["zone"][1])}', f'neopreen Shore A 40, {f0(R["t"])} mm, {f1(R["l"])} x {f0(R["b"])}',
-                     f'{f0(rubber_veer(35, R))}–{f0(rubber_veer(45, R))}', f'{f0(fs[0])}–{f0(fs[1])}', f0(g), f1(marge),
+                     f'{f0(rubber_veer(35, R))}–{f0(rubber_veer(45, R))}', f'{f0(fs[0])}–{f0(fs[1])}', f1(sig), f0(g), f1(marge),
                      f0(klauw(K, d, K['zone'][1], 0.9)[1])))
     fmin4 = 4 * min(klauw_slag(KLAUW, SLAG, a, w)[0] for a in KLAUW['zone'] for w in (1.0, 0.9))
+    fmax1 = max(max(klauw_slag(KLAUW, SLAG, a, w)) for a in KLAUW['zone'] for w in (1.0, 0.9))
     kw = [min(klauw_slag(KLAUW, 0.25, a, w)[0] for a in KLAUW['zone'] for w in (1.0, 0.9)),
           max(max(klauw_slag(KLAUW, 0.75, a, w)) for a in KLAUW['zone'] for w in (1.0, 0.9))]
-    g34 = min(klauw(KLAUW, 5, a, w)[0] for a in KLAUW['zone'] for w in (1.0, 0.9))
+    g34 = min(klauw(KLAUW, 4, a, w)[0] for a in KLAUW['zone'] for w in (1.0, 0.9))
+    heel = max(klauw_slag(KLAUW, 1.0, KLAUW['zone'][1], 0.9))
+    vol = dict(KLAUW, zone=(KLAUW_M['rubber'][0], KLAUW_M['rubber'][1]), rubber=dict(KLAUW['rubber'], l=KLAUW['rubber_l']))
+    fvol = max(max(klauw_slag(vol, SLAG, a, w)) for a in vol['zone'] for w in (1.0, 0.9))
     L += ['', f'- **Waarom zo weinig genoeg is:** het gewicht van de module en de druk van handen gaan via de rand van het '
-          'bovenframe (5 mm rondom) naar het blad, niet via de klauwen. De klauwen houden de module alleen omlaag tegen '
-          f'optillen en trillen: samen minstens {f0(fmin4)} N tegen ongeveer 20 N gewicht. De knop weegt 50 g en wordt alleen '
-          'gedraaid en ingedrukt.',
-          '- **Druk op het blad:** het rubber (7,5 x 8 mm) drukt met hoogstens '
-          f'{f2(klauw_band(KLAUW)[1] / 60)} MPa op de onderhuid: ver onder wat vezelplaat verdraagt (enkele MPa).',
-          '- **Een halve slag te veel** (dus een hele) geeft tot ' f'{f0(max(klauw_slag(KLAUW, 1.0, KLAUW["zone"][1], 0.9)))} N bij de '
-          'buitenrand: rond de kruipgrens. De handleiding zegt daarom "een halve slag" en toont het met de schroefgleuf.',
+          'bovenframe (5 mm rondom: frame 296 op een uitsparing van 286) naar het blad, niet via de klauwen. De klauwen houden de '
+          f'module alleen omlaag tegen optillen en trillen: samen minstens {f0(fmin4)} N. De module is sinds 8.0 zwaarder '
+          '(ventilator, netadapter en print zitten erin; nog niet gewogen); dat gewicht rust op het frame, niet op de klauwen. '
+          'De knop weegt 50 g en wordt alleen gedraaid en ingedrukt.',
+          f'- **Druk op het blad:** het rubber drukt met {f1(GRIJP)} x {f0(KLAUW["b"])} mm op de onderhuid, met hoogstens '
+          f'{f2(fmax1 / (GRIJP * KLAUW["b"]))} MPa: ver onder wat vezelplaat verdraagt (enkele MPa).',
+          f'- **Minder grip:** lag het hele kussen ({f1(KLAUW["rubber_l"])} mm) onder het blad, dan gaf een halve slag tot '
+          f'{f0(fvol)} N; met {f1(GRIJP)} mm is het hoogstens {f0(fmax1)} N per klauw. De marge op de kruipgrens is groot, de klemkracht '
+          'klein. Poort M1 trekt eraan; is de module dan niet vast genoeg, dan een vaste aanslag of een dikker rubber (keuze voor Ian).',
+          f'- **Een halve slag te veel** (dus een hele) geeft tot {f0(heel)} N bij de buitenrand: onder de kruipgrens ({f0(g34)} N). '
+          'De handleiding zegt toch "een halve slag" en toont het met de schroefgleuf.',
           f'- **Hoe robuust is "een halve slag"? (7.4, P2-9)** Het moment van het eerste contact voel je op ongeveer een kwart slag: '
           f'dat geeft {f0(kw[0])} tot {f0(kw[1])} N (een kwart tot driekwart slag), terwijl de kruipgrens bij de buitenrand {f0(g34)} N is. '
-          'Neopreen relaxeert daarna nog 20 tot 30 %. Een halve slag is dus geen robuuste grens: een vaste aanslag (de naaf loopt tegen '
-          'een kraag, het rubber een vaste maat ingedrukt) of een klauw van 8 mm in PA-CF is beter: **keuze voor Ian**; poort M1 '
+          'Neopreen relaxeert daarna nog 20 tot 30 %. Met M4 en het kleine contact blijft de kracht ver onder de grens; een vaste '
+          'aanslag (de naaf loopt tegen een kraag, het rubber een vaste maat ingedrukt) blijft een **keuze voor Ian**; poort M1 '
           'controleert de klauwen na 1 week.',
-          '- **Voedingsbox (versie 7.2):** 0,7 kg = 7 N op 4 spaanplaatschroeven 4 x 16 verzonken. Ze draaien nu niet meer alleen in de '
-          'onderhuid van 3 mm maar door de huid in een houten lat van 10 x 30 mm die binnen tegen de onderhuid gelijmd is (6d). '
-          'Uittrekkracht per schroef in 10 mm naaldhout: AANNAME ≥ 100 N (voorzichtig; in alleen 3 mm vezelplaat was het ≥ 30 N). '
-          'Ongunstig geval: gewicht plus 20 N trek aan een kabel op één hoek: hoogstens ongeveer 12 N op één schroef. Poort M1 trekt eraan.',
-          '- **Frame op het blad (versie 7.2):** de rand van 5 mm van het bovenframe ligt op de bovenhuid; daaronder zit nu rondom een '
+          '- **Voedingsbox:** vervalt sinds 8.0 (alles zit in de module); er gaan geen schroeven meer in de onderhuid.',
+          '- **Frame op het blad (versie 7.2):** de rand van 5 mm van het bovenframe ligt op de bovenhuid; daaronder zit rondom een '
           'lat van 28 x 44 mm tussen de huiden (6d): de last van een leunende arm gaat in hout, niet in 3 mm vezelplaat boven papier.',
-          '- **Ventilatorschroeven (7.4, P3-1):** M4 x 16 verzonken van onderen door de bodem van de kuip (4 mm) en de bus (8 mm): '
-          '4 mm indraaiing in de motor (fabrikant: 4 tot 6). Met bodem en bus ±0,2 (print) en schroeflengte ±0,2 (ISO 4759-1, '
-          'klasse A): 3,6 tot 4,4 mm; poort M2 kijkt of de schroef niet op de bodem van het gat in de motor staat.', '']
+          '- **Ventilatorschroeven (8.1):** de ventilator staat in een kom van de bodemplaat; 4 x M4 x 8 verzonken van onderen door de '
+          'vloer van de kap (3 mm): 5 mm indraaiing in de motor. Met de vloer ±0,2 (print) en de schroeflengte ±0,2 (ISO 4759-1, '
+          'klasse A): 4,6 tot 5,4 mm. De toegestane schroefdiepte in de motor van de C225 staat niet in dit rekenblad (de 4 tot 6 mm was '
+          'die van de C175): na te kijken in de maattekening van Sanyo Denki (open punt); poort M2 kijkt of de schroef niet op de '
+          'bodem van het gat staat.', '']
 
     # ---- 6b vingerrooster
     w, plek, nk, ne = vingerrooster_fe()

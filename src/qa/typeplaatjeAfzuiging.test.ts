@@ -63,8 +63,8 @@ describe('typeplaatje afzuiging (P2-15)', () => {
 
   it('de verplichte gegevens staan erop, geen CE-markering (prototype)', () => {
     const alles = rs.map((r) => r.tekst).join('\n');
-    for (const t of ['Fabrikant:', 'Adres:', 'Serienummer:', 'Bouwjaar:', '230 V AC, 50 Hz, 0,6 A', '24 V DC, max. 2,6 A, 61 W', 'klasse I', '2,4 GHz', 'IP20', 'binnen, droog',
-      'PROTOTYPE: niet met klanten gebruiken voor de vrijgave', 'Stekker eruit voor het openen van de box', 'Nooit zonder filter']) expect(alles, t).toContain(t);
+    for (const t of ['Fabrikant:', 'Adres:', 'Serienummer:', 'Bouwjaar:', '230 V AC, 50 Hz, 0,7 A', '48 V DC, max. 2,5 A, 120 W', 'GST120A48-P1M', 'C225', 'klasse I', '2,4 GHz', 'IP20', 'binnen, droog',
+      'PROTOTYPE: niet met klanten gebruiken voor de vrijgave', 'Stekker eruit voor het openen van de module', 'Nooit zonder filter']) expect(alles, t).toContain(t);
     expect(alles).not.toMatch(/\bCE\b/);
     expect(Object.keys(SYMBOLEN).sort()).toEqual(['handleiding', 'weee']);
   });
