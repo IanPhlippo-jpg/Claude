@@ -1917,6 +1917,6 @@ Ian: vanaf de buitenrand van de ledstrip een afschuinende rand tot net onder de 
 een kliksysteem eronder (geen schroeven); de magneten in het frame inprinten. Blender-renders on hold; daarna Phlippo Studio.
 - [x] Klikkader wordt een schuine rand: van de buitenrand van de ledstrip (0,6 dik) oplopend tot net onder de RVS-plaat; klikpennen los (plat geprint, in een vakje gelijmd): het kader print zo zonder support
 - [x] Magneten ingeprint in het frame (gesloten kamer 0,4 tot 2,0, pauze op Z 2,0)
-- [~] Genereren, testen (body, B-rep, botsingen, STL op bed 300), foto's naar Ian
+- [x] Genereren, testen (body, B-rep, botsingen, STL op bed 300), foto's en STL's naar Ian; klikgaten in de torens als sleufjes (platte pen)
 - [x] Onderdelenlijst en prijzen naar v8 (C225, GST120A48, regelaars, nagelfilter, rooster 296): kopen € 783, eindtotaal € 2037
-- [ ] README/EISEN/revisie, commit en push
+- [~] README/EISEN/revisie, commit en push: c6c5a9f/eb0c57e; agent brengt README, docs, schema, mallen, tekeningen en typeplaatje naar 8.1
