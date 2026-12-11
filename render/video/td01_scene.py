@@ -1,6 +1,9 @@
 # Scene van taatsdeur TD-01 Strak (opening 1000 x 2400) voor de video's: deur, muur, vloer, licht.
 # Maten uit de schemaset TD-01 (zelfde opbouw als de still-render td01.py). Wordt geimporteerd door td01_video.py.
 import bpy, bmesh, math
+import json, os
+# DEUR: pad naar de JSON van deur_json.mjs (roeden en bogen); zonder: TD-01 Strak
+DEUR = json.load(open(os.environ['DEUR'], encoding='utf8')) if os.environ.get('DEUR') else {'id': 'strak', 'code': 'TD-01', 'naam': 'Strak', 'roeden': []}
 from mathutils import Vector
 
 mm = 0.001
@@ -145,6 +148,33 @@ def bouw(ASSETS, engine='EEVEE', leven=True):
         if ouder: o.parent = ouder
         return o
 
+    def boogstuk(naam, c, ri, ru, g0, g1, y0, y1, m, ouder, n=96):
+        """ringdeel (middelpunt c = [x, z], straal ri..ru, hoek g0..g1 graden) in het vlak x-z, diepte y0..y1"""
+        me = bpy.data.meshes.new(naam); bm = bmesh.new()
+        ks = max(8, int(n * (g1 - g0) / 180))
+        lagen = []
+        for y in (y0, y1):
+            buiten, binnen = [], []
+            for k in range(ks + 1):
+                a = math.radians(g0 + (g1 - g0) * k / ks)
+                buiten.append(bm.verts.new((c[0] + ru * math.cos(a), y, c[1] + ru * math.sin(a))))
+                binnen.append(bm.verts.new((c[0] + ri * math.cos(a), y, c[1] + ri * math.sin(a))))
+            lagen.append((buiten, binnen))
+        for k in range(ks):
+            for (bu, bi) in lagen:
+                bm.faces.new((bu[k], bu[k + 1], bi[k + 1], bi[k]))
+            (bu0, bi0), (bu1, bi1) = lagen
+            bm.faces.new((bu0[k], bu1[k], bu1[k + 1], bu0[k + 1]))
+            bm.faces.new((bi0[k], bi0[k + 1], bi1[k + 1], bi1[k]))
+        for k in (0, ks):
+            (bu0, bi0), (bu1, bi1) = lagen
+            bm.faces.new((bu0[k], bi0[k], bi1[k], bu1[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me); bm.free()
+        for p in me.polygons: p.use_smooth = False
+        o = bpy.data.objects.new(naam, me); sc.collection.objects.link(o); o.data.materials.append(m); o.parent = ouder
+        return o
+
     # vleugel: lokaal x 0..990, z 0..2383, y 0..40 (voorkant y = 0), opgehangen aan de taatsas
     spil = bpy.data.objects.new('taatsas', None); sc.collection.objects.link(spil)
     spil.location = ((SPL + AS) * mm, (yv + 20) * mm, SPO * mm)
@@ -158,6 +188,15 @@ def bouw(ASSETS, engine='EEVEE', leven=True):
     doos('ruit 44.2', 43, 43 + 904, 15.6, 24.4, 43, 43 + VH - 86, M_GLAS, vl, bevel=0.6)
     ring('kit achter', 904, VH - 86, 17, 24.4, 26.4, 43, 43, M_KIT, vl, bevel=0)
     ring('achterkader 20x10x1,5', 908, VH - 82, 20, 26.4, 36.4, 41, 41, M_COAT, vl, bevel=0.4)
+
+    # roeden en bogen uit deur_json.mjs (omgevingsvariabele DEUR = pad naar de JSON; zonder: TD-01 Strak, geen roeden).
+    # Platstaal 20 x 5 op het glas, voor (y 10,6..15,6) en achter (y 24,4..29,4), zoals de live 3D-kiezer.
+    for r in DEUR['roeden']:
+        for zijde, ya, yb in (('voor', 10.6, 15.6), ('achter', 24.4, 29.4)):
+            if r['soort'] == 'rh':
+                o_ = doos(f'roede {zijde}', r['x0'], r['x1'], ya, yb, r['y0'], r['y1'], M_COAT, vl, bevel=0.3)
+            else:
+                o_ = boogstuk(f'boog {zijde}', r['c'], r['ri'], r['ru'], r['g0'], r['g1'], ya, yb, M_COAT, vl)
 
     # greep O25 x 800 voor en achter, hart 20 uit de sluitkant, hart op 1050 boven de vloer
     gx, gz = VB - 20, 1050 - SPO

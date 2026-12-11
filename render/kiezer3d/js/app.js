@@ -1,13 +1,13 @@
 // De pagina: stijl, maten, weergave, kleur, afwerking, glas; de live 3D-scène en de fotoechte lagen voor TD-01.
 import { RAL, AFWERKINGEN, GLAS } from './opties.js';
 import { GRENZEN, minMaat, ZONDER_KOZIJN } from './deuren.js';
-import { KIEZER_STIJLEN, svgStijl, ROEDE } from './deur3d.js';
+import { KIEZER_STIJLEN, GROEPEN, codeVan, svgStijl, ROEDE } from './deur3d.js';
 import { maakScene } from './scene3d.js';
 import { maakFoto } from './fotoecht.js';
 
 const $ = (s) => document.querySelector(s);
-const st = { stijl: 'strak', B: 1000, H: 2400, view: 'hoofd', ral: '9005', afw: 'fijnstructuur', glas: 'helder', modus: 'live' };
-const code = (id) => `TD-0${KIEZER_STIJLEN.findIndex((s) => s.id === id) + 1}`;
+const st = { groep: 'Recht', stijl: 'strak', B: 1000, H: 2400, view: 'hoofd', ral: '9005', afw: 'fijnstructuur', glas: 'helder', modus: 'live' };
+const code = codeVan;
 const stijl = () => KIEZER_STIJLEN.find((s) => s.id === st.stijl);
 const SP = ZONDER_KOZIJN.spleet;
 const fotoKan = () => st.stijl === 'strak' && st.B === 1000 && st.H === 2400;
@@ -15,10 +15,22 @@ const fotoKan = () => st.stijl === 'strak' && st.B === 1000 && st.H === 2400;
 // ------------------------------------------------------------------ knoppen
 function knop(parent, html, aan, klik) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.onclick = klik; b.setAttribute('aria-pressed', aan); parent.appendChild(b); return b; }
 function markeer(sel, idx) { [...document.querySelectorAll(sel + ' > button')].forEach((b, i) => b.setAttribute('aria-pressed', i === idx)); }
-KIEZER_STIJLEN.forEach((s, i) => {
-  const b = knop($('#stijlen'), `${svgStijl(s.id, s.std.B, s.std.H, 72)}<b>${code(s.id)}</b><small>${s.naam}</small>`, s.id === st.stijl, () => { st.stijl = s.id; markeer('#stijlen', i); keuze(); });
-  b.title = `${code(s.id)} ${s.naam}: ${s.uitleg}`;
-});
+// stijlen per groep: eerst een groep kiezen, dan de tegels van die groep (tekeningen pas maken als de groep open gaat)
+const tegelCache = new Map();
+function tegels() {
+  const doos = $('#stijlen'); doos.replaceChildren();
+  for (const s of KIEZER_STIJLEN.filter((x) => x.groep === st.groep)) {
+    if (!tegelCache.has(s.id)) tegelCache.set(s.id, svgStijl(s.id, s.std.B, s.std.H, 72));
+    const b = knop(doos, `${tegelCache.get(s.id)}<b>${code(s.id)}</b><small>${s.naam}</small>`, s.id === st.stijl, () => { st.stijl = s.id; tegels(); keuze(); });
+    b.title = `${code(s.id)} ${s.naam}: ${s.uitleg}`;
+  }
+  [...document.querySelectorAll('#groepen > button')].forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === st.groep));
+}
+for (const g of GROEPEN) {
+  const n = KIEZER_STIJLEN.filter((x) => x.groep === g).length;
+  knop($('#groepen'), `${g} <small>${n}</small>`, g === st.groep, () => { st.groep = g; tegels(); }).dataset.g = g;
+}
+tegels();
 RAL.forEach((r, i) => {
   const b = knop($('#ral'), `<i class="${r.metallic ? 'met' : ''}" style="background-color:${r.hex}"></i><b>${r.code === 'brons' ? 'Brons' : r.code}</b>`, r.code === st.ral, () => { st.ral = r.code; markeer('#ral', i); keuze(); });
   b.title = `RAL ${r.code} ${r.naam}`;
@@ -101,7 +113,8 @@ $('#herstel').onclick = () => scene?.herstel();
 window.kies = async (k) => {
   Object.assign(st, k);
   if (k.B !== undefined) $('#inB').value = k.B; if (k.H !== undefined) $('#inH').value = k.H;
-  markeer('#stijlen', KIEZER_STIJLEN.findIndex((s) => s.id === st.stijl)); markeer('#ral', RAL.findIndex((x) => x.code === st.ral));
+  if (k.stijl) st.groep = KIEZER_STIJLEN.find((s) => s.id === k.stijl).groep;
+  tegels(); markeer('#ral', RAL.findIndex((x) => x.code === st.ral));
   markeer('#afw', Object.keys(AFWERKINGEN).indexOf(st.afw)); markeer('#glas', Object.keys(GLAS).indexOf(st.glas));
   markeer('#view', st.view === 'hoofd' ? 0 : 1); markeer('#modus', st.modus === 'foto' ? 1 : 0);
   await keuze();

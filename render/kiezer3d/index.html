@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taatsdeur op maat · live 3D</title>
-<meta name="claude:search" content="Live 3D-kiezer voor een stalen glazen taatsdeur zonder kozijn. Kies een van vijf stijlen, typ de breedte en hoogte van de opening in mm, kies een RAL-kleur, afwerking en glassoort, en draai rond de deur in een kamer. Voor TD-01 op 1000 x 2400 is er ook een fotoechte Blender-weergave.">
+<meta name="claude:search" content="Live 3D-kiezer voor een stalen glazen taatsdeur zonder kozijn. Kies een van 66 stijlen in zes groepen (recht, raster, boog, art deco, paneel, asymmetrisch), typ de breedte en hoogte van de opening in mm, kies een RAL-kleur, afwerking en glassoort, en draai rond de deur in een kamer. Voor TD-01 op 1000 x 2400 is er ook een fotoechte Blender-weergave.">
 <style>
   :root { --ink: #1d1d1b; --mute: #6f6d68; --line: #e3e0da; --bg: #f6f4f0; --card: #fff; --acc: #1d1d1b; --fout: #a8321e; }
   * { box-sizing: border-box; }
@@ -40,6 +40,11 @@
   .stijlen svg { display: block; height: 72px; width: auto; color: #3b3a37; }
   .stijlen b { font-size: 11px; font-weight: 600; }
   .stijlen small { font-size: 10.5px; color: var(--mute); line-height: 1.2; text-align: center; }
+  .groepen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .groepen button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .groepen button small { color: var(--mute); font-size: 11px; margin-left: 2px; }
+  .groepen button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .groepen button[aria-pressed="true"] small { color: rgba(255,255,255,.75); }
   .stijlen button[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
   .maten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .veld label { display: block; font-size: 12px; color: var(--mute); margin-bottom: 4px; }
@@ -100,6 +105,7 @@
     <p class="sub">Stalen taatsdeur zonder kozijn, koker 40 × 40, glas 44.2, FritsJurgens System One Slim</p>
 
     <h2>Stijl <span id="stijlNaam"></span></h2>
+    <div class="groepen" id="groepen" role="group" aria-label="Groep"></div>
     <div class="stijlen" id="stijlen"></div>
 
     <h2>Maten van de opening</h2>
@@ -148,6 +154,7 @@
         <li>Vleugel = opening min de spleten: 5 links, 5 rechts, 6 boven, 11 onder. Taatsas 100 uit de scharnierkant.</li>
         <li>Opbouw in de 40 diep, gecentreerd: glasaanslag plat 20 × 10, kit 2, gelaagd glas 44.2, kit 2, achterkader koker 20 × 10 × 1,5.</li>
         <li>Roeden: platstaal op één doorlopende ruit, voor en achter gelijmd. De maat 20 × 5 is een aanname.</li>
+        <li>Paneel: stalen plaat 3 mm in plaats van glas, in de kleur van de deur.</li>
         <li>Fotoecht (Blender) bestaat enkel voor TD-01 Strak op 1000 × 2400.</li>
       </ul>
     </div>

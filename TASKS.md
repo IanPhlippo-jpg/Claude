@@ -1874,9 +1874,9 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 
 ## Deuren: video's TD-02..TD-05 en de keuzetool met meer types (2026-12-11)
 Ian: verder met de video's van de deuren; de tool mag uitgebreider met meer soorten. Geen vragen, gewoon beginnen.
-- [ ] Export deurgeometrie (roeden, bogen) naar JSON uit deuren.mjs, zelfde roeden als de 3D-kiezer
-- [ ] Blender-scène: roeden en bogen uit de JSON (platstaal 20x5 voor en achter op het glas), code per deur in de video's
-- [ ] Previews TD-02..TD-05 bekijken, dan de eindrender in de achtergrond (web, reel, kleur), MP4's naar Ian
-- [ ] Keuzetool: van 5 naar ongeveer 30 types (vakken, raster, Japandi, boog, zon, vrije verdeling), gegroepeerd, codes TD-01..TD-30
-- [ ] Stalen paneel in 3D voor de paneeltypes
-- [ ] Testen (alle types bouwen zonder fout, maten-grenzen, gsm), online op dezelfde link, foto's naar Ian
+- [x] Export deurgeometrie (roeden, bogen) naar JSON uit deuren.mjs, zelfde roeden als de 3D-kiezer
+- [x] Blender-scène: roeden en bogen uit de JSON (platstaal 20x5 voor en achter op het glas), code per deur in de video's
+- [~] Previews TD-02..TD-05 bekijken, dan de eindrender in de achtergrond (web, reel, kleur), MP4's naar Ian
+- [x] Keuzetool: van 5 naar 66 types (alle stijlen met één rechthoekige vleugel) (vakken, raster, Japandi, boog, zon, vrije verdeling), gegroepeerd, codes TD-01..TD-30
+- [x] Stalen paneel in 3D voor de paneeltypes
+- [x] Testen: 66 types x 3 maten zonder fout, gsm 375 zonder horizontaal scrollen, online op dezelfde link (2poP7wwYHGQiAuGw1J5yuW), foto's naar Ian

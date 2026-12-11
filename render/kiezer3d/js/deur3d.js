@@ -4,8 +4,13 @@
 import * as THREE from 'three';
 import { ontwerp, ZONDER_KOZIJN, OPBOUW_IAN, MATEN, STIJLEN, lagenIan } from './deuren.js';
 
-// Ian (2026-12-10): alle stijlen zonder kozijn, taats in de opening (spleten 5 / 5 / 6 / 11)
-export const KIEZER_STIJLEN = STIJLEN.slice(0, 5);
+// Ian (2026-12-10): alle stijlen zonder kozijn, taats in de opening (spleten 5 / 5 / 6 / 11).
+// 2026-12-11 (Ian: meer soorten): elke stijl met één rechthoekige vleugel, zonder zijlicht of vast bovenlicht (66).
+export const KIEZER_STIJLEN = STIJLEN.filter((s) => s.vleugels === 1 && !s.zijlicht && !s.bovenlicht && s.vorm !== 'volleBoog');
+/** groepen in de volgorde van de bibliotheek */
+export const GROEPEN = [...new Set(KIEZER_STIJLEN.map((s) => s.groep))];
+/** code zoals in de bibliotheek en de schema's: TD-01 .. TD-100 (plaats in STIJLEN) */
+export const codeVan = (id) => `TD-${String(STIJLEN.findIndex((s) => s.id === id) + 1).padStart(2, '0')}`;
 for (const s of KIEZER_STIJLEN) if (!ZONDER_KOZIJN.stijlen.includes(s.id)) ZONDER_KOZIJN.stijlen.push(s.id);
 
 /** roeden: platstaal op één doorlopende ruit, voor en achter gelijmd. AANNAME: 20 x 5 (zicht x dikte) */
@@ -62,6 +67,16 @@ function roedeVormen(v) {
   return uit;
 }
 
+/** de panelen (rechthoeken uit het ontwerp) tot tegen onze smallere roeden (5 langer per zijde) en binnen het daglicht */
+function paneelRh(v) {
+  const ext = (30 - ROEDE.b) / 2;
+  return (v.panelen ?? []).map((p) => {
+    const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    return [Math.max(DL, Math.min(...xs) - ext), Math.max(DL, Math.min(...ys) - ext), Math.min(v.B - DL, Math.max(...xs) + ext), Math.min(v.H - DL, Math.max(...ys) + ext)];
+  }).filter(([a, b, c, d]) => c - a > 1 && d - b > 1);
+}
+const paneelVormen = (v) => paneelRh(v).map(([a, b, c, d]) => vorm(rh(a, b, c, d)));
+
 /**
  * bouwt de vleugel; mats = { coat, kit, glas }. Geeft { groep (in mm), vleugel: v, ms } terug. De groep heeft zijn
  * oorsprong op de taatsas (100 uit de scharnierkant, midden van de diepte), schaal 0,001 -> meter.
@@ -87,6 +102,11 @@ export function bouwVleugel(o, mats) {
   for (const s of roedeVormen(v)) {
     add(extr(s, L.g0 - ROEDE.t, L.g0, 0.3), mats.coat);
     add(extr(s, L.g1, L.g1 + ROEDE.t, 0.3), mats.coat);
+  }
+  // stalen paneel (plaat 3 mm): voor en achter tegen het glas, tot tegen de roeden en het daglicht
+  for (const r of paneelVormen(v)) {
+    add(extr(r, L.g0 - 3, L.g0, 0.3), mats.coat);
+    add(extr(r, L.g1, L.g1 + 3, 0.3), mats.coat);
   }
   // greep Ø25 x 800 voor en achter, hart 20 uit de sluitkant, hart op 1050 boven de vloer; 2 houders Ø20 x 40
   const Gr = MATEN.greep, gxh = VB - Gr.afstand, gyh = Gr.hoogte - v.y, r = Gr.d / 2;
@@ -126,6 +146,7 @@ export function svgStijl(id, B, H, hoogte = 96) {
       p += `<path d="M${x(a0[0])} ${y(a0[1])} A${d.r * s} ${d.r * s} 0 0 0 ${x(a1[0])} ${y(a1[1])}" fill="none" stroke="currentColor" stroke-width="1.1"/>`;
     }
   }
+  for (const [a, b, c, d] of paneelRh(v)) p += `<rect x="${x(a)}" y="${y(d)}" width="${(c - a) * s}" height="${(d - b) * s}" fill="currentColor" fill-opacity=".55"/>`;
   p += `<line x1="${x(v.B - 20)}" y1="${y(1450 - 11)}" x2="${x(v.B - 20)}" y2="${y(650 - 11)}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 ${W.toFixed(1)} ${hoogte}" width="${W.toFixed(1)}" height="${hoogte}" aria-hidden="true">${p}</svg>`;
 }
