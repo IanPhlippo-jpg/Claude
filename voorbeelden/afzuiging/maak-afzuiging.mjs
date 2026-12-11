@@ -55,7 +55,8 @@ export const M = {
   klauw: { x: 133, z: 128.5, naaf: 5.5, arm: 16, breed: 7, dik: 6, moer: { s: 7, m: 3.2, speling: 0.2 }, rubber: { x: [9.5, 15], h: 3 } }, // 8.1 (Ian: steuntjes compacter): M4, venster 23 x 11 (was 26 x 12) // ingetrokken blijft de naaf 2 mm binnen de romp
   toren: { binnen: 125, // 8.1: 1,5 mm smaller (de kleinere klauw), ruimte voor de ledgoot naast de grotere cassette
     top: -9, zwaai: -49, bodem: -60 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
-  lip: { x: 128, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M4-schroef
+  // 8.1 (Ian): geen lippen meer in het frame; de kop van de M4 zit verzonken in de toren, een klikkader dekt hem af
+  kader: { binnen: 127, dik: 2.45, schuin: 2, speling: 0.3, pen: { x: 131, z: 116, d: 3, nok: 3.6, schacht: 3.2, nokH: 0.8, aanloop: 0.5, spleet: 1, gat: 3.1, kamer: { d: 4.2, h: 2.2 } } },
   // filter (keuze Ian, 2026-11-08): interieurfilter MANN CU 20 013 (Toyota Aygo II, Peugeot 108, Citroën C1 II), 195 x 145 x 30,
   // geplooid deeltjesfilter; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (196 x 145 x 30).
   // Langs Z (195), tussen de torens (x 87,5). Het ligt op een zachte foamband (6 x 4) op een steunrand van 6 mm van de
@@ -270,6 +271,15 @@ export function romp() {
   // boven het kanaal en een blind gat onder het kanaal tot 1 mm boven de onderkant, de punt zit er 6,5 mm in
   o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.2)));
   o.extrude('cut', -M.romp.onder - 1, { omkeren: true, naam: 'Gaten M4' });
+  // 8.1: de kop (Ø8, 90°) verzonken in de bovenkant van de toren (2 mm), onder het klikkader
+  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 4.3)));
+  o.extrude('cut', 2, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
+  // klikgaten voor de pennen van het kader: Ø3,1, daaronder een kamer Ø4,2 waarin de nok klikt
+  const KP = M.kader.pen;
+  o.schets(yv('klikkamer', -KP.schacht + 0.2, 'reference', 'Plane kamer klikgat'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], KP.kamer.d / 2)));
+  o.extrude('cut', KP.kamer.h, { omkeren: true, naam: 'Kamers klikgaten' });
+  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], KP.gat / 2)));
+  o.extrude('cut', KP.schacht - 0.2 + 0.3, { omkeren: true, naam: 'Klikgaten' });
   // klauwkanaal: de klauw schuift van het zwaaivenster omhoog tot tegen het blad (bladdikte 10 tot 50 mm)
   o.schets(yv('kanaal', T.top, 'reference', 'Plane top klauwkanaal'), (s) =>
     assen().forEach(([x, z]) => s.rrectW([x - C.naaf - 0.5, 0, z - C.naaf - 0.5], [x + C.naaf + 0.5, 0, z + C.naaf + 0.5])));
@@ -341,19 +351,7 @@ function bovenframeBouw(o) {
   const { frame: F } = M;
   o.schets(TOP, (s) => { s.rrect(-F.b / 2, -F.d / 2, F.b / 2, F.d / 2, F.r); s.rrect(-F.opening.x, -F.opening.z, F.opening.x, F.opening.z, F.opening.r); });
   o.extrude('boss', F.dikte, { naam: 'Omranding' });
-  // lippen boven de vier torens: daarin zit de kop van de M4-schroef (conische zitting, 90°), zodat de schroef het frame
-  // over zijn hele vlak op het blad drukt
-  o.schets(TOP, (s) => assen().forEach(([x, z]) => {
-    const k = Math.sign(x);
-    s.rrectW([k * M.lip.x, 0, z - M.lip.z], [k * (F.opening.x + 0.5), 0, z + M.lip.z]);
-  }));
-  o.extrude('boss', F.dikte, { naam: 'Lippen M4' });
-  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 4.2)));
-  // verzinking 2,0 diep (niet tot de onderkant: geen samenvallende vlakken), daaronder een gat Ø4,5: de kop (Ø8, 90°)
-  // ligt vlak met de bovenkant
-  o.extrude('cut', 2, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
-  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.25)));
-  o.extrude('cut', F.dikte + 1, { omkeren: true, naam: 'Gaten M4' });
+  // 8.1: geen lippen meer: de schroeven zitten in de torens van de romp (het frame is erop gelijmd), onder het klikkader
   o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => M.magneten.plaats.forEach(([x, z]) => s.cirkelW([x, 0, z], M.magneten.d / 2 + 0.1)));
   o.extrude('cut', M.magneten.h + 0.1, { omkeren: true, naam: 'Magneten' });
 }
@@ -369,11 +367,7 @@ export function bovenframeLat(soort = 'zij') {
   bovenframeBouw(b);
   b.schets(yv('latsnede', F.dikte * 2 + 1, 'reference', 'Plane boven het frame'), (sk) => {
     if (soort === 'zij') {
-      const l = M.lip, lx = l.x - 0.1;
-      const n = [...assen()].filter(([x]) => x > 0).map(([, z]) => z).sort((p, q) => p - q);
-      const pts = [[-G, -G], [H, -G], [H, -H], [X, -H]];
-      for (const z of n) pts.push([X, z - l.z - 0.1], [lx, z - l.z - 0.1], [lx, z + l.z + 0.1], [X, z + l.z + 0.1]);
-      pts.push([X, H], [H, H], [H, G], [-G, G]);
+      const pts = [[-G, -G], [H, -G], [H, -H], [X, -H], [X, H], [H, H], [H, G], [-G, G]];
       sk.lusW(pts.map(([x, z]) => [x, 0, z]));
     } else {
       sk.rrectW([-G, 0, -G], [G, 0, G]);
@@ -391,6 +385,30 @@ export function rooster() {
   // vlak met normaal +Y: schets-x = X, schets-y = -Z; het monogram leest goed van voor het bureau
   o.schets(yv('frametop', M.frame.dikte), (s) => { s.lus(loops.outer); loops.holes.forEach((h) => s.lus(h)); });
   o.extrude('boss', loops.dikte, { naam: 'Plaat' });
+  return o.doc();
+}
+
+/** 8.1 (Ian: 'een kader dat we na het vastzetten over de vijzen klikken'): een ring in de opening van het frame (wit PETG,
+ *  plat geprint met de bovenkant op het bed), van 127 tot 0,3 mm binnen de opening, gelijk met de bovenkant van het frame;
+ *  binnen een afschuining van 45°. Vier klikpennen (schacht Ø3 met een spleet van 1 mm en een nok Ø3,6 met een aanloop
+ *  van 45°) veren door een gat Ø3,1 in de toren en klikken in de kamer eronder. Het rooster ligt erop. Losmaken: het
+ *  rooster eraf, een schroevendraaier onder de rand van het kader. */
+export const kaderPennen = () => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [a * M.kader.pen.x, b * M.kader.pen.z]);
+export function klikkader() {
+  const F = M.frame, K = M.kader, P = K.pen, xo = F.opening.x - K.speling, zo = F.opening.z - K.speling, ri = K.binnen;
+  const o = new Onderdeel('Klikkader', PETG);
+  o.schets(TOP, (s) => { s.rrect(-xo, -zo, xo, zo, F.opening.r - K.speling); s.rrect(-ri, -ri, ri, ri, 3); });
+  o.extrude('boss', K.dik, { naam: 'Kader' });
+  o.schets(yv('kadertop', K.dik, 'reference', 'Plane bovenkant kader'), (s) => s.rrect(-(ri + K.schuin), -(ri + K.schuin), ri + K.schuin, ri + K.schuin, 3 + K.schuin));
+  o.extrude('cut', K.schuin, { omkeren: true, naam: 'Afschuining', draft: 45 });
+  o.schets(vlak('kaderonder', 'Face onderkant kader', [0, 0, 0], [0, -1, 0]), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.d / 2)));
+  o.extrude('boss', P.schacht, { naam: 'Pennen' });
+  o.schets(vlak('noktop', 'Plane bovenkant nok', [0, -P.schacht, 0], [0, -1, 0], 'reference'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.nok / 2)));
+  o.extrude('boss', P.nokH, { naam: 'Nokken' });
+  o.schets(vlak('aanloop', 'Plane onderkant nok', [0, -P.schacht - P.nokH, 0], [0, -1, 0], 'reference'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.nok / 2)));
+  o.extrude('boss', P.aanloop, { naam: 'Aanloop', draft: 45 });
+  o.schets(yv('spleet', -0.6, 'reference', 'Plane spleet'), (s) => kaderPennen().forEach(([x, z]) => s.rrectW([x - P.spleet / 2, 0, z - P.nok / 2 - 0.5], [x + P.spleet / 2, 0, z + P.nok / 2 + 0.5])));
+  o.extrude('cut', P.schacht + P.nokH + P.aanloop, { omkeren: true, naam: 'Spleet' });
   return o.doc();
 }
 
@@ -1653,6 +1671,7 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
     component(`${prefix}1`, 'Romp<1>', romp(), at([0, 0, 0])),
     component(`${prefix}6`, 'Bovenframe<1>', bovenframe(), at([0, 0, 0])),
     component(`${prefix}2`, 'Rooster LB<1>', rooster(), at([0, 0, 0])),
+    component(`${prefix}6k`, 'Klikkader<1>', klikkader(), at([0, 0, 0])),
     component(`${prefix}3`, `${M.filter.naam}<1>`, cassette(), at([0, 0, 0])),
     component(`${prefix}3n`, 'Nagelfilter 175 x 175 x 10<1>', nagelfilter(), at([0, 0, 0])),
     component(`${prefix}3f`, 'Foamband 6 x 4<1>', foamband(), at([0, 0, 0])),
@@ -1704,7 +1723,7 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
   // normdelen
   const omhoog = [1, 0, 0, 0]; // 180° om X: schroef van onderen
   const m5 = schroefVerzonken('M4 x 70 DIN 7991', 4, 3.4, 70);
-  assen().forEach(([x, z], i) => comps.push(component(`${prefix}s5${i + 1}`, `M4 x 70 DIN 7991<${i + 1}>`, m5, at([x, M.frame.dikte, z]))));
+  assen().forEach(([x, z], i) => comps.push(component(`${prefix}s5${i + 1}`, `M4 x 70 DIN 7991<${i + 1}>`, m5, at([x, 0, z]))));
   // 8.1: de ventilator star op de vloer van de motorkap: M4 x 8 verzonken van onderen, 5 mm in de motor
   const m4 = schroefVerzonken('M4 x 8 DIN 7991', 4, 3.4, 8);
   fanGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s4${i + 1}`, `M4 x 8 DIN 7991<${i + 1}>`, m4, at([x, BM.kapOnder, z + M.kuip.z]), { rotation: omhoog })));
@@ -1780,6 +1799,7 @@ export const ONDERDELEN = {
   'Romp.kcad': romp,
   'Bovenframe.kcad': bovenframe,
   'Rooster-LB.kcad': rooster,
+  'Klikkader.kcad': klikkader,
   'Filtercassette.kcad': cassette,
   'Nagelfilter.kcad': nagelfilter,
   'Foamband.kcad': foamband,

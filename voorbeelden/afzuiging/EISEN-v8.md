@@ -78,8 +78,11 @@ langs de binnenkant.
   (was 8), arm 16 (was 18), naaf Ø11 (was 13), rubber 5,5 x 7 x 3 (was 7,5 x 8 x 4). Het venster in de zijwand is
   23 x 11 (was 26 x 12), de sleuf 8,5 breed (was 9); de torens binnen worden 3 mm korter. De klauw blijft 6 mm dik:
   de buigspanning blijft gelijk (kortere arm). Het rubber grijpt 5 mm voorbij de uitsparing (was 7).
-- **Van boven geen schroeven** (Ian): het rooster heeft een dichte rand van 20,5 mm (was 11); de koppen van de
-  klauwschroeven en de lippen van het frame liggen eronder. Open oppervlak 371 cm² (42 %).
+- **Van boven geen schroeven** (Ian: de rand van het rooster toch klein, een kader dat na het vastzetten over de
+  vijzen klikt): het frame heeft geen lippen meer, de kop van de M4 zit 2 mm verzonken in de bovenkant van de toren.
+  Een **klikkader** (wit PETG, ring van 127 tot de opening, 2,45 dik, gelijk met het frame, binnen een afschuining van
+  45°) klikt erover met 4 pennen (Ø3, spleet 1 mm, nok Ø3,6) in gaten Ø3,1 met een kamer Ø4,2 in de torens. Het
+  rooster houdt zijn rand van 11 mm (open oppervlak 50 %).
 - **Cassette groter** (Ian: de witte rand dichter naar buiten): 214 x 220 (was 200 x 220); het kanaal van de
   ledgoot 12 mm (was 16,5, de strip van 10 mm met 1 mm speling) en de torens 1,5 mm smaller. De witte rand van de
   ledkap ligt nu van de cassette tot vlak onder de dichte rand van het rooster.

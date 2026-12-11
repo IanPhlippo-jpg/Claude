@@ -1903,3 +1903,11 @@ Ian: de schroeven van boven onder de rand van de plaat; de cassette groter zodat
 - [x] Cassette 214 x 220 (was 200 x 220), ledkanaal 12 mm, torens 1,5 mm smaller
 - [x] Genereren, testen, foto's naar Ian
 - [x] EISEN/revisie, commit en push
+
+## Afzuiging v8.1: klikkader over de schroeven (2026-12-11)
+Ian: de rand van het rooster terug kleiner, een kader met afschuining dat na het vastzetten over de schroeven klikt.
+- [x] Rooster: dichte rand terug 11 mm
+- [x] Frame zonder lippen; de M4-kop verzonken in de bovenkant van de toren (romp)
+- [x] Klikkader (PETG, 2,5 dik, 10 breed, afschuining 45° binnen) met 4 klikpennen in gaten met een kamer in de torens
+- [x] Samenstelling, genereren, testen, foto's naar Ian
+- [x] README/EISEN/revisie, commit en push

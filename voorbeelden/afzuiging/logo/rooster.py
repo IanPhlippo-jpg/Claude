@@ -30,7 +30,7 @@ OUT = HERE.parent / 'laser'
 
 BREEDTE, HOOGTE, HOEK = 296.0, 296.0, 8.0  # plaat (mm): even groot als het bovenframe, dat ze volledig bedekt
 DIKTE = 1.5
-RAND = 20.5  # 8.1 (Ian): de dichte rand bedekt de koppen van de klauwschroeven (x 133, kop Ø8) en de lippen van het frame (was 11)
+RAND = 11.0  # rand zonder gaten: de gaten liggen alleen boven de opening van het frame (8.1: de schroeven zitten onder het klikkader)
 FILTER = (100.0, 110.0)  # 8.0: filtercassette (200 x 220, halve breedte, halve diepte): daar gaat de lucht door
 LOGO_HOOGTE = 100.0
 BADGE_MARGE = 5.0  # vlak staal rond het logo
