@@ -1888,11 +1888,18 @@ Ian: 14 cm is te dik; optie 1 (motor door de bodemplaat, met een kap rond de mot
 - [x] Romp: wanden korter, zijventilatie boven de bussen van de bodemplaat; bureau-knieruimte naar het nieuwe laagste punt
 - [x] Genereren, snelle tests (één body, niets botst, maten)
 - [x] EISEN-v8 en revisie bijwerken met de nieuwe maten
-- [~] Foto's (doorsnede, onderkant met de kap) naar Ian, commit en push
+- [x] Foto's (doorsnede, onderkant met de kap) naar Ian, commit en push
 
 ## Afzuiging v8.1: klauwen compacter (2026-12-11)
 Ian: "Is het mogelijk om deze steuntjes compacter te maken" (venster met klauw in de zijwand).
 - [x] Klauw M4 i.p.v. M5 (naaf 5,5, arm 16, breed 7, dik 6, rubber 3): venster 23 x 11 i.p.v. 26 x 12, sleuf 8 breed, torens kleiner
 - [x] Bovenframe (verzinking M4), romp (gat Ø4,4), samenstelling (M4 x 70, M4-moer)
 - [x] Genereren, foto's van het venster naar Ian
-- [~] EISEN/revisie, commit en push
+- [x] EISEN/revisie, commit en push
+
+## Afzuiging v8.1: geen schroeven zichtbaar, cassette groter (2026-12-11)
+Ian: de schroeven van boven onder de rand van de plaat; de cassette groter zodat de witte rand dichter naar buiten zit.
+- [x] Rooster: dichte rand 20,5 mm (was 11) over de koppen van de klauwschroeven en de lippen
+- [x] Cassette 214 x 220 (was 200 x 220), ledkanaal 12 mm, torens 1,5 mm smaller
+- [x] Genereren, testen, foto's naar Ian
+- [x] EISEN/revisie, commit en push

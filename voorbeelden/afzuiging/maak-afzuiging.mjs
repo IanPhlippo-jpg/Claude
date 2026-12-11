@@ -53,7 +53,8 @@ export const M = {
   // rubber: neopreen (CR) Shore A 40, 3 mm, 5,5 x 7 op de arm (8.1, was 4 mm, 7,5 x 8) buiten de romp (tot het rubber het blad raakt, dan een halve slag)
   // 8.0 (Ian: compacter): de klauwen zitten in de 4 hoeken; ingetrokken wijst de arm naar het midden van de zijwand
   klauw: { x: 133, z: 128.5, naaf: 5.5, arm: 16, breed: 7, dik: 6, moer: { s: 7, m: 3.2, speling: 0.2 }, rubber: { x: [9.5, 15], h: 3 } }, // 8.1 (Ian: steuntjes compacter): M4, venster 23 x 11 (was 26 x 12) // ingetrokken blijft de naaf 2 mm binnen de romp
-  toren: { binnen: 123.5, top: -9, zwaai: -49, bodem: -60 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
+  toren: { binnen: 125, // 8.1: 1,5 mm smaller (de kleinere klauw), ruimte voor de ledgoot naast de grotere cassette
+    top: -9, zwaai: -49, bodem: -60 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
   lip: { x: 128, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M4-schroef
   // filter (keuze Ian, 2026-11-08): interieurfilter MANN CU 20 013 (Toyota Aygo II, Peugeot 108, Citroën C1 II), 195 x 145 x 30,
   // geplooid deeltjesfilter; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (196 x 145 x 30).
@@ -68,7 +69,8 @@ export const M = {
   // wit, geplooid) in een geprinte cassette die van boven uitneembaar is (rooster eraf, cassette aan de twee grepen
   // eruit). 'filter' is nu de buitenmaat van de cassette: ze ligt op de foamband op de steunrand van de instroomplaat, de
   // geleiderand met de afdichtlip houdt ze rondom dicht (zoals het autofilter in 7.x). De lucht gaat alleen door het venster.
-  filter: { naam: 'Filtercassette', x: 100, z: 110, // 8.0 (Ian): kleiner, meer plaats voor de leds; z >= 106: de kraag van de tuit blijft binnen de steunrand
+  filter: { naam: 'Filtercassette', x: 107, z: 110, // 8.1 (Ian: cassette groter, de witte rand naar buiten): 214 x 220 (was 200 x 220)
+    // 8.0 (Ian): kleiner, meer plaats voor de leds; z >= 106: de kraag van de tuit blijft binnen de steunrand
     h: 12, speling: 1, foam: { b: 6, h: 4 },
     steun: -17.5, // 8.1 (Ian: minder hoog): 4 mm hoger (was -21,5), de cassette ligt 4 mm onder de RVS-plaat
     rand: 3.5, gids: { dik: 1.5, h: 6 }, lip: { dik: 0.5, over: 2.5, neer: 2.5 },
@@ -84,7 +86,7 @@ export const M = {
   // boven, met een melkwitte kap erover: rondom de cassette een lichtende rand onder het rooster; de cassette gaat er
   // los tussenuit. Maten vanaf de buitenkant van de geleiderand (gids): kanaal en strip als banden rondom
   led: { top: 0, // 8.1: 4 mm hoger (was -4)
-    kap: 2.5, kanaal: [1.3, 17.8], bodem: -13, strip: { b: [4.55, 14.55], h: 2.5 }, lip: [1.5, 2.7, 2],
+    kap: 2.5, kanaal: [1.3, 13.3], bodem: -13, strip: { b: [2.3, 12.3], h: 2.5 }, lip: [1.5, 2.7, 2], // 8.1: kanaal 12 (was 16,5), 1 mm speling rond de strip
     doorvoer: { x: -115, z: -40, r: 2.2 } },
   // radiale ventilator met achterwaarts gebogen schoepen: San Ace C175 9TG24P0S01 (Ø175 x 69, 24 V, 56 W, PWM 25 kHz);
   // waaier 60,5 hoog, instroomoog Ø131, motor 4 x M4 op Ø58 (schroefdiepte 4 tot 6 mm)
@@ -392,7 +394,7 @@ export function rooster() {
   return o.doc();
 }
 
-/** 8.0: de filtercassette (wit PETG, plat geprint): een bak van 232 x 256 x 12 met in het midden een kom voor het
+/** 8.0: de filtercassette (wit PETG, plat geprint): een bak van 214 x 220 x 12 (8.1) met in het midden een kom voor het
  *  nagelfilter (175 x 175 x 10) op een bodemrooster, rondom een holle rand (2 mm bodem, wanden 1,6) en vooraan en achteraan
  *  een greep (een brug over de holle rand: je vingers gaan eronder). Ze ligt op de foamband; de lucht gaat alleen door het
  *  bodemrooster onder het filter. */

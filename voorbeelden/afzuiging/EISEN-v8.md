@@ -34,12 +34,12 @@ langs de binnenkant.
   0 % PWM = stil). Dezelfde zuigkracht als nu haalt hij op ongeveer de helft van zijn toerental (ongeveer 15 dB stiller);
   op de dagstand zuigt hij meer dan nu en is hij toch stiller. Gevolg: 48 V-voeding en onderdelen voor 48 V.
 - **Filter: vierkant vervangfilter van een nagelafzuiger, 175 x 175 x 10** (wit geplooid vlies, de meest verkochte
-  maat; los en in pakjes te koop). Het ligt in een **filtercassette** (PETG, 200 x 220 x 12) op een bodemrooster, met
+  maat; los en in pakjes te koop). Het ligt in een **filtercassette** (PETG, 214 x 220 x 12; 8.1, was 200 x 220) op een bodemrooster, met
   twee grepen vooraan en achteraan. Rooster eraf (magneten), cassette eruit, filter wisselen, terugleggen. De cassette
   ligt op de foamband en de geleiderand met de afdichtlip houdt ze rondom dicht: de lucht gaat alleen door het filter.
 - **Leds:** adresseerbare 24 V-strip, 10 mm breed (WS2811-familie, aanname tot de keuze vastligt), plat met de leds naar
   boven in een goot rondom de filtercassette, met een melkwitte kap van 2,5 mm erover (8 mm boven de leds: egaal licht).
-  De cassette (200 x 220, kleiner op vraag van Ian: een kanaal van 16,5 mm voor de leds) zit binnen de geleiderand en gaat er los tussenuit.
+  De cassette (8.1: 214 x 220, groter op vraag van Ian; het kanaal voor de leds is nu 12 mm) zit binnen de geleiderand en gaat er los tussenuit.
 - **Klauwen:** dezelfde werking (M5 van boven, klauw zwaait uit en trekt omhoog), maar de 4 torens zitten nu in de
   hoeken van de bak: geen losse blokken meer midden langs de zijwanden, meer plaats voor cassette en leds.
 - **Minder hoog:** de ruimte onder het filter 10 mm (was 19), het vingerrooster tot 10 mm boven de waaier (EN ISO
@@ -78,4 +78,9 @@ langs de binnenkant.
   (was 8), arm 16 (was 18), naaf Ø11 (was 13), rubber 5,5 x 7 x 3 (was 7,5 x 8 x 4). Het venster in de zijwand is
   23 x 11 (was 26 x 12), de sleuf 8,5 breed (was 9); de torens binnen worden 3 mm korter. De klauw blijft 6 mm dik:
   de buigspanning blijft gelijk (kortere arm). Het rubber grijpt 5 mm voorbij de uitsparing (was 7).
+- **Van boven geen schroeven** (Ian): het rooster heeft een dichte rand van 20,5 mm (was 11); de koppen van de
+  klauwschroeven en de lippen van het frame liggen eronder. Open oppervlak 371 cm² (42 %).
+- **Cassette groter** (Ian: de witte rand dichter naar buiten): 214 x 220 (was 200 x 220); het kanaal van de
+  ledgoot 12 mm (was 16,5, de strip van 10 mm met 1 mm speling) en de torens 1,5 mm smaller. De witte rand van de
+  ledkap ligt nu van de cassette tot vlak onder de dichte rand van het rooster.
 
