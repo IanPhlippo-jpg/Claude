@@ -267,7 +267,7 @@ export function onderdeelBlad(d: Deel, blad: string, dir: string, project: Proje
   // massa uit het volume
   const r = rebuildDocument(model) as unknown as { bodies: { geometry: THREE.BufferGeometry }[] };
   const massa = r.bodies.reduce((a, q) => a + meshVolume(q.geometry), 0) * d.dichtheid * 1e-3; // mm³ -> cm³ -> g (alle lichamen)
-  kader(b, { nr: d.nr, naam: d.naam, materiaal: d.materiaal, maken: d.maken, massa: `${getal(massa, 0)} g (massief)`, schaal: schaalTekst(schaal), blad }, project);
+  kader(b, { nr: d.nr, naam: d.naam, materiaal: d.materiaal, maken: d.maken, massa: `${getal(massa, massa < 10 ? 1 : 0)} g (massief)`, schaal: schaalTekst(schaal), blad }, project);
   return b.svg();
 }
 

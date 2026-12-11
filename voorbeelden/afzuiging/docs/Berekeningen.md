@@ -3,6 +3,11 @@
 Gemaakt door `docs/berekeningen.py` (niet met de hand aanpassen). Invoer en bronnen staan bovenaan dat script.
 Het is een ontwerpberekening: de metingen in `Vrijgave-en-meetplan.md` beslissen.
 
+**Revisie: versie 8.1 (2026-12-11).** Wat bij 8.1 hoort en wat nog niet:
+
+- **Bijgewerkt voor 8.1:** hoofdstuk 6 (bevestiging: de moduleklauw M4, 7 x 6, arm 16, rubber 3 mm, as op x 131,8, 3,8 mm grip onder het blad; de ventilatorschroeven M4 x 8 in de bodemplaat; de voedingsbox vervalt).
+- **Nog het model van versie 7.4 (open punt):** hoofdstuk 1 tot 3 (luchtweg, werkpunt, melding, geluid, eigenfrequenties), 4 (elektriek), 5 (warmte), 6b (speling van de waaier en vingerrooster), 6c (afdichting), 6d (uitsparing 212 x 212) en 7 (morsen) rekenen nog met de San Ace C175 op 24 V, het interieurfilter MANN CU 20 013 (195 x 145 x 30), de ronde kuip, de voedingsbox met de GST90A24 en het rooster van 222 x 222. Voor 8.1 moeten ze opnieuw met de San Ace C225 9TS48P0H001 (48 V, 99,8 W; de curve uit de datasheet), het nagelfilter 175 x 175 x 10 in de cassette (drukval van de fabrikant of gemeten), de netadapter GST120A48-P1M in de module, de uitsparing van 286 x 286 en het rooster van 296 x 296 (laserrapport 8.1: 435,9 cm² open, 49,8 %, 236,4 cm² boven het filter). Tot dan gelden hun getallen niet voor 8.1: de metingen (L1, L2, G1, E1) beslissen.
+
 ## 1. Doel: hoeveel lucht
 
 Vangst bij de bron (versie 7.4): **1,0 m/s op 5 cm** boven het rooster (een nagelfrees werpt het stof weg: een actieve bron; ACGIH, Industrial Ventilation en HSE HSG258: 1,0 tot 2,5 m/s) en daarnaast 0,5 m/s op 10 cm. Model: Dalla Valle, opening met flens: v = Q / (0,75 (10x² + A)), A = 404 cm² (de opening van het frame; het filter zelf is 283 cm²: de grotere A geeft een kleiner benodigd debiet bij dezelfde v, maar het verschil telt alleen dicht bij het rooster; op 5 cm en meer domineert 10x²). Dalla Valle geldt op de as en in stilstaande lucht: tocht en een draaiende frees maken het slechter; L2 meet met een draaiende frees en een deeltjesteller.
@@ -273,23 +278,23 @@ In de box: de adapter, de regelaar en 0,50 W van de ESP32-C3, de drukmeter en de
 
 ## 6. Bevestiging
 
-Montage van beide klauwtypen: draaien tot het rubberkussen het blad raakt, dan **een halve slag** (180°). De kracht volgt uit het rubber (Gent: E uit de Shore-hardheid, met de vormfactor) en de arm (PETG) in serie. De resultante van het contact ligt ergens op het rubber; beide randen worden gerekend, Shore 35 tot 45, koud en warm (40 °C: stijfheid en sterkte x 0,9, AANNAME). De blijvende spanning is 1/5 van de vloeigrens (47 MPa, Prusament PETG): 9,4 MPa. Dat is een AANNAME (er is geen gepubliceerde kruipwaarde voor PETG), geen datablad.
+**Versie 8.1:** de moduleklauw is M4 (M4 x 70 DIN 7991 met een M4-moer DIN 934, s 7), 7 breed en 6 dik, arm 16, naaf R5,5, rubber neopreen 5,5 x 7 x 3 van 9,5 tot 15 mm op de arm; de as staat op x 131,8. Uitgezwaaid wijst de arm naar buiten: de rand van de uitsparing (286 / 2) ligt 11,2 mm van de as, dus **grijpt maar 3,8 mm van het rubber** onder het blad (van 11,2 tot 15,0 mm). Alleen dat stuk wordt ingedrukt; de rest hangt boven de uitsparing. De klemkracht hieronder is daarom met een rubber van 3,8 x 7 gerekend.
 
-| klauw | arm (mm) | rubber | veer rubber (N/mm) | kracht na een halve slag (N) | kruipgrens arm, slechtst (N) | marge | dak boven de moer (N) |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| module (M5, 8 x 6) | 9,5 tot 17,0 | neopreen Shore A 40, 4 mm, 7,5 x 8 | 29–43 | 9–16 | 24 | 1,9 | 673 |
+Montage van beide klauwtypen: draaien tot het rubberkussen het blad raakt, dan **een halve slag** (180°; M4: 0,35 mm, was 0,40 mm met M5). De kracht volgt uit het rubber (Gent: E uit de Shore-hardheid, met de vormfactor) en de arm (PETG) in serie. De resultante van het contact ligt ergens op het rubber; beide randen worden gerekend, Shore 35 tot 45, koud en warm (40 °C: stijfheid en sterkte x 0,9, AANNAME). De blijvende spanning is 1/5 van de vloeigrens (47 MPa, Prusament PETG): 9,4 MPa. Dat is een AANNAME (er is geen gepubliceerde kruipwaarde voor PETG), geen datablad.
 
-> 8.1 (2026-12-11): de moduleklauw is nu M4, 7 x 6, arm 16, rubber 3 mm (5,5 x 7, 9,5 tot 15). Deze rij is nog van 8.0 en wordt herrekend in de volgende ronde.
+| klauw | arm (mm) | rubber onder het blad | veer rubber (N/mm) | kracht na een halve slag (N) | buigspanning (MPa) | kruipgrens arm, slechtst (N) | marge | dak boven de moer (N) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| module (M4, 7 x 6) | 11,2 tot 15,0 | neopreen Shore A 40, 3 mm, 3,8 x 7 | 16–23 | 5–8 | 2,6 | 24 | 3,4 | 851 |
+| knop (M4, 6 x 5) | 7,5 tot 13,5 | neopreen Shore A 40, 3 mm, 6,0 x 6 | 24–35 | 7–12 | 5,0 | 16 | 1,7 | 524 |
 
-| knop (M4, 6 x 5) | 7,5 tot 13,5 | neopreen Shore A 40, 3 mm, 6,0 x 6 | 24–35 | 7–12 | 16 | 1,7 | 524 |
-
-- **Waarom zo weinig genoeg is:** het gewicht van de module en de druk van handen gaan via de rand van het bovenframe (5 mm rondom) naar het blad, niet via de klauwen. De klauwen houden de module alleen omlaag tegen optillen en trillen: samen minstens 38 N tegen ongeveer 20 N gewicht. De knop weegt 50 g en wordt alleen gedraaid en ingedrukt.
-- **Druk op het blad:** het rubber (7,5 x 8 mm) drukt met hoogstens 0,21 MPa op de onderhuid: ver onder wat vezelplaat verdraagt (enkele MPa).
-- **Een halve slag te veel** (dus een hele) geeft tot 25 N bij de buitenrand: rond de kruipgrens. De handleiding zegt daarom "een halve slag" en toont het met de schroefgleuf.
-- **Hoe robuust is "een halve slag"? (7.4, P2-9)** Het moment van het eerste contact voel je op ongeveer een kwart slag: dat geeft 5 tot 24 N (een kwart tot driekwart slag), terwijl de kruipgrens bij de buitenrand 24 N is. Neopreen relaxeert daarna nog 20 tot 30 %. Een halve slag is dus geen robuuste grens: een vaste aanslag (de naaf loopt tegen een kraag, het rubber een vaste maat ingedrukt) of een klauw van 8 mm in PA-CF is beter: **keuze voor Ian**; poort M1 controleert de klauwen na 1 week.
-- **Voedingsbox (versie 7.2):** 0,7 kg = 7 N op 4 spaanplaatschroeven 4 x 16 verzonken. Ze draaien nu niet meer alleen in de onderhuid van 3 mm maar door de huid in een houten lat van 10 x 30 mm die binnen tegen de onderhuid gelijmd is (6d). Uittrekkracht per schroef in 10 mm naaldhout: AANNAME ≥ 100 N (voorzichtig; in alleen 3 mm vezelplaat was het ≥ 30 N). Ongunstig geval: gewicht plus 20 N trek aan een kabel op één hoek: hoogstens ongeveer 12 N op één schroef. Poort M1 trekt eraan.
-- **Frame op het blad (versie 7.2):** de rand van 5 mm van het bovenframe ligt op de bovenhuid; daaronder zit nu rondom een lat van 28 x 44 mm tussen de huiden (6d): de last van een leunende arm gaat in hout, niet in 3 mm vezelplaat boven papier.
-- **Ventilatorschroeven (7.4, P3-1):** M4 x 16 verzonken van onderen door de bodem van de kuip (4 mm) en de bus (8 mm): 4 mm indraaiing in de motor (fabrikant: 4 tot 6). Met bodem en bus ±0,2 (print) en schroeflengte ±0,2 (ISO 4759-1, klasse A): 3,6 tot 4,4 mm; poort M2 kijkt of de schroef niet op de bodem van het gat in de motor staat.
+- **Waarom zo weinig genoeg is:** het gewicht van de module en de druk van handen gaan via de rand van het bovenframe (5 mm rondom: frame 296 op een uitsparing van 286) naar het blad, niet via de klauwen. De klauwen houden de module alleen omlaag tegen optillen en trillen: samen minstens 20 N. De module is sinds 8.0 zwaarder (ventilator, netadapter en print zitten erin; nog niet gewogen); dat gewicht rust op het frame, niet op de klauwen. De knop weegt 50 g en wordt alleen gedraaid en ingedrukt.
+- **Druk op het blad:** het rubber drukt met 3,8 x 7 mm op de onderhuid, met hoogstens 0,29 MPa: ver onder wat vezelplaat verdraagt (enkele MPa).
+- **Minder grip:** lag het hele kussen (5,5 mm) onder het blad, dan gaf een halve slag tot 13 N; met 3,8 mm is het hoogstens 8 N per klauw. De marge op de kruipgrens is groot, de klemkracht klein. Poort M1 trekt eraan; is de module dan niet vast genoeg, dan een vaste aanslag of een dikker rubber (keuze voor Ian).
+- **Een halve slag te veel** (dus een hele) geeft tot 14 N bij de buitenrand: onder de kruipgrens (24 N). De handleiding zegt toch "een halve slag" en toont het met de schroefgleuf.
+- **Hoe robuust is "een halve slag"? (7.4, P2-9)** Het moment van het eerste contact voel je op ongeveer een kwart slag: dat geeft 3 tot 12 N (een kwart tot driekwart slag), terwijl de kruipgrens bij de buitenrand 24 N is. Neopreen relaxeert daarna nog 20 tot 30 %. Met M4 en het kleine contact blijft de kracht ver onder de grens; een vaste aanslag (de naaf loopt tegen een kraag, het rubber een vaste maat ingedrukt) blijft een **keuze voor Ian**; poort M1 controleert de klauwen na 1 week.
+- **Voedingsbox:** vervalt sinds 8.0 (alles zit in de module); er gaan geen schroeven meer in de onderhuid.
+- **Frame op het blad (versie 7.2):** de rand van 5 mm van het bovenframe ligt op de bovenhuid; daaronder zit rondom een lat van 28 x 44 mm tussen de huiden (6d): de last van een leunende arm gaat in hout, niet in 3 mm vezelplaat boven papier.
+- **Ventilatorschroeven (8.1):** de ventilator staat in een kom van de bodemplaat; 4 x M4 x 8 verzonken van onderen door de vloer van de kap (3 mm): 5 mm indraaiing in de motor. Met de vloer ±0,2 (print) en de schroeflengte ±0,2 (ISO 4759-1, klasse A): 4,6 tot 5,4 mm. De toegestane schroefdiepte in de motor van de C225 staat niet in dit rekenblad (de 4 tot 6 mm was die van de C175): na te kijken in de maattekening van Sanyo Denki (open punt); poort M2 kijkt of de schroef niet op de bodem van het gat staat.
 
 ## 6b. Speling van de waaier en vingerrooster in het oog
 

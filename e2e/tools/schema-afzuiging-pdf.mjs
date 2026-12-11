@@ -15,7 +15,7 @@ const n = await page.locator('.blad').count();
 for (let i = 0; i < n; i++) await page.locator('.blad').nth(i).screenshot({ path: `e2e-out/schema-blad-${i + 1}.png` });
 await page.setViewportSize({ width: 794, height: 1123 });
 const mallen = [];
-for (const doos of ['afzuiging', 'knop', 'voedingsbox', 'afdichtlip']) {
+for (const doos of ['afzuiging', 'knop', 'afdichtlip']) { // 8.0: geen mal voor de voedingsbox meer
   await page.goto(pathToFileURL(resolve(`${DIR}/mal-${doos}.html`)).href);
   await page.pdf({ path: `${DIR}/${doos === 'afdichtlip' ? 'Snijmal' : 'Freesmal'}-${doos}-1op1-A4.pdf`, width: '210mm', height: '297mm', scale: 1, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   const m = await page.locator('.blad').count();

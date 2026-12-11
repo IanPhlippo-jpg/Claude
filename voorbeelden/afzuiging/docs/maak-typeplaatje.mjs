@@ -20,13 +20,14 @@ export const REGELS = [
   [3, 11.8, 2.3, 'Fabrikant: .................................'],
   [3, 15.3, 2.3, 'Adres: .....................................'],
   [3, 18.8, 2.3, 'Serienummer: ..........  Bouwjaar: 20..'],
-  [3, 22.3, 2.3, '230 V AC, 50 Hz, 0,6 A (net)'],
+  // 8.1: GST120A48-P1M, 0,7 A bij 230 V AC (datablad Mean Well GST120A, P1M)
+  [3, 22.3, 2.3, '230 V AC, 50 Hz, 0,7 A (net)'],
   // over de hele breedte
-  [3, 25.8, 2.3, '24 V DC, max. 2,6 A, 61 W (ventilator + besturing)'],
-  [3, 29.3, 2.3, 'Netadapter klasse I (Mean Well GST90A24-P1M)'],
+  [3, 25.8, 2.3, '48 V DC, max. 2,5 A, 120 W (ventilator C225, leds, print)'],
+  [3, 29.3, 2.3, 'Netadapter klasse I (Mean Well GST120A48-P1M)'],
   [3, 32.8, 2.3, 'Radio 2,4 GHz (ESP-NOW). IP20. Alleen binnen, droog.'],
   [3, 38.2, 2.3, 'PROTOTYPE: niet met klanten gebruiken voor de vrijgave', { vet: true }],
-  [3, 42, 2.1, 'Stekker eruit voor het openen van de box. Nooit zonder filter.'],
+  [3, 42, 2.1, 'Stekker eruit voor het openen van de module. Nooit zonder filter.'],
 ];
 
 /** de vakken van de symbolen [x, y, b, h] (de test kijkt dat geen tekst erin valt) */
