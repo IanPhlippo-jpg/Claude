@@ -1880,3 +1880,19 @@ Ian: verder met de video's van de deuren; de tool mag uitgebreider met meer soor
 - [x] Keuzetool: van 5 naar 66 types (alle stijlen met één rechthoekige vleugel) (vakken, raster, Japandi, boog, zon, vrije verdeling), gegroepeerd, codes TD-01..TD-30
 - [x] Stalen paneel in 3D voor de paneeltypes
 - [x] Testen: 66 types x 3 maten zonder fout, gsm 375 zonder horizontaal scrollen, online op dezelfde link (2poP7wwYHGQiAuGw1J5yuW), foto's naar Ian
+
+## Afzuiging v8.1: minder hoog (2026-12-11)
+Ian: 14 cm is te dik; optie 1 (motor door de bodemplaat, met een kap rond de motor) en optie 2 (filterzone hoger) mogen.
+- [x] Optie 2: cassette, ledgoot, instroomplaat en ventilator 4 mm hoger (cassette 4 mm onder de RVS-plaat)
+- [x] Optie 1: bodemplaat net onder de waaier, gat voor de motor met een kap eronder (motor op de vloer van de kap, M4 x 8), ribben onder de plaat binnen de hoogte van de kap
+- [x] Romp: wanden korter, zijventilatie boven de bussen van de bodemplaat; bureau-knieruimte naar het nieuwe laagste punt
+- [x] Genereren, snelle tests (één body, niets botst, maten)
+- [x] EISEN-v8 en revisie bijwerken met de nieuwe maten
+- [~] Foto's (doorsnede, onderkant met de kap) naar Ian, commit en push
+
+## Afzuiging v8.1: klauwen compacter (2026-12-11)
+Ian: "Is het mogelijk om deze steuntjes compacter te maken" (venster met klauw in de zijwand).
+- [x] Klauw M4 i.p.v. M5 (naaf 5,5, arm 16, breed 7, dik 6, rubber 3): venster 23 x 11 i.p.v. 26 x 12, sleuf 8 breed, torens kleiner
+- [x] Bovenframe (verzinking M4), romp (gat Ø4,4), samenstelling (M4 x 70, M4-moer)
+- [x] Genereren, foto's van het venster naar Ian
+- [~] EISEN/revisie, commit en push

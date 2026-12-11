@@ -64,3 +64,18 @@ langs de binnenkant.
   vooral stof; bij hoge stand stijgt de drukval. Het rekenblad (ronde 2) toont hoeveel; bij te veel drukval kan de
   cassette later voor twee filters naast elkaar (dan 300 breed, past niet in deze romp).
 - Meerprijs vooral door de ventilator en de 48 V-adapter.
+
+## 8.1: minder hoog (Ian, 2026-12-11)
+- Optie 1: de motor (Ø104) staat in een kom van 1 mm in een **vlakke bodemplaat** (4 mm, gelijk met de onderkant
+  van de wanden: niets steekt uit), M4 x 8 verzonken van onderen. Bovenop de plaat een ring rond de motor (de kap,
+  Ø111), 7 ribben en een holle rib met een kabelgoot (8 x 3) naar het vak, tot 3 mm onder de waaier.
+- Optie 2: cassette, ledgoot, instroomplaat en ventilator 4 mm hoger: de cassette ligt 4 mm onder de RVS-plaat, de
+  verdeelruimte onder het filter blijft 10 mm.
+- **Module 132,5 mm onder het bladoppervlak (was 143,5)**: bij een blad van 34 mm 98,5 mm onder de onderkant;
+  met de rand van het frame 135 mm in totaal. De bodem is helemaal vlak.
+- Zijventilatie: sleuven 4 x 46 (was 50), boven de bussen van de bodemplaat.
+- **Klauwen compacter** (Ian: "steuntjes compacter"): M4 x 70 verzonken en een M4-moer (was M5), klauw 7 breed
+  (was 8), arm 16 (was 18), naaf Ø11 (was 13), rubber 5,5 x 7 x 3 (was 7,5 x 8 x 4). Het venster in de zijwand is
+  23 x 11 (was 26 x 12), de sleuf 8,5 breed (was 9); de torens binnen worden 3 mm korter. De klauw blijft 6 mm dik:
+  de buigspanning blijft gelijk (kortere arm). Het rubber grijpt 5 mm voorbij de uitsparing (was 7).
+

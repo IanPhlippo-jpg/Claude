@@ -278,6 +278,9 @@ Montage van beide klauwtypen: draaien tot het rubberkussen het blad raakt, dan *
 | klauw | arm (mm) | rubber | veer rubber (N/mm) | kracht na een halve slag (N) | kruipgrens arm, slechtst (N) | marge | dak boven de moer (N) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | module (M5, 8 x 6) | 9,5 tot 17,0 | neopreen Shore A 40, 4 mm, 7,5 x 8 | 29–43 | 9–16 | 24 | 1,9 | 673 |
+
+> 8.1 (2026-12-11): de moduleklauw is nu M4, 7 x 6, arm 16, rubber 3 mm (5,5 x 7, 9,5 tot 15). Deze rij is nog van 8.0 en wordt herrekend in de volgende ronde.
+
 | knop (M4, 6 x 5) | 7,5 tot 13,5 | neopreen Shore A 40, 3 mm, 6,0 x 6 | 24–35 | 7–12 | 16 | 1,7 | 524 |
 
 - **Waarom zo weinig genoeg is:** het gewicht van de module en de druk van handen gaan via de rand van het bovenframe (5 mm rondom) naar het blad, niet via de klauwen. De klauwen houden de module alleen omlaag tegen optillen en trillen: samen minstens 38 N tegen ongeveer 20 N gewicht. De knop weegt 50 g en wordt alleen gedraaid en ingedrukt.

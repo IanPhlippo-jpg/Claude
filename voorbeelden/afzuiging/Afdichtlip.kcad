@@ -9,7 +9,7 @@
    "name": "Plane bovenkant geleiderand",
    "origin": [
     0,
-    -11.5,
+    -7.5,
     0
    ],
    "u": [
@@ -34,7 +34,7 @@
    "name": "Plane plooi",
    "origin": [
     0,
-    -11.25,
+    -7.25,
     0
    ],
    "u": [

@@ -1,10 +1,15 @@
 // één revisie voor alle uitvoer van de afzuiging: tekeningen, bouwschema, aansluitschema, freesmallen en README.
 // Verhoog dit bij elke wijziging van het ontwerp; de meetresultaten verwijzen naar deze revisie en de git-commit.
-export const REVISIE = { versie: '8.0', datum: '2026-12-10' };
+export const REVISIE = { versie: '8.1', datum: '2026-12-11' };
 export const REVISIE_TEKST = `versie ${REVISIE.versie} · ${REVISIE.datum}`;
 
 /** wat er per revisie veranderde (nieuwste eerst); de README en het meetplan verwijzen hiernaar */
 export const CHANGELOG = [
+  ['8.1', '2026-12-11', [
+    'Minder hoog (vraag Ian): de motor staat in een kom van een vlakke bodemplaat (M4 x 8 van onderen), met een ring rond de motor, 7 ribben en een holle rib met de kabel bovenop de plaat, tot 3 mm onder de waaier; de bodem is vlak.',
+    'Cassette, ledgoot, instroomplaat en ventilator 4 mm hoger (de cassette ligt 4 mm onder de RVS-plaat). Module 132,5 mm onder het bladoppervlak (was 143,5).',
+    'Klauwen compacter (vraag Ian): M4 i.p.v. M5 (M4 x 70 DIN 7991, gat Ø4,4), klauw 7 breed, arm 16, rubber 3 mm; venster in de zijwand 23 x 11 (was 26 x 12), sleuf 8,5 breed (was 9), kleinere torens. Klauw blijft 6 mm dik (zelfde buigspanning).',
+  ]],
   ['8.0', '2026-12-10', [
     'Groter voor de printer van 300 x 300 (vraag Ian): frame en RVS-plaat 296, één rechte bak 284 x 284 met een bodemplaat, geen ronde kuip.',
     'Ventilator San Ace C225 9TS48P0H001 (48 V, 99,8 W) star op de bodemplaat; uitblaas langs bodem- en zijsleuven.',

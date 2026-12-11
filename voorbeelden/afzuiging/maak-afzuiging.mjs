@@ -15,8 +15,8 @@
 //   de instroomplaat; de onderdruk trekt het erop (geen lucht langs het filter);
 // - romp (PETG, rechtop geprint, vierkant 210 x 210) met de instroomplaat; de radiale ventilator San Ace C175
 //   (24 V, PWM, tacho) hangt eronder in de ronde kuip (lamellen opzij, ringsleuven in de bodem).
-// Bevestiging: vier klauwen in PETG (6 mm, 100 % vulling) met een M5-moer in een zeskantkamer, in gesloten torens. De
-// kop van de M5-schroef zit in een lip van het bovenframe (onder de RVS-plaat) en drukt het hele frame op het blad;
+// Bevestiging: vier klauwen in PETG (6 mm, 100 % vulling) met een M4-moer in een zeskantkamer, in gesloten torens. De
+// kop van de M4-schroef (8.1, was M5) zit in een lip van het bovenframe (onder de RVS-plaat) en drukt het hele frame op het blad;
 // draai hem aan, de klauw zwaait door het venster naar buiten en schuift in een lange sleuf omhoog tot het rubberkussen
 // op de arm het blad raakt; daarna nog een halve slag (het rubber begrenst de kracht, docs/Berekeningen.md 6). Bladdikte 10 tot 50 mm
 // (LAGKAPTEN: 34 mm). Alle schroefkoppen zitten in een conische zitting.
@@ -49,12 +49,12 @@ export const M = {
   romp: { b: 284, d: 284, r: 6, wand: 4, onder: -72 }, // 8.0: rond de C225; hieronder lopen de wanden recht door tot de bodemplaat (één bak) // 7.2: de romp stopt hier, de ventilator zit in de kuip (M.kuip)
   uitsparing: { b: 286, d: 286, r: 6 }, // te frezen in het blad
   // klauwen in de hoeken (daar is ruimte naast de ronde waaier); geprint in PETG (100 % vulling), 6 mm dik, met een
-  // M5-moer (DIN 934) die van onderen in een zeskantkamer gaat: de moer draait niet, dus de klauw draait mee
-  // rubber: neopreen (CR) Shore A 40, 4 mm, 7,5 x 8 op de arm buiten de romp (tot het rubber het blad raakt, dan een halve slag)
+  // M4-moer (DIN 934) die van onderen in een zeskantkamer gaat: de moer draait niet, dus de klauw draait mee
+  // rubber: neopreen (CR) Shore A 40, 3 mm, 5,5 x 7 op de arm (8.1, was 4 mm, 7,5 x 8) buiten de romp (tot het rubber het blad raakt, dan een halve slag)
   // 8.0 (Ian: compacter): de klauwen zitten in de 4 hoeken; ingetrokken wijst de arm naar het midden van de zijwand
-  klauw: { x: 133, z: 128.5, naaf: 6.5, arm: 18, breed: 8, dik: 6, moer: { s: 8, m: 4, speling: 0.3 }, rubber: { x: [9.5, 17], h: 4 } }, // ingetrokken blijft de naaf 2 mm binnen de romp
-  toren: { binnen: 123.5, top: -9, zwaai: -49, bodem: -61 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
-  lip: { x: 128, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M5-schroef
+  klauw: { x: 133, z: 128.5, naaf: 5.5, arm: 16, breed: 7, dik: 6, moer: { s: 7, m: 3.2, speling: 0.2 }, rubber: { x: [9.5, 15], h: 3 } }, // 8.1 (Ian: steuntjes compacter): M4, venster 23 x 11 (was 26 x 12) // ingetrokken blijft de naaf 2 mm binnen de romp
+  toren: { binnen: 123.5, top: -9, zwaai: -49, bodem: -60 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
+  lip: { x: 128, z: 6 }, // lippen van het bovenframe boven de torens, voor de kop van de M4-schroef
   // filter (keuze Ian, 2026-11-08): interieurfilter MANN CU 20 013 (Toyota Aygo II, Peugeot 108, Citroën C1 II), 195 x 145 x 30,
   // geplooid deeltjesfilter; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (196 x 145 x 30).
   // Langs Z (195), tussen de torens (x 87,5). Het ligt op een zachte foamband (6 x 4) op een steunrand van 6 mm van de
@@ -70,7 +70,8 @@ export const M = {
   // geleiderand met de afdichtlip houdt ze rondom dicht (zoals het autofilter in 7.x). De lucht gaat alleen door het venster.
   filter: { naam: 'Filtercassette', x: 100, z: 110, // 8.0 (Ian): kleiner, meer plaats voor de leds; z >= 106: de kraag van de tuit blijft binnen de steunrand
     h: 12, speling: 1, foam: { b: 6, h: 4 },
-    steun: -21.5, rand: 3.5, gids: { dik: 1.5, h: 6 }, lip: { dik: 0.5, over: 2.5, neer: 2.5 },
+    steun: -17.5, // 8.1 (Ian: minder hoog): 4 mm hoger (was -21,5), de cassette ligt 4 mm onder de RVS-plaat
+    rand: 3.5, gids: { dik: 1.5, h: 6 }, lip: { dik: 0.5, over: 2.5, neer: 2.5 },
     // nagelfilter in een kom van 176 x 176 op een bodemrooster (vakjes 18 x 18 op steek 20, stegen 2 mm)
     nagel: { b: 175, h: 10, kom: 0.5, bodem: 2, vak: 18, steek: 20 },
     greep: { b: 30, d: 8, h: 2.5, z: 100 } },
@@ -82,7 +83,8 @@ export const M = {
   // 8.0 (Ian): de ledstrip ligt rondom de filtercassette in een goot (wit PETG) op de instroomplaat, plat met de leds naar
   // boven, met een melkwitte kap erover: rondom de cassette een lichtende rand onder het rooster; de cassette gaat er
   // los tussenuit. Maten vanaf de buitenkant van de geleiderand (gids): kanaal en strip als banden rondom
-  led: { top: -4, kap: 2.5, kanaal: [1.3, 17.8], bodem: -17, strip: { b: [4.55, 14.55], h: 2.5 }, lip: [1.5, 2.7, 2],
+  led: { top: 0, // 8.1: 4 mm hoger (was -4)
+    kap: 2.5, kanaal: [1.3, 17.8], bodem: -13, strip: { b: [4.55, 14.55], h: 2.5 }, lip: [1.5, 2.7, 2],
     doorvoer: { x: -115, z: -40, r: 2.2 } },
   // radiale ventilator met achterwaarts gebogen schoepen: San Ace C175 9TG24P0S01 (Ø175 x 69, 24 V, 56 W, PWM 25 kHz);
   // waaier 60,5 hoog, instroomoog Ø131, motor 4 x M4 op Ø58 (schroefdiepte 4 tot 6 mm)
@@ -91,7 +93,8 @@ export const M = {
   // maatketen in docs/Berekeningen.md 6b
   // 8.0: San Ace C225 9TS48P0H001 (Ø225 x 99, 48 V, 99,8 W, 2900 min-1, 1362 m³/h vrij, 590 Pa, 70,5 dB(A); motor Ø104 met
   // 4 x M4 op Ø58; instroomoog Ø153; datasheet Sanyo Denki 9TS-type)
-  fan: { naam: 'San Ace C225 9TS48P0H001', d: 225, waaier: 90.4, h: 99, oog: 153, naaf: 52, gat: 29, top: -34.5 }, // 8.0 (Ian: minder hoog): 9 mm hoger dan eerst
+  fan: { naam: 'San Ace C225 9TS48P0H001', d: 225, waaier: 90.4, h: 99, oog: 153, naaf: 52, gat: 29, top: -30.5 } // 8.1: 4 mm hoger (was -34,5)
+  , // 8.0 (Ian: minder hoog): 9 mm hoger dan eerst
   // instroomplaat (los geprint, op een richel gelijmd); verdeelruimte 12,5 + 3 = 15,5 mm onder het filter.
   // 7.4 (P1-3): een losse instroomtuit (instroomtuit()) naar de vorm van de Sanyo-nozzle 109-1073 (waarmee de curve gemeten
   // is): keel Ø125, afronding R6, wand 1,2 mm, 2 mm in het oog (Ø131) van de waaier; radiaal 1,8 mm speling; ze ligt met een
@@ -99,7 +102,8 @@ export const M = {
   // met de printtolerantie hoogstens 5,9), tot 21 mm boven de waaier: de
   // bovenkant ligt 21 mm boven de waaier (EN ISO 13857 tabel 5, vanaf 3 jaar, sleuf 4 < e <= 6 mm: 20 mm, AANNAME na te
   // kijken in de norm; docs/Berekeningen.md 6b)
-  inlaat: { top: -27.5, dikte: 3, gat: 74, tuit: { keel: 73, wand: 1.2, R: 7 }, vinger: { rib: 1.6, steek: 7.2, n: 10, h: 23, ringen: [24, 44, 64] } }, // 8.0: keel Ø146 (Sanyo-nozzle 109-1134) // 8.0: het vingerrooster tot 10 mm boven de waaier (EN ISO 13857 tabel 4: sleuf 4 < e <= 6 mm: >= 10 mm; spleten 5,6)
+  inlaat: { top: -23.5, // 8.1: 4 mm hoger (was -27,5)
+    dikte: 3, gat: 74, tuit: { keel: 73, wand: 1.2, R: 7 }, vinger: { rib: 1.6, steek: 7.2, n: 10, h: 23, ringen: [24, 44, 64] } }, // 8.0: keel Ø146 (Sanyo-nozzle 109-1134) // 8.0: het vingerrooster tot 10 mm boven de waaier (EN ISO 13857 tabel 4: sleuf 4 < e <= 6 mm: >= 10 mm; spleten 5,6)
   // de ronde kuip onder de romp (PETG, rechtop geprint, de bodem op het bed): binnen Ø183, wand 3; rand tegen de onderkant
   // van de instroomplaat (een celband 6 x 2 dicht af, getekend 1,5 ingedrukt), wand recht tot -110, dan een bolle rand
   // (boog R30 tot 45°, dan 45° naar de bodem: print zonder support), bodem 4 dik op -136. 4 oren op de wandbussen van de
@@ -119,6 +123,11 @@ export const M = {
     // goot (7.4b): een strook van 5 mm die de buitenkant van de kuip volgt (van het bed tot onder de rand), 10 breed, met
     // binnenin een kanaal 5 x 3 tegen de wand van de kuip; niets steekt onder of naast de bolle vorm uit
     goot: { hoek: -125, dik: 5, b: 10, kanaal: { r: [0.3, 3.3], b: 5 }, onder: -146.5, boven: -41.5, uit: [-50.5, -45.5], in: [-145.5, -139.5] } },
+  // 8.1 (Ian: minder hoog, 'er moet wel een kap rond de motor zijn', 'de bodem gelijk'): een vlakke bodemplaat gelijk
+  // met de onderkant van de wanden; de motor (Ø104, 8,6 mm onder de waaier) staat in een kom van 1 mm in de plaat
+  // (M4 x 8 verzonken van onderen, 5 mm in de motor), rondom een ring (de kap) en 7 ribben op de spaken tot 3 mm onder de
+  // waaier; achteraan een holle rib met een kabelgoot 8 x 3 naar het vak.
+  bodem: { vrij: 3, dikte: 4, kap: { speling: 1, wand: 2.5, vloer: 3 }, rib: { r: [55, 112], b: 5 }, kabel: { b: 10, diep: 8 } },
   // rubberbuffer Ø15 x 10 M4 (7.2 en de ronde variant): in 7.4 niet meer gebruikt (dwars en kantelend eigenfrequenties in het
   // werkgebied 13 tot 65 Hz, docs/Berekeningen.md 3d)
   buffer: { d: 15, h: 10, draad: 4 },
@@ -130,7 +139,7 @@ export const M = {
   // naar onder in een console onderaan de romp, achter links (binnen 210 x 210: de module zakt door de uitsparing); het
   // slangetje gaat door een gat Ø6 in de achterwand; het meetpunt is een messingbuisje in de instroomplaat
   achter: { m8: { x: -60, z: -128.5, console: { x: [-70, -50], z: -119, dik: 3 } }, slang: { x: -100, y: -68, r: 3 }, meet: [-55, -95] },
-  ventilatie: { y: [-122, -72] }, // 8.0: sleuven in de zijwanden (onder de klauwen, boven de bussen van de bodemplaat)
+  ventilatie: { y: [-112, -66] }, // 8.1: boven de bussen van de (hogere) bodemplaat // 8.0: sleuven in de zijwanden (onder de klauwen, boven de bussen van de bodemplaat)
   // 8.0 (vraag Ian: alles in één doos): het vak achter de ventilator, onder de instroomplaat, met de netadapter
   // Mean Well GST120A48-P1M (167 x 67 x 35, 48 V 2,5 A, C14) rechtop tegen de achterwand en de besturingsprint links.
   // Zijwanden en achterwand van de romp lopen er tot -120 door; onderaan een los deksel met sleuven (4 x M3).
@@ -185,6 +194,17 @@ export const M = {
     // USB-C-printje 12 x 15 (zonder gaten): de bus 1 mm voorbij de print; geklemd tussen 2 palen en 2 pennetjes op het deksel
     usb: { voor: -19.4, print: [-18.4, -3.4], b: 12, y: -57, paal: { x: 6, z: -10, r: 1.8 }, pen: { x: 4, z: -8 }, gat: { b: 9.5, y: [-55.7, -51.8] }, zak: { b: 13, h: 8, z: -19.7 } } },
 };
+
+/** 8.1: de hoogtes van de bodemplaat en de motorkap (Y, wereld): bovenkant en onderkant van de plaat, onderkant van de
+ *  motor (= bovenkant van de vloer van de kap), onderkant van de kap (het laagste punt van de module), stralen van de kap */
+export const bodemMaten = () => {
+  const B = M.bodem, F = M.fan, motor = F.top - F.h, kapOnder = motor - B.kap.vloer, ri = F.naaf + B.kap.speling;
+  // 8.1b (Ian: de bodem vlak, niets dat uitsteekt): de plaat ligt onderaan, gelijk met de vloer van de kap; kap en ribben
+  // staan bovenop de plaat, tot 'ribTop' (B.vrij onder de waaier)
+  return { top: kapOnder + B.dikte, onder: kapOnder, motor, kapOnder, ribTop: F.top - F.waaier - B.vrij, ri, ro: ri + B.kap.wand };
+};
+/** 8.1: het laagste punt van de module (Y onder het bladoppervlak) */
+M.onder = bodemMaten().kapOnder;
 
 const PETG = { name: 'PETG, wit', density: 1270, color: '#f4f4f1' };
 const PETG_ZWART = { name: 'PETG, zwart', density: 1270, color: '#232325' };
@@ -243,11 +263,11 @@ export function romp() {
     });
     o.extrude('boss', 1, { omkeren: true, naam: `Richel instroomplaat ${i + 1}` });
   });
-  // M5 x 70 verzonken (DIN 7991) van bovenaf: de kop zit in het bovenframe, de schacht door de toren en het klauwkanaal.
+  // M4 x 70 verzonken (DIN 7991) van bovenaf (8.1, was M5 in Ø5,4; nu Ø4,4): de kop zit in het bovenframe, de schacht door de toren en het klauwkanaal.
   // Gat Ø5,4 (7.3, vraag van Ian: "gaan de vijzen niet te veel naar links en rechts bij het aandraaien?"): 9 mm geleiding
   // boven het kanaal en een blind gat onder het kanaal tot 1 mm boven de onderkant, de punt zit er 6,5 mm in
-  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.7)));
-  o.extrude('cut', -M.romp.onder - 1, { omkeren: true, naam: 'Gaten M5' });
+  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.2)));
+  o.extrude('cut', -M.romp.onder - 1, { omkeren: true, naam: 'Gaten M4' });
   // klauwkanaal: de klauw schuift van het zwaaivenster omhoog tot tegen het blad (bladdikte 10 tot 50 mm)
   o.schets(yv('kanaal', T.top, 'reference', 'Plane top klauwkanaal'), (s) =>
     assen().forEach(([x, z]) => s.rrectW([x - C.naaf - 0.5, 0, z - C.naaf - 0.5], [x + C.naaf + 0.5, 0, z + C.naaf + 0.5])));
@@ -257,7 +277,7 @@ export function romp() {
   for (const kant of [1, -1]) {
     const pl = vlak(kant > 0 ? 'wandR' : 'wandL', kant > 0 ? 'Face wand rechts' : 'Face wand links', [kant * R.b / 2, 0, 0], [kant, 0, 0]);
     o.schets(pl, (s) => [C.z, -C.z].forEach((z) => {
-      const d = intrekHoek(z), b = C.breed / 2 + 0.5;
+      const d = intrekHoek(z), b = C.breed / 2 + 0.75; // 8.1: sleuf 8,5 (0,75 speling per kant)
       const a = z + d * (C.arm + 0.5), c = z - d * (C.naaf + 1);
       const lo = Math.min(a, c), hi = Math.max(a, c);
       const y0 = T.bodem - 0.5, yw = T.zwaai, y1 = T.top;
@@ -267,7 +287,7 @@ export function romp() {
   }
   // 8.0 (vraag Ian: geen ronde kuip, de bak even breed als het bovenste stuk, alles één geheel): de wanden lopen recht
   // door tot op de bodemplaat; achter de ventilator zitten de adapter en de print in dezelfde bak
-  const V = M.vak, xo = R.b / 2, yBodem = M.kuip.bodem + M.kuip.vloer;
+  const V = M.vak, xo = R.b / 2, yBodem = bodemMaten().top;
   o.schets(yv('wandenonder', R.onder + 0.5, 'reference', 'Plane wanden onder'), (s) => { s.rrect(-xo, -R.d / 2, xo, R.d / 2, R.r); s.rrect(-xi, -zi, xi, zi, R.r - R.wand); });
   o.extrude('boss', R.onder + 0.5 - yBodem, { omkeren: true, naam: 'Wanden onder' });
   // 8.0 (Ian: meer ventilatie langs de zijkanten): links en rechts verticale sleuven 4 x 50 op steek 8, onder het blad
@@ -319,19 +339,19 @@ function bovenframeBouw(o) {
   const { frame: F } = M;
   o.schets(TOP, (s) => { s.rrect(-F.b / 2, -F.d / 2, F.b / 2, F.d / 2, F.r); s.rrect(-F.opening.x, -F.opening.z, F.opening.x, F.opening.z, F.opening.r); });
   o.extrude('boss', F.dikte, { naam: 'Omranding' });
-  // lippen boven de vier torens: daarin zit de kop van de M5-schroef (conische zitting, 90°), zodat de schroef het frame
+  // lippen boven de vier torens: daarin zit de kop van de M4-schroef (conische zitting, 90°), zodat de schroef het frame
   // over zijn hele vlak op het blad drukt
   o.schets(TOP, (s) => assen().forEach(([x, z]) => {
     const k = Math.sign(x);
     s.rrectW([k * M.lip.x, 0, z - M.lip.z], [k * (F.opening.x + 0.5), 0, z + M.lip.z]);
   }));
-  o.extrude('boss', F.dikte, { naam: 'Lippen M5' });
-  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 5.2)));
-  // verzinking 2,0 diep (niet tot de onderkant: geen samenvallende vlakken), daaronder een gat Ø6: de kop (Ø10, 90°)
+  o.extrude('boss', F.dikte, { naam: 'Lippen M4' });
+  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 4.2)));
+  // verzinking 2,0 diep (niet tot de onderkant: geen samenvallende vlakken), daaronder een gat Ø4,5: de kop (Ø8, 90°)
   // ligt vlak met de bovenkant
-  o.extrude('cut', 2, { omkeren: true, naam: 'Verzinking M5', draft: 45 });
-  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 3)));
-  o.extrude('cut', F.dikte + 1, { omkeren: true, naam: 'Gaten M5' });
+  o.extrude('cut', 2, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
+  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => assen().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.25)));
+  o.extrude('cut', F.dikte + 1, { omkeren: true, naam: 'Gaten M4' });
   o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => M.magneten.plaats.forEach(([x, z]) => s.cirkelW([x, 0, z], M.magneten.d / 2 + 0.1)));
   o.extrude('cut', M.magneten.h + 0.1, { omkeren: true, naam: 'Magneten' });
 }
@@ -637,52 +657,63 @@ export function kuip() {
  *  rondom de ventilator sleuven van 4 mm voor de uitlaat. 6 x M3 x 8 verzonken in de bussen van de wanden. Getekend
  *  rond de as van de ventilator (de plaat staat in de assemblage 18 mm naar voren). */
 export function bodemplaat() {
-  const K = M.kuip, R = M.romp, dz = K.z, y0 = K.bodem, y1 = K.bodem + K.vloer, yv0 = y1;
+  // 8.1b (Ian: de bodem vlak met de rest): de plaat ligt onderaan, de motor in een kom, kap en ribben bovenop de plaat
+  const K = M.kuip, R = M.romp, B = M.bodem, BM = bodemMaten(), dz = K.z, y0 = BM.onder, y1 = BM.top;
+  const ribH = BM.ribTop - y1, kab = B.kabel, kabR = [BM.ri - 2, 126], kabDiep = 3.1;
   const o = new Onderdeel('Bodemplaat', PETG);
   o.schets(yv('bodemonder', y0, 'reference', 'Plane onderkant bodemplaat'), (s) => s.rrectW([-R.b / 2, 0, -R.d / 2 - dz], [R.b / 2, 0, R.d / 2 - dz], R.r)); // wereldmaten: de v-as van een Y-vlak wijst naar -Z
-  o.extrude('boss', K.vloer, { naam: 'Plaat' });
-  // ringsleuven onder de waaier (4 ringen, 8 spaken)
+  o.extrude('boss', B.dikte, { naam: 'Plaat' });
+  // 4 x M4 verzonken van onderen, meteen na de plaat (op het eenvoudige vlak, vóór de sleuven en de kom) (de verzinking begint 0,5 mm onder de plaat: geen samenvallend vlak)
+  const onderR = vlak('kaponder', 'Plane onder de plaat M4', [0, y0 - 0.5, 0], [0, -1, 0], 'reference');
+  o.schets(onderR, (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, y0 - 0.5, z], 4.6)));
+  o.extrude('cut', 2.5, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
+  o.schets(yv('kapgat', BM.motor + 0.5, 'reference', 'Plane gaten M4'), (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.2)));
+  o.extrude('cut', B.kap.vloer + 1.5, { omkeren: true, naam: 'Gaten M4' });
+  // ringsleuven onder de waaier (5 ringen, 8 spaken); achteraan (270°, de holle rib met de kabel) een bredere spaak
   o.schets(vlak('bodemR', 'Plane onder de plaat', [0, y0 - 0.5, 0], [0, 1, 0], 'reference'), (s) => {
     for (const [r1, r2] of K.ringen) for (let k = 0; k < K.spaken; k++) {
-      const t0 = (k * 2 * Math.PI) / K.spaken, t1 = ((k + 1) * 2 * Math.PI) / K.spaken, d = (r) => K.spaak / 2 / r;
+      const t0 = (k * 2 * Math.PI) / K.spaken, t1 = ((k + 1) * 2 * Math.PI) / K.spaken;
+      const half = (kk) => (((kk % K.spaken) + K.spaken) % K.spaken === 6 ? kab.b / 2 + 2.5 : K.spaak / 2);
+      const d0 = (r) => half(k) / r, d1 = (r) => half(k + 1) / r;
       const boog = (r, a0, a1) => Array.from({ length: 17 }, (_, j) => { const t = a0 + ((a1 - a0) * j) / 16; return [r * Math.cos(t), 0, r * Math.sin(t)]; });
-      s.lusW([...boog(r2, t0 + d(r2), t1 - d(r2)), ...boog(r1, t1 - d(r1), t0 + d(r1))]);
+      s.lusW([...boog(r2, t0 + d0(r2), t1 - d1(r2)), ...boog(r1, t1 - d1(r1), t0 + d0(r1))]);
     }
   });
-  o.extrude('cut', K.vloer + 1, { naam: 'Ringsleuven' });
+  o.extrude('cut', B.dikte + 1, { naam: 'Ringsleuven' });
   // uitlaat rondom de ventilator: sleuven langs X op steek 8, buiten een cirkel van r 118 en binnen de bussen
   const xm = R.b / 2 - R.wand - 10, zmin = -R.d / 2 + R.wand + 18 - dz, zmax = R.d / 2 - R.wand - 18 - dz, rc = 118;
   o.schets(vlak('uitlaat', 'Plane uitlaat', [0, y0 - 0.5, 0], [0, 1, 0], 'reference'), (s) => {
     for (let z = zmin; z <= zmax + 1e-6; z += 8) {
       const h = Math.abs(z) + 2 < rc ? Math.sqrt(rc * rc - (Math.abs(z) + 2) ** 2) : 0;
-      const stukken = h > 0 ? [[-xm, -h], [h, xm]] : [[-xm, xm]];
+      const stukken = h > 0 ? [[-xm, -h], [h, xm]] : [[-xm, -kab.b / 2 - 3], [kab.b / 2 + 3, xm]];
       for (const [a, b] of stukken) if (b - a >= 10) s.rrectW([a, 0, z - 2], [b, 0, z + 2], 1.9);
     }
   });
-  o.extrude('cut', K.vloer + 1, { naam: 'Uitlaatsleuven' });
-  // naaf, ribben en bussen van de ventilator (zoals in 7.4)
-  const Rb = K.rib, ribLus = (r0, r1, k) => {
-    const a = (k * 2 * Math.PI) / K.spaken, c = Math.cos(a), sn = Math.sin(a), w = K.spaak / 2 - 0.1;
-    return [[r0, -w], [r1, -w], [r1, w], [r0, w]].map(([r, t]) => [r * c - t * sn, 0, r * sn + t * c]);
-  };
-  o.schets(yv('naaf', yv0 - 0.05, 'reference', 'Plane naaf'), (s) => s.cirkel(0, 0, Rb.naaf));
-  o.extrude('boss', Rb.laag + 0.05, { naam: 'Naaf' });
-  o.schets(yv('ribben', yv0 - 0.05, 'reference', 'Plane ribben'), (s) => { for (let k = 0; k < K.spaken; k++) s.lusW(ribLus(Rb.naaf - 0.5, Rb.r, k)); });
-  o.extrude('boss', Rb.hoog + 0.05, { naam: 'Ribben' });
-  o.schets(yv('bussen', yv0 - 0.05, 'reference', 'Plane bussen'), (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, 0, z], K.bus.d / 2)));
-  o.extrude('boss', K.bus.h + 0.05, { naam: 'Bussen ventilator' });
-  // de verzinkingen beginnen 0,5 mm onder de plaat (geen samenvallend vlak met de onderkant)
-  const onderR = vlak('bodemonderR', 'Plane onder de plaat', [0, y0 - 0.5, 0], [0, -1, 0], 'reference');
-  o.schets(onderR, (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, y0 - 0.5, z], 4.6)));
-  o.extrude('cut', 2.5, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
-  o.schets(yv('bodemgat', yv0 + K.bus.h + 0.5, 'reference', 'Plane gaten M4'), (s) => fanGaten().forEach(([x, z]) => s.cirkelW([x, 0, z], 2.2)));
-  o.extrude('cut', K.bus.h + K.vloer + 1, { omkeren: true, naam: 'Gaten M4' });
+  o.extrude('cut', B.dikte + 1, { naam: 'Uitlaatsleuven' });
+  // de kap (ring rond de motor), de ribben op de spaken en de holle rib met de kabel, tot 3 mm onder de waaier
+  const ribLus = (r0, r1, a, w) => { const c = Math.cos(a), sn = Math.sin(a); return [[r0, -w], [r1, -w], [r1, w], [r0, w]].map(([r, t]) => [r * c - t * sn, 0, r * sn + t * c]); };
+  const a6 = (6 * 2 * Math.PI) / K.spaken;
+  o.schets(yv('kap', y1 - 0.05, 'reference', 'Plane kap'), (s) => { s.cirkel(0, 0, BM.ro); s.cirkel(0, 0, BM.ri); });
+  o.extrude('boss', ribH + 0.05, { naam: 'Motorkap' });
+  o.schets(yv('ribben', y1 - 0.05, 'reference', 'Plane ribben'), (s) => { for (let k = 0; k < K.spaken; k++) if (k !== 6) s.lusW(ribLus(BM.ro - 0.5, B.rib.r[1] - 3, (k * 2 * Math.PI) / K.spaken, B.rib.b / 2)); });
+  o.extrude('boss', ribH + 0.05, { naam: 'Ribben' });
+  o.schets(yv('kabelrib', y1 - 0.05, 'reference', 'Plane holle rib'), (s) => s.lusW(ribLus(BM.ro - 0.5, kabR[1] + 2, a6, kab.b / 2 + 2)));
+  o.extrude('boss', ribH + 0.05, { naam: 'Holle rib kabel' });
+  // de kom voor de motor (1 mm), de kabelgoot in de holle rib, de doorgang in de kap en achteraan de uitgang naar het vak
+  o.schets(yv('motorkom', y1 + 0.5, 'reference', 'Plane motorkom'), (s) => s.cirkel(0, 0, BM.ri));
+  o.extrude('cut', y1 + 0.5 - BM.motor, { omkeren: true, naam: 'Kom motor' });
+  o.schets(yv('kabelgoot', y1 - 0.5, 'reference', 'Plane kabelgoot'), (s) => s.lusW(ribLus(kabR[0], kabR[1], a6, kab.b / 2)));
+  o.extrude('cut', 0.5 + kabDiep, { naam: 'Kanaal kabel' });
+  o.schets(yv('kabelkap', y1 + kabDiep - 0.5, 'reference', 'Plane doorgang kap'), (s) => s.lusW(ribLus(BM.ri - 2, BM.ro + 0.5, a6, kab.b / 2)));
+  o.extrude('cut', BM.ribTop - (y1 + kabDiep - 0.5) + 1, { naam: 'Doorgang kap' });
+  o.schets(yv('kabeluit', y1 - 0.5, 'reference', 'Plane kabeluitgang'), (s) => s.lusW(ribLus(kabR[1] - kab.b, kabR[1], a6, kab.b / 2)));
+  o.extrude('cut', ribH + 1.5, { naam: 'Kabeluitgang' });
   // 6 x M3 verzonken in de bussen van de wanden
   const bb = bodemBussen().map(([x, z]) => [x, z - dz]);
   o.schets(vlak('plaatonder', 'Plane onder de plaat M3', [0, y0 - 0.5, 0], [0, -1, 0], 'reference'), (s) => bb.forEach(([x, z]) => s.cirkelW([x, y0 - 0.5, z], 3.7)));
   o.extrude('cut', 2.2, { omkeren: true, naam: 'Verzinking M3', draft: 45 });
   o.schets(yv('plaatgat', y1 + 0.5, 'reference', 'Plane gaten M3'), (s) => bb.forEach(([x, z]) => s.cirkelW([x, 0, z], 1.7)));
-  o.extrude('cut', K.vloer + 1, { omkeren: true, naam: 'Gaten M3' });
+  o.extrude('cut', B.dikte + 1, { omkeren: true, naam: 'Gaten M3' });
   return o.doc();
 }
 
@@ -965,7 +996,7 @@ export function m8Ruimte() {
   const R = M.romp, Kp = M.kuip, B = M.box;
   return {
     // module: van de onderkant van de console naar onder, tot de bodem van de kuip (laagste punt van de module)
-    module: (R.onder) - Kp.bodem,
+    module: (R.onder) - M.onder,
     // box: van de linkerwand naar links, tot de ALEX-kast (bureau: x = -340; de box staat in het midden)
     box: 340 - (B.x + B.b / 2),
     // 7.3: de bus in de achterwand van de romp (z = -105) en de stekker in de voorwand van de box (z = -145), op één lijn;
@@ -1015,9 +1046,9 @@ function klauwMetMoer(naam, C, gat, kleur = PETG) {
   return o.doc();
 }
 
-/** klauw van de module: PETG 6 mm, M5-moer van onderen */
+/** klauw van de module: PETG 6 mm, M4-moer van onderen (8.1, was M5) */
 export function klauw() {
-  return klauwMetMoer('Klauw', M.klauw, 5.5);
+  return klauwMetMoer('Klauw', M.klauw, 4.5);
 }
 
 /** rubberkussen op de arm van de klauw (neopreen Shore A 40, 4 mm, met secondelijm), buiten de romp onder het blad; oorsprong
@@ -1636,8 +1667,8 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
     component(`${prefix}22`, 'Besturingsprint<1>', besturingsprint(), at([0, 0, 0])),
   ];
   // de bodemplaat met 6 x M3 x 8 verzonken in de messing inzetmoeren van de wanden
-  const m3v = schroefVerzonken('M3 x 8 DIN 7991', 3, 2.5, 8), yBodem = M.kuip.bodem + M.kuip.vloer;
-  bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}sv${i + 1}`, `M3 x 8 DIN 7991<${i + 1}>`, m3v, at([x, M.kuip.bodem, z]), { rotation: [1, 0, 0, 0] })));
+  const BM = bodemMaten(), m3v = schroefVerzonken('M3 x 8 DIN 7991', 3, 2.5, 8), yBodem = BM.top;
+  bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}sv${i + 1}`, `M3 x 8 DIN 7991<${i + 1}>`, m3v, at([x, BM.onder, z]), { rotation: [1, 0, 0, 0] })));
   bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}vi${i + 1}`, `Inzetmoer M3 x 5,7 messing<${i + 1}>`, inzetmoer(), at([x, yBodem, z]))));
   // 7.4: de magneten in het bovenframe (vlak met de bovenkant) en de inzetmoeren M3 in de bussen van de romp
   const mg = magneet();
@@ -1650,9 +1681,9 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
     comps.push(component(`${prefix}k${i + 1}`, `Klauw<${i + 1}>`, k, at([x, yk, z]), rot));
     comps.push(component(`${prefix}kr${i + 1}`, `Klauwrubber<${i + 1}>`, kr, at([x, yk, z]), rot));
   });
-  // de M5-moeren in de klauwen, tegen het plafond van hun kamer
-  const m5n = moer('M5 zeskantmoer DIN 934', C5.moer.s, C5.moer.m, 4.3);
-  assen().forEach(([x, z], i) => comps.push(component(`${prefix}n${i + 1}`, `M5 zeskantmoer DIN 934<${i + 1}>`, m5n, at([x, yk + 0.2, z]))));
+  // de M4-moeren in de klauwen, tegen het plafond van hun kamer
+  const m5n = moer('M4 zeskantmoer DIN 934', C5.moer.s, C5.moer.m, 3.5);
+  assen().forEach(([x, z], i) => comps.push(component(`${prefix}n${i + 1}`, `M4 zeskantmoer DIN 934<${i + 1}>`, m5n, at([x, yk + 0.2, z]))));
   const d = M.dial, DC = d.klauw;
   comps.push(component(`${prefix}7`, 'Knophouder<1>', knophouder(), at([d.x, 0, d.z])));
   comps.push(component(`${prefix}12`, 'Knopdeksel<1>', knopdeksel(), at([d.x, 0, d.z])));
@@ -1670,11 +1701,11 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
   [DC.x, -DC.x].forEach((x, i) => comps.push(component(`${prefix}dn${i + 1}`, `M4 zeskantmoer DIN 934<${i + 1}>`, m4n, at([d.x + x, ydk + 0.2, d.z]))));
   // normdelen
   const omhoog = [1, 0, 0, 0]; // 180° om X: schroef van onderen
-  const m5 = schroefVerzonken('M5 x 70 DIN 7991', 5, 4.2, 70);
-  assen().forEach(([x, z], i) => comps.push(component(`${prefix}s5${i + 1}`, `M5 x 70 DIN 7991<${i + 1}>`, m5, at([x, M.frame.dikte, z]))));
-  // 7.4: de ventilator star op de 4 bussen van de kuip: M4 x 16 verzonken van onderen door bodem en bus, 4 mm in de motor
-  const m4 = schroefVerzonken('M4 x 16 DIN 7991', 4, 3.4, 16);
-  fanGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s4${i + 1}`, `M4 x 16 DIN 7991<${i + 1}>`, m4, at([x, M.kuip.bodem, z + M.kuip.z]), { rotation: omhoog })));
+  const m5 = schroefVerzonken('M4 x 70 DIN 7991', 4, 3.4, 70);
+  assen().forEach(([x, z], i) => comps.push(component(`${prefix}s5${i + 1}`, `M4 x 70 DIN 7991<${i + 1}>`, m5, at([x, M.frame.dikte, z]))));
+  // 8.1: de ventilator star op de vloer van de motorkap: M4 x 8 verzonken van onderen, 5 mm in de motor
+  const m4 = schroefVerzonken('M4 x 8 DIN 7991', 4, 3.4, 8);
+  fanGaten().forEach(([x, z], i) => comps.push(component(`${prefix}s4${i + 1}`, `M4 x 8 DIN 7991<${i + 1}>`, m4, at([x, BM.kapOnder, z + M.kuip.z]), { rotation: omhoog })));
   const m4d = schroefVerzonken('M4 x 65 DIN 7991', 4, 3.4, 65);
   [DC.x, -DC.x].forEach((x, i) => comps.push(component(`${prefix}sd${i + 1}`, `M4 x 65 DIN 7991<${i + 1}>`, m4d, at([d.x + x, d.plaat, d.z]))));
   // de knop met 2 x M2,5 x 6 verzonken van onderen in de naaf; het deksel met 2 x M2,5 x 8 verzonken

@@ -162,7 +162,7 @@ export function bevestigingsSchroeven() {
 /** B-1: vrije hoogte boven de vloer onder het blad in het midden (tussen de kasten): blad op de kasten, en het laagste
  *  punt van de afzuiging (de bodem van de kuip) */
 export function knieruimte() {
-  const onderBlad = MATEN.kast.hoogte, onderKuip = MATEN.kast.hoogte + MATEN.blad.dikte + AFZ.kuip.bodem;
+  const onderBlad = MATEN.kast.hoogte, onderKuip = MATEN.kast.hoogte + MATEN.blad.dikte + AFZ.onder; // 8.1: het laagste punt (de motorkap)
   // de rand van de kuip (de bolle rand begint op M.kuip.recht): 205 mm van de voorrand en van de achterrand
   const rand = MATEN.kast.hoogte + MATEN.blad.dikte + AFZ.kuip.recht;
   const vanRand = MATEN.blad.diepte / 2 - (AFZ.kuip.binnen + AFZ.kuip.wand);

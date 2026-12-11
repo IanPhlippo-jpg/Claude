@@ -9,7 +9,7 @@
    "name": "Plane onderkant cassette",
    "origin": [
     0,
-    -17.5,
+    -13.5,
     0
    ],
    "u": [
@@ -34,7 +34,7 @@
    "name": "Plane bovenkant cassette",
    "origin": [
     0,
-    -5.5,
+    -1.5,
     0
    ],
    "u": [
@@ -59,7 +59,7 @@
    "name": "Plane bodemrooster",
    "origin": [
     0,
-    -15,
+    -11,
     0
    ],
    "u": [
@@ -84,7 +84,7 @@
    "name": "Plane onderkant grepen",
    "origin": [
     0,
-    -8.5,
+    -4.5,
     0
    ],
    "u": [

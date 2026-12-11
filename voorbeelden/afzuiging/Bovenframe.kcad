@@ -541,10 +541,10 @@
     }
    },
    "scalars": {
-    "s3s1": 5.2,
-    "s3s4": 5.2,
-    "s3s7": 5.2,
-    "s3s10": 5.2
+    "s3s1": 4.2,
+    "s3s4": 4.2,
+    "s3s7": 4.2,
+    "s3s10": 4.2
    },
    "entities": {
     "s3e2": {
@@ -613,10 +613,10 @@
     }
    },
    "scalars": {
-    "s4s1": 3,
-    "s4s4": 3,
-    "s4s7": 3,
-    "s4s10": 3
+    "s4s1": 2.25,
+    "s4s4": 2.25,
+    "s4s7": 2.25,
+    "s4s10": 2.25
    },
    "entities": {
     "s4e2": {
@@ -760,7 +760,7 @@
   {
    "id": "f4",
    "type": "extrude",
-   "name": "Lippen M5",
+   "name": "Lippen M4",
    "sketchId": "s2",
    "suppressed": false,
    "op": "boss",
@@ -778,7 +778,7 @@
   {
    "id": "f6",
    "type": "extrude",
-   "name": "Verzinking M5",
+   "name": "Verzinking M4",
    "sketchId": "s3",
    "suppressed": false,
    "op": "cut",
@@ -800,7 +800,7 @@
   {
    "id": "f8",
    "type": "extrude",
-   "name": "Gaten M5",
+   "name": "Gaten M4",
    "sketchId": "s4",
    "suppressed": false,
    "op": "cut",

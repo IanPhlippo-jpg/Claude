@@ -132,7 +132,7 @@ zijn.
 
 - **Module:** het frame ligt met een rand van 5 mm op de bovenhuid; daaronder zit sinds 7.2 rondom een lat van 28 x 44 mm
   tussen de huiden (gelijmd). De klauwen klemmen onder de onderhuid op dezelfde latten. Op de arm van elke klauw zit een
-  rubberkussen (neopreen Shore A 40, 4 mm): draai de M5-schroef tot het rubber het blad raakt en dan een halve slag.
+  rubberkussen (neopreen Shore A 40, 4 mm): draai de M4-schroef tot het rubber het blad raakt en dan een halve slag.
   Na een halve slag is de kracht **9,4 tot 16,2 N** per klauw (7.4: het rekenblad zei eerder 9 tot 13 N; de bovengrens
   kwam uit het geval met de kleinste marge, niet uit de grootste kracht). Het moment van "contact" voel je op ongeveer
   een kwart slag; neopreen relaxeert daarna. Een vaste aanslag of een klauw van 8 mm in PA-CF is een **open beslissing
