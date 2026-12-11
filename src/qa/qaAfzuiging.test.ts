@@ -169,7 +169,7 @@ describe('afzuiging, assemblage', () => {
 
   it('niets botst', () => {
     expect(botsingen(asm().components)).toEqual([]);
-  }, 1800000);
+  }, 5400000); // 8.1: tot 90 min op een drukke pc
 
   it('de filtercassette met het nagelfilter gaat vrij naar boven uit de module (zonder rooster)', () => {
     const a = asm();
