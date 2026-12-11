@@ -77,12 +77,17 @@ langs de binnenkant.
 - **Klauwen compacter** (Ian: "steuntjes compacter"): M4 x 70 verzonken en een M4-moer (was M5), klauw 7 breed
   (was 8), arm 16 (was 18), naaf Ø11 (was 13), rubber 5,5 x 7 x 3 (was 7,5 x 8 x 4). Het venster in de zijwand is
   23 x 11 (was 26 x 12), de sleuf 8,5 breed (was 9); de torens binnen worden 3 mm korter. De klauw blijft 6 mm dik:
-  de buigspanning blijft gelijk (kortere arm). Het rubber grijpt 5 mm voorbij de uitsparing (was 7).
+  de buigspanning blijft gelijk (kortere arm). Het rubber grijpt 3,8 mm voorbij de uitsparing (was 7); de as staat op 131,8 (was 133): de punt van de arm blijft binnen het frame en de verzinking ligt helemaal onder het klikkader.
 - **Van boven geen schroeven** (Ian: de rand van het rooster toch klein, een kader dat na het vastzetten over de
   vijzen klikt): het frame heeft geen lippen meer, de kop van de M4 zit 2 mm verzonken in de bovenkant van de toren.
-  Een **klikkader** (wit PETG, ring van 127 tot de opening, 2,45 dik, gelijk met het frame, binnen een afschuining van
-  45°) klikt erover met 4 pennen (Ø3, spleet 1 mm, nok Ø3,6) in gaten Ø3,1 met een kamer Ø4,2 in de torens. Het
-  rooster houdt zijn rand van 11 mm (open oppervlak 50 %).
+  Een **klikkader** (wit PETG) is een schuine rand (Ian: 'vanaf achter de ledstrip een afschuinende rand tot net onder
+  de bovenplaat en de rand van de box'): van de buitenrand van de ledstrip (0,6 dik) loopt hij op tot 2,45 (net onder de
+  RVS-plaat) aan de opening van het frame. Hij klikt met 4 losse klikpennen (plat geprint, 2,6 dik, gespleten schacht Ø3,
+  nok 3,5; met MMA in een vakje onder het kader) in sleufjes 3,1 x 2,9 met een kamer 4,2 x 2,9 in de torens. Het kader zelf print
+  met de vlakke onderkant op het bed, zonder support. Het rooster houdt zijn rand van 11 mm (open oppervlak 50 %).
+- **Magneten ingeprint** (Ian): elke magneet zit in een gesloten kamer Ø8,2 in het bovenframe (van 0,4 tot 2,0 boven
+  het bed). De printer pauzeert op Z 2,0 (M600 of pauze in de slicer), de magneten gaan erin met dezelfde pool naar
+  boven, en de laatste 0,5 mm print eroverheen. Geen lijm meer voor de magneten.
 - **Cassette groter** (Ian: de witte rand dichter naar buiten): 214 x 220 (was 200 x 220); het kanaal van de
   ledgoot 12 mm (was 16,5, de strip van 10 mm met 1 mm speling) en de torens 1,5 mm smaller. De witte rand van de
   ledkap ligt nu van de cassette tot vlak onder de dichte rand van het rooster.

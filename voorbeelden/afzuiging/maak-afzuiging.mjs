@@ -52,11 +52,12 @@ export const M = {
   // M4-moer (DIN 934) die van onderen in een zeskantkamer gaat: de moer draait niet, dus de klauw draait mee
   // rubber: neopreen (CR) Shore A 40, 3 mm, 5,5 x 7 op de arm (8.1, was 4 mm, 7,5 x 8) buiten de romp (tot het rubber het blad raakt, dan een halve slag)
   // 8.0 (Ian: compacter): de klauwen zitten in de 4 hoeken; ingetrokken wijst de arm naar het midden van de zijwand
-  klauw: { x: 133, z: 128.5, naaf: 5.5, arm: 16, breed: 7, dik: 6, moer: { s: 7, m: 3.2, speling: 0.2 }, rubber: { x: [9.5, 15], h: 3 } }, // 8.1 (Ian: steuntjes compacter): M4, venster 23 x 11 (was 26 x 12) // ingetrokken blijft de naaf 2 mm binnen de romp
+  klauw: { x: 131.8, z: 128.5, naaf: 5.5, arm: 16, breed: 7, dik: 6, moer: { s: 7, m: 3.2, speling: 0.2 }, rubber: { x: [9.5, 15], h: 3 } }, // 8.1: x 131,8 (was 133): de punt van de arm blijft binnen het frame (148) en de verzinking onder het klikkader; 8.1 (Ian: steuntjes compacter): M4, venster 23 x 11 (was 26 x 12) // ingetrokken blijft de naaf 2 mm binnen de romp
   toren: { binnen: 125, // 8.1: 1,5 mm smaller (de kleinere klauw), ruimte voor de ledgoot naast de grotere cassette
     top: -9, zwaai: -49, bodem: -60 }, // sleuf van top tot bodem, zwaaivenster onderaan (klauw + rubber)
   // 8.1 (Ian): geen lippen meer in het frame; de kop van de M4 zit verzonken in de toren, een klikkader dekt hem af
-  kader: { binnen: 127, dik: 2.45, schuin: 2, speling: 0.3, pen: { x: 131, z: 116, d: 3, nok: 3.6, schacht: 3.2, nokH: 0.8, aanloop: 0.5, spleet: 1, gat: 3.1, kamer: { d: 4.2, h: 2.2 } } },
+  // 8.1 (Ian): het kader is een schuine rand van de buitenrand van de ledstrip (0,6 dik) tot net onder de RVS-plaat
+  kader: { rand: 0.6, dik: 2.45, speling: 0.3, pen: { x: 131, z: 116, d: 3, plat: 2.6, nok: 3.5, schacht: 3.2, nokH: 0.8, aanloop: 0.5, spleet: 1, voet: [7, 0.6], gat: 3.1, kamer: { d: 4.2, h: 2.2 } } },
   // filter (keuze Ian, 2026-11-08): interieurfilter MANN CU 20 013 (Toyota Aygo II, Peugeot 108, Citroën C1 II), 195 x 145 x 30,
   // geplooid deeltjesfilter; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (196 x 145 x 30).
   // Langs Z (195), tussen de torens (x 87,5). Het ligt op een zachte foamband (6 x 4) op een steunrand van 6 mm van de
@@ -137,7 +138,7 @@ export const M = {
   // RVS-persbouten PEM FH4-M3-6 in de plaat (zie logo/rooster.py): wereldcoordinaten [x, z]
   persbouten: [[135.7, 0], [-135.7, 0], [116, 135.7], [-116, -135.7]],
   // Ø8 x 1,5 in een gat van 1,6 diep: 0,9 mm bodem onder de magneet (4 lagen van 0,2 plus marge); gat Ø8,2 voor de lijm
-  magneten: { d: 8, h: 1.5, plaats: [[142.75, 40], [142.75, -40], [-142.75, 40], [-142.75, -40]] }, // verzonken in het frame, onder de plaat
+  magneten: { d: 8, h: 1.5, plaats: [[142.75, 40], [142.75, -40], [-142.75, 40], [-142.75, -40]], kamer: [0.4, 2.0] }, // 8.1 (Ian): ingeprint in het frame (gesloten kamer van 0,4 tot 2,0, pauze bij Z 2,0), 0,5 PETG eronder de plaat
   // onder de instroomplaat staat de ruimte op kamerdruk (buiten de luchtweg). 7.4 (P1-1, P1-2): de M8-bus zit verticaal
   // naar onder in een console onderaan de romp, achter links (binnen 210 x 210: de module zakt door de uitsparing); het
   // slangetje gaat door een gat Ø6 in de achterwand; het meetpunt is een messingbuisje in de instroomplaat
@@ -276,9 +277,10 @@ export function romp() {
   o.extrude('cut', 2, { omkeren: true, naam: 'Verzinking M4', draft: 45 });
   // klikgaten voor de pennen van het kader: Ø3,1, daaronder een kamer Ø4,2 waarin de nok klikt
   const KP = M.kader.pen;
-  o.schets(yv('klikkamer', -KP.schacht + 0.2, 'reference', 'Plane kamer klikgat'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], KP.kamer.d / 2)));
+  o.schets(yv('klikkamer', -KP.schacht + 0.2, 'reference', 'Plane kamer klikgat'), (s) => kaderPennen().forEach(([x, z]) => s.rrectW([x - KP.kamer.d / 2, 0, z - KP.plat / 2 - 0.15], [x + KP.kamer.d / 2, 0, z + KP.plat / 2 + 0.15])));
   o.extrude('cut', KP.kamer.h, { omkeren: true, naam: 'Kamers klikgaten' });
-  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], KP.gat / 2)));
+  o.schets(yv('boven', 0, 'reference', 'Plane boven'), (s) => kaderPennen().forEach(([x, z]) => s.rrectW([x - KP.gat / 2, 0, z - KP.plat / 2 - 0.15], [x + KP.gat / 2, 0, z + KP.plat / 2 + 0.15])));
+  // 8.1: sleufjes 3,1 x 2,9 en kamers 4,2 x 2,9 (de klikpen is plat geprint, 2,6 dik)
   o.extrude('cut', KP.schacht - 0.2 + 0.3, { omkeren: true, naam: 'Klikgaten' });
   // klauwkanaal: de klauw schuift van het zwaaivenster omhoog tot tegen het blad (bladdikte 10 tot 50 mm)
   o.schets(yv('kanaal', T.top, 'reference', 'Plane top klauwkanaal'), (s) =>
@@ -352,8 +354,11 @@ function bovenframeBouw(o) {
   o.schets(TOP, (s) => { s.rrect(-F.b / 2, -F.d / 2, F.b / 2, F.d / 2, F.r); s.rrect(-F.opening.x, -F.opening.z, F.opening.x, F.opening.z, F.opening.r); });
   o.extrude('boss', F.dikte, { naam: 'Omranding' });
   // 8.1: geen lippen meer: de schroeven zitten in de torens van de romp (het frame is erop gelijmd), onder het klikkader
-  o.schets(yv('bovenvlak', F.dikte, 'reference', 'Plane bovenkant frame'), (s) => M.magneten.plaats.forEach(([x, z]) => s.cirkelW([x, 0, z], M.magneten.d / 2 + 0.1)));
-  o.extrude('cut', M.magneten.h + 0.1, { omkeren: true, naam: 'Magneten' });
+  // 8.1 (Ian): de magneten worden ingeprint: een gesloten kamer Ø8,2 van 0,4 tot 2,0; de printer pauzeert op Z 2,0, de
+  // magneten gaan erin (de juiste pool naar boven) en de laatste 0,5 mm sluit ze in
+  const MK = M.magneten.kamer;
+  o.schets(yv('magneetkamer', MK[1], 'reference', 'Plane bovenkant magneetkamers'), (s) => M.magneten.plaats.forEach(([x, z]) => s.cirkelW([x, 0, z], M.magneten.d / 2 + 0.1)));
+  o.extrude('cut', MK[1] - MK[0], { omkeren: true, naam: 'Magneetkamers (ingeprint)' });
 }
 
 /** 7.4 (P2-8, printbed 230 x 230): het bovenframe wordt geprint als 4 latten en op de romp gelijmd (rondom, luchtdicht).
@@ -388,27 +393,44 @@ export function rooster() {
   return o.doc();
 }
 
-/** 8.1 (Ian: 'een kader dat we na het vastzetten over de vijzen klikken'): een ring in de opening van het frame (wit PETG,
- *  plat geprint met de bovenkant op het bed), van 127 tot 0,3 mm binnen de opening, gelijk met de bovenkant van het frame;
- *  binnen een afschuining van 45°. Vier klikpennen (schacht Ø3 met een spleet van 1 mm en een nok Ø3,6 met een aanloop
+/** 8.1 (Ian: 'een kader dat we na het vastzetten over de vijzen klikken', 'vanaf achter de ledstrip een afschuinende rand
+ *  tot net onder de bovenplaat en de rand van de box'): een schuine ring (wit PETG, plat geprint, de onderkant op het bed)
+ *  op de ledkap en de torens, van de buitenrand van de ledstrip (0,6 dik) oplopend tot 2,45 (net onder de RVS-plaat) aan
+ *  de opening van het frame; langs de zijkanten (x) loopt hij de laatste 3 mm vlak. Vier klikpennen (schacht Ø3 met een spleet van 1 mm en een nok Ø3,6 met een aanloop
  *  van 45°) veren door een gat Ø3,1 in de toren en klikken in de kamer eronder. Het rooster ligt erop. Losmaken: het
  *  rooster eraf, een schroevendraaier onder de rand van het kader. */
 export const kaderPennen = () => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [a * M.kader.pen.x, b * M.kader.pen.z]);
 export function klikkader() {
-  const F = M.frame, K = M.kader, P = K.pen, xo = F.opening.x - K.speling, zo = F.opening.z - K.speling, ri = K.binnen;
+  const F = M.frame, K = M.kader, P = K.pen, xo = F.opening.x - K.speling, zo = F.opening.z - K.speling;
+  // binnenrand = buitenrand van de ledstrip (de band van gidsBand op strip.b[1])
+  const L = M.filter, b = M.led.strip.b[1], xi = L.x + L.speling + L.gids.dik + b, zi = L.z + L.speling + L.gids.dik + b, ri = 2 + L.gids.dik + b;
   const o = new Onderdeel('Klikkader', PETG);
-  o.schets(TOP, (s) => { s.rrect(-xo, -zo, xo, zo, F.opening.r - K.speling); s.rrect(-ri, -ri, ri, ri, 3); });
+  o.schets(TOP, (s) => { s.rrect(-xo, -zo, xo, zo, F.opening.r - K.speling); s.rrect(-xi, -zi, xi, zi, ri); });
   o.extrude('boss', K.dik, { naam: 'Kader' });
-  o.schets(yv('kadertop', K.dik, 'reference', 'Plane bovenkant kader'), (s) => s.rrect(-(ri + K.schuin), -(ri + K.schuin), ri + K.schuin, ri + K.schuin, 3 + K.schuin));
-  o.extrude('cut', K.schuin, { omkeren: true, naam: 'Afschuining', draft: 45 });
-  o.schets(vlak('kaderonder', 'Face onderkant kader', [0, 0, 0], [0, -1, 0]), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.d / 2)));
-  o.extrude('boss', P.schacht, { naam: 'Pennen' });
-  o.schets(vlak('noktop', 'Plane bovenkant nok', [0, -P.schacht, 0], [0, -1, 0], 'reference'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.nok / 2)));
-  o.extrude('boss', P.nokH, { naam: 'Nokken' });
-  o.schets(vlak('aanloop', 'Plane onderkant nok', [0, -P.schacht - P.nokH, 0], [0, -1, 0], 'reference'), (s) => kaderPennen().forEach(([x, z]) => s.cirkelW([x, 0, z], P.nok / 2)));
-  o.extrude('boss', P.aanloop, { naam: 'Aanloop', draft: 45 });
-  o.schets(yv('spleet', -0.6, 'reference', 'Plane spleet'), (s) => kaderPennen().forEach(([x, z]) => s.rrectW([x - P.spleet / 2, 0, z - P.nok / 2 - 0.5], [x + P.spleet / 2, 0, z + P.nok / 2 + 0.5])));
-  o.extrude('cut', P.schacht + P.nokH + P.aanloop, { omkeren: true, naam: 'Spleet' });
+  // de schuine bovenkant: een kegelvormige snede van boven (de wand loopt onder de hoek die de rand van 0,6 binnen naar
+  // 2,45 aan de voor- en achterkant brengt)
+  const sch = zo - zi, h = K.dik - K.rand, hoek = Math.round((Math.atan(sch / h) * 180) / Math.PI * 100) / 100;
+  o.schets(yv('kadertop', K.dik, 'reference', 'Plane bovenkant kader'), (s) => s.rrect(-(xi + sch), -(zi + sch), xi + sch, zi + sch, ri + sch));
+  o.extrude('cut', h, { omkeren: true, naam: 'Schuine rand', draft: hoek });
+  // 8.1: het kader kan alleen met de vlakke onderkant op het bed geprint worden; de klikpennen zijn daarom losse, plat
+  // geprinte onderdelen (de lagen langs de armen: sterker) die met MMA in een vakje onder het kader gelijmd worden
+  o.schets(yv('penvak', P.voet[1], 'reference', 'Plane bovenkant pennenvakjes'), (s) => kaderPennen().forEach(([x, z]) =>
+    s.rrectW([x - P.voet[0] / 2 - 0.1, 0, z - P.plat / 2 - 0.1], [x + P.voet[0] / 2 + 0.1, 0, z + P.plat / 2 + 0.1])));
+  o.extrude('cut', P.voet[1], { omkeren: true, naam: 'Vakjes klikpennen' });
+  return o.doc();
+}
+
+/** 8.1: klikpen voor het kader (wit PETG, plat geprint, 2,6 dik): een voet in het vakje onder het kader, een gespleten
+ *  schacht Ø3 die door het gat Ø3,1 in de toren gaat, en een nok van 3,5 die eronder in de kamer Ø4,2 klikt. Oorsprong:
+ *  de onderkant van het kader; de schacht wijst naar -Y */
+export function klikpen() {
+  const P = M.kader.pen, v = P.voet[0] / 2, s = P.d / 2, n = P.nok / 2, t = P.aanloop, sp = P.spleet / 2;
+  const y1 = -P.schacht, y2 = y1 - P.nokH, y3 = y2 - t, ys = -0.3, zp = -P.plat / 2;
+  const o = new Onderdeel('Klikpen', PETG);
+  const profiel = [[-v, P.voet[1]], [-v, 0], [-s, 0], [-s, y1], [-n, y1], [-n, y2], [-(n - t - 0.1), y3], [-sp, y3], [-sp, ys],
+    [sp, ys], [sp, y3], [n - t - 0.1, y3], [n, y2], [n, y1], [s, y1], [s, 0], [v, 0], [v, P.voet[1]]];
+  o.schets(vlak('penprofiel', 'Plane profiel klikpen', [0, 0, zp], [0, 0, 1], 'reference'), (sk) => sk.lusW(profiel.map(([x, y]) => [x, y, zp])));
+  o.extrude('boss', P.plat, { naam: 'Klikpen' });
   return o.doc();
 }
 
@@ -1672,6 +1694,7 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
     component(`${prefix}6`, 'Bovenframe<1>', bovenframe(), at([0, 0, 0])),
     component(`${prefix}2`, 'Rooster LB<1>', rooster(), at([0, 0, 0])),
     component(`${prefix}6k`, 'Klikkader<1>', klikkader(), at([0, 0, 0])),
+    ...kaderPennen().map(([x, z], i) => component(`${prefix}6p${i + 1}`, `Klikpen<${i + 1}>`, klikpen(), at([x, 0, z]))),
     component(`${prefix}3`, `${M.filter.naam}<1>`, cassette(), at([0, 0, 0])),
     component(`${prefix}3n`, 'Nagelfilter 175 x 175 x 10<1>', nagelfilter(), at([0, 0, 0])),
     component(`${prefix}3f`, 'Foamband 6 x 4<1>', foamband(), at([0, 0, 0])),
@@ -1691,9 +1714,9 @@ export function afzuigingComponenten(o = [0, 0, 0], prefix = 'a', blad = M.blad)
   const BM = bodemMaten(), m3v = schroefVerzonken('M3 x 8 DIN 7991', 3, 2.5, 8), yBodem = BM.top;
   bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}sv${i + 1}`, `M3 x 8 DIN 7991<${i + 1}>`, m3v, at([x, BM.onder, z]), { rotation: [1, 0, 0, 0] })));
   bodemBussen().forEach(([x, z], i) => comps.push(component(`${prefix}vi${i + 1}`, `Inzetmoer M3 x 5,7 messing<${i + 1}>`, inzetmoer(), at([x, yBodem, z]))));
-  // 7.4: de magneten in het bovenframe (vlak met de bovenkant) en de inzetmoeren M3 in de bussen van de romp
+  // 7.4: de magneten in het bovenframe (8.1: ingeprint, in hun kamer) en de inzetmoeren M3 in de bussen van de romp
   const mg = magneet();
-  M.magneten.plaats.forEach(([x, z], i) => comps.push(component(`${prefix}6m${i + 1}`, `Neodymiummagneet Ø8 x 1,5<${i + 1}>`, mg, at([x, M.frame.dikte - M.magneten.h, z]))));
+  M.magneten.plaats.forEach(([x, z], i) => comps.push(component(`${prefix}6m${i + 1}`, `Neodymiummagneet Ø8 x 1,5<${i + 1}>`, mg, at([x, M.magneten.kamer[0] + 0.05, z]))));
   // 8.0 (Ian): de RVS-plaat (430, magnetisch) ligt zonder persbouten op de magneten: van boven geen rondjes meer
   // de klauwen met het rubber tegen het blad (onbelast getekend)
   const k = klauw(), kr = klauwrubber(), C5 = M.klauw, yk = -blad - C5.rubber.h - C5.dik;
@@ -1800,6 +1823,7 @@ export const ONDERDELEN = {
   'Bovenframe.kcad': bovenframe,
   'Rooster-LB.kcad': rooster,
   'Klikkader.kcad': klikkader,
+  'Klikpen.kcad': klikpen,
   'Filtercassette.kcad': cassette,
   'Nagelfilter.kcad': nagelfilter,
   'Foamband.kcad': foamband,

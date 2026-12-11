@@ -9,7 +9,7 @@ export const CHANGELOG = [
     'Minder hoog (vraag Ian): de motor staat in een kom van een vlakke bodemplaat (M4 x 8 van onderen), met een ring rond de motor, 7 ribben en een holle rib met de kabel bovenop de plaat, tot 3 mm onder de waaier; de bodem is vlak.',
     'Cassette, ledgoot, instroomplaat en ventilator 4 mm hoger (de cassette ligt 4 mm onder de RVS-plaat). Module 132,5 mm onder het bladoppervlak (was 143,5).',
     'Klauwen compacter (vraag Ian): M4 i.p.v. M5 (M4 x 70 DIN 7991, gat Ø4,4), klauw 7 breed, arm 16, rubber 3 mm; venster in de zijwand 23 x 11 (was 26 x 12), sleuf 8,5 breed (was 9), kleinere torens. Klauw blijft 6 mm dik (zelfde buigspanning).',
-    'Van boven geen schroeven meer (vraag Ian): de M4-kop verzonken in de toren, een klikkader (wit PETG, afschuining 45°, 4 klikpennen) erover; frame zonder lippen; rooster met de rand van 11 mm. Cassette groter: 214 x 220 (was 200 x 220), ledkanaal 12 mm (was 16,5), torens 1,5 mm smaller.',
+    'Van boven geen schroeven meer (vraag Ian): de M4-kop verzonken in de toren, een klikkader erover: een schuine rand van de buitenrand van de ledstrip (0,6 dik) tot net onder de RVS-plaat (2,45), met 4 losse, plat geprinte klikpennen (in een vakje gelijmd); magneten ingeprint in het frame (pauze op Z 2,0); frame zonder lippen; rooster met de rand van 11 mm. Cassette groter: 214 x 220 (was 200 x 220), ledkanaal 12 mm (was 16,5), torens 1,5 mm smaller.',
   ]],
   ['8.0', '2026-12-10', [
     'Groter voor de printer van 300 x 300 (vraag Ian): frame en RVS-plaat 296, één rechte bak 284 x 284 met een bodemplaat, geen ronde kuip.',

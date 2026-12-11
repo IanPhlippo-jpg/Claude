@@ -21,7 +21,7 @@ Het advies van Fable 5.2 (v1, `docs/Advies-Fable-5.2-v1.md`, met onderaan de sta
 - **Instroom en waaier (P1-3, P1-4):** de trechter is vervangen door een instroomtuit naar de vorm van de nozzle 109-1073 waarmee Sanyo de curve meet (afronding R6, keel Ø125, 2 mm in het oog; een los geprint deel in een verzonken zitting van de instroomplaat). De waaier hangt 4 mm onder de instroomplaat (was 2): ook met 69 ± 1 mm en de printtoleranties blijft ongunstig 1,9 mm. Het rekenblad rekent met 0, 10 en 20 % inbouwverlies; "75 % vangt zeker" is vervangen door "berekend, nog niet gemeten".
 - **Ventilator star (P2-2):** rubberbuffers M4 hebben dwars en kantelend eigenfrequenties in het werkgebied (13 tot 65 Hz). De ventilator staat nu star op een massieve naaf met 8 ribben in de kuip: alle eigenfrequenties boven 92 Hz (rekenblad 3h).
 - **Veiligheid:** vingerrooster 17 mm hoog, 21 mm tot de waaier (EN ISO 13857 tabel 5, kinderen; AANNAME), aders in een goot in de wand van de kuip, schakelaar in de achterwand van de box, lamellen 2,5 mm, risicoanalyse met de grenzen van de machine.
-- **Printen op 230 x 230 (P2-8):** bovenframe uit 4 latten, voedingsbox 220 breed. Klauwen met het dak op het bed. Messing inzetmoeren M3 in de romp. Klemmen van de adapter in PA12-CF. Lijm voor PETG: MMA.
+- **Printen op 300 x 300 (8.0):** bovenframe in één stuk met ingeprinte magneten (pauze op Z 2,0). Klauwen met het dak op het bed. Messing inzetmoeren M3 in de romp. Lijm voor PETG: MMA.
 - **Elektriek:** -C1 geschrapt, tachoklem (2 x BAT85), -R13 direct op -X1, netsnoer met IEC-lock, tussenstekker Molex Micro-Fit 3.0 op de aders van de ventilator.
 - **Bureau:** blad vast op de ALEX-kasten (4 schroeven), knieruimte nagerekend (de kuip hangt tot 598 mm boven de vloer: kartonproef vóór het frezen), proefgat in het LAGKAPTEN-blad vóór het frezen.
 - **Eén revisie:** alle uitvoer draagt 7.4 en een test eist dat.
@@ -42,9 +42,9 @@ Het advies van Fable 5.2 is verwerkt zonder sterkere ventilator, en onder het bl
 
 | Deel | Wat |
 |---|---|
-| RVS-plaat | RVS 430 (magnetisch), 222 x 222 mm, even groot als het frame; klikt op 4 verzonken magneten; 4 RVS-persbouten (PEM FH4-M3-6, door de lasersnijder ingeperst) steken 6 mm in de opening van het frame en houden de plaat op haar plaats |
-| Bovenframe | PETG, smalle omranding van 2,5 mm, geprint als 4 latten (2 zijlatten met de magneten, 2 dwarslatten) en op de romp gelijmd; de magneten zitten erin, onder de plaat |
-| Klikkader | PETG wit, ring van 10 mm in de opening van het frame (2,45 dik, binnen een afschuining van 45°), plat geprint met de bovenkant op het bed; 4 klikpennen met een spleet en een nok klikken in de torens en dekken de koppen van de klauwschroeven af |
+| RVS-plaat | RVS 430 (magnetisch), 296 x 296 mm, even groot als het frame; ligt los op 4 magneten die in het frame zijn ingeprint; geen persbouten, van boven geen rondjes |
+| Bovenframe | PETG, één print van 296 x 296 x 2,5, op de romp gelijmd; de 4 magneten Ø8 x 1,5 zijn ingeprint (gesloten kamer, de printer pauzeert op Z 2,0) |
+| Klikkader | PETG wit, een schuine rand van de buitenrand van de ledstrip (0,6 dik) tot net onder de RVS-plaat (2,45) aan de opening van het frame; geprint met de vlakke onderkant op het bed; 4 losse klikpennen (plat geprint, gespleten, nok 3,5) zitten met MMA in een vakje onderaan en klikken in de torens: ze dekken de koppen van de klauwschroeven |
 | Filter | interieurfilter MANN CU 20 013, 195 x 145 x 30 mm (overal te koop, niets te knippen); ligt los op een zachte foamband in een geleiderand, langs boven uitneembaar; een siliconenlip op de geleiderand dicht de rand rondom af; 3 tot 5 mm onder de RVS-plaat |
 | Romp | vierkant 210 x 210 x 70 mm: het filter, de verdeelruimte van 15,5 mm, de instroomplaat en de vier klauwtorens in de hoeken; onderaan achter links een console met de M8-bus (naar onder), in de achterwand het gat voor het slangetje; 4 messing inzetmoeren M3 voor de kuip |
 | Instroomplaat | met een verzonken zitting voor de losse instroomtuit (vorm van de Sanyo-nozzle 109-1073: afronding R6, keel Ø125, 2 mm in het oog), met daarin het vaste vingerrooster (18 ribben, spleten 5,6 mm, tot 21 mm boven de waaier, twee ringen), een steunrand van 12,5 mm met foamband en een geleiderand met de afdichtlip voor het filter; het meetpunt van de drukmeter zit erin, onder het filter |
@@ -111,79 +111,72 @@ gebruik met klanten.
 
 | Onderdeel | Aantal | Type of bestelnummer | Prijs per stuk | Totaal |
 |---|---|---|--:|--:|
-| Radiale ventilator Ø175, 24 V, PWM, tacho | 1 | San Ace C175 9TG24P0S01 (Sanyo Denki); niet de 9TG24P0G01 (93,6 W: te veel voor de adapter van 90 W). Prijs: distributeurs vragen voor de zustertypes £ 157 excl. btw en $ 128 tot 166: reken € 180 tot 230 incl. btw, levertijd vragen | € 205,00 | € 205,00 |
-| Netadapter 24 V, 3,75 A, C14-inlaat (klasse I) | 1 | Mean Well GST90A24-P1M | € 33,00 | € 33,00 |
-| Netsnoer C13 naar stopcontact (randaarde), vergrendeld (-W3) | 1 | IEC-lock C13, 3 x 1,0 mm², 1,5 m: de stekker kan niet uit de adapter getrokken worden; het snoer in een kabelgoot langs de zijwand van een ALEX | € 14,00 | € 14,00 |
-| Knop met rond AMOLED-scherm 1,5", ESP32-S3 | 1 | VIEWE UEDX46460015-MD50E, variant 1.5-Black-Knob (AliExpress, VIEWE Store) | € 34,00 | € 34,00 |
-| Adapterprint FPC 10-polig 0,5 mm naar 2,54 mm | 1 | FPC/FFC-breakout 10P, past in 23 x 47 mm | € 2,00 | € 2,00 |
-| USB-C-bus, breakout 16-polig (USB 2.0, 5,1 kΩ op CC), 12 x 15 mm zonder gaten | 1 | in de knophouder, geklemd tussen 2 palen en het deksel; de bus opzij onderaan door de wand (kant van de sleuf): 5 V van de box, of de computer om de knop te flashen | € 1,50 | € 1,50 |
-| USB-C-bus, breakout 6-polig (VBUS, GND, CC1, CC2), 20,3 x 12,7 mm met 2 gaten M2 | 1 | in de box, levert 5 V aan de knop; meet de gaten na en pas `M.box.usb` aan als ze anders liggen | € 1,00 | € 1,00 |
-| USB-C-kabel C-C, 1 m, haakse stekkers | 1 | USB 2.0 volstaat | € 9,00 | € 9,00 |
-| M8-inbouwbus 4-polig, achterwandmontage, binder 718 (M10 x 0,75, gat Ø10,2) | 1 | verticaal naar onder in de console onderaan de romp (achter links) | € 13,00 | € 13,00 |
-| M8-inbouwstekker 4-polig, achterwandmontage, binder 718 (M10 x 0,75, gat Ø10,2) | 1 | in de linkerwand (kopse wand) van de box | € 13,00 | € 13,00 |
-| M8-kabel 4-polig, stekker haaks - bus haaks, 0,3 m (4 x 0,25 mm², -W2) | 1 | beide stekkers haaks; lengte vanaf het paneel hoogstens 32 mm (AANNAME: nameten); de rest van de kabel als lus met een kabelbinder | € 17,00 | € 17,00 |
-| ESP32-C3 SuperMini | 1 | in de box: stuurt de ventilator en leest de drukmeter | € 7,00 | € 7,00 |
-| Schakelende regelaar 24 V naar 5 V, 1 A | 1 | Pololu D24V10F5 | € 10,50 | € 10,50 |
-| Verschildrukmeter ±500 Pa, I2C | 1 | Sensirion SDP810-500PA (prijs bij de distributeurs eerder € 40 tot 46) | € 43,00 | € 43,00 |
-| Wipschakelaar aan/uit, 1-polig, 10 A bij 30 V DC | 1 | C&K D502J12S215PQA, rand 20,8 x 15, inbouwgat 19,41 x 12,90 (paneel 2 mm), vlaksteker 4,75 | € 8,50 | € 8,50 |
+| Radiale ventilator Ø225, 48 V, 99,8 W, PWM, tacho (-M1) | 1 | San Ace C225 9TS48P0H001 (Sanyo Denki). DigiKey Ierland vraagt € 363 excl. btw (december 2026); andere distributeurs lager of hoger: vraag een offerte en de levertijd | € 439,00 | € 439,00 |
+| Netadapter 48 V, 2,5 A (120 W), C14-inlaat, klasse I (-T1) | 1 | Mean Well GST120A48-P1M (RS: € 45,49 incl. btw) | € 46,00 | € 46,00 |
+| Netsnoer C13 naar stopcontact (randaarde), vergrendeld (-W3) | 1 | IEC-lock C13, 3 x 1,0 mm², 1,5 m: de stekker kan niet uit de adapter getrokken worden | € 14,00 | € 14,00 |
+| Knop met rond AMOLED-scherm 1,5", ESP32-S3 (-S1) | 1 | VIEWE UEDX46460015-MD50E, variant 1.5-Black-Knob (AliExpress, VIEWE Store) | € 34,00 | € 34,00 |
+| Adapterprint FPC 10-polig 0,5 mm naar 2,54 mm (-X11) | 1 | FPC/FFC-breakout 10P, past in 23 x 47 mm | € 2,00 | € 2,00 |
+| USB-C-bus, breakout 16-polig (USB 2.0, 5,1 kΩ op CC), 12 x 15 mm (-X7) | 1 | in de knophouder, geklemd tussen 2 palen en het deksel | € 1,50 | € 1,50 |
+| USB-C-bus, breakout 6-polig, 20,3 x 12,7 mm met 2 gaten M2 (-X8) | 1 | in de linkerwand van het vak, levert 5 V aan de knop | € 1,00 | € 1,00 |
+| USB-C-kabel C-C, 1 m, haakse stekkers (-W1) | 1 | USB 2.0 volstaat | € 9,00 | € 9,00 |
+| ESP32-C3 SuperMini (-K1) | 1 | op de print in het vak: stuurt de ventilator en de leds, leest de drukmeter | € 7,00 | € 7,00 |
+| Schakelende regelaar 48 V naar 5 V, 6 A (-T3) | 1 | Pololu D42V55F5 (#5571), $ 31,95 bij Pololu | € 32,00 | € 32,00 |
+| Schakelende regelaar 48 V naar 24 V, 4 A (-T4) | 1 | Pololu D42V55F24 (#5579), voor de ledstrip | € 32,00 | € 32,00 |
+| Verschildrukmeter ±500 Pa, I2C (-B1) | 1 | Sensirion SDP810-500PA | € 43,00 | € 43,00 |
+| Wipschakelaar aan/uit, 1-polig (-Q4) | 1 | C&K D502J12S215PQA, inbouwgat 19,41 x 12,90 (wand 2 mm), in de linkerwand van het vak; schakelt alleen EN | € 8,50 | € 8,50 |
 | Vlakstekerhulzen 4,8 mm, geïsoleerd | 2 | draden op de schakelaar | € 0,15 | € 0,30 |
-| NPN-transistor | 2 | BC547B (TO-92): -Q1 (PWM) en -Q3 (driver van -Q2) | € 0,20 | € 0,40 |
-| P-kanaal-MOSFET 55 V, TO-220 | 1 | Infineon IRF4905PBF (-Q2): schakelt de 24 V naar de ventilator; zonder besturing staat hij stil | € 1,50 | € 1,50 |
-| Weerstanden 0,25 W | 11 | 2 x 1 kΩ, 5 x 10 kΩ, 2 x 4,7 kΩ, 2 x 56 kΩ | € 0,10 | € 1,10 |
-| Weerstand 1 kΩ 0,6 W metaalfilm (-R14) | 1 | tacho in serie: verdraagt de 0,4 W bij een sluiting 24 V op de tacho | € 0,10 | € 0,10 |
-| Schottky-diode BAT85 (DO-35) | 2 | tachoklem -R15 (naar 3,3 V) en -R16 (naar M) | € 0,15 | € 0,30 |
-| Elco 47 µF / 50 V | 1 | vlak bij VIN van de regelaar (-C2, Pololu: minstens 33 µF boven 20 V) | € 0,30 | € 0,30 |
-| Keramische condensator 10 nF / 50 V, steek 5 | 1 | RC-filter van de tacho (-C3) | € 0,10 | € 0,10 |
-| Zekering traag 3,15 A, 72 V DC (TE5, 8,35 x 4,0, op de print) | 1 | Bel Fuse 0697W3150-01; past op de kleine print (een houder 5 x 20 is 28 x 10 x 21) | € 0,70 | € 0,70 |
-| Schottky-diode 1 A, 40 V | 1 | 1N5819, in de 5 V naar de ESP32-C3 (geen terugvoeding als ze aan een computer hangt) | € 0,20 | € 0,20 |
-| Schottky-diode 5 A, 60 V (DO-201AD) | 1 | SB560 (-R13): ompolingsbeveiliging over -X1 (vóór -Q4 en -F1), naast de print op de bodem met 2 korte draden | € 0,40 | € 0,40 |
-| Gaatjesprint 40 x 50 mm | 1 | raster 2,54, gaten 2 mm in de hoeken; opbouw: schema blad 11 | € 1,00 | € 1,00 |
-| Printschroefklem 2-polig, steek 5 mm | 1 | de DC-kabel van de adapter (ingekort; + en − nameten) | € 0,50 | € 0,50 |
-| Montagedraad 0,25 mm² en 0,5 mm² | 1 m | 0,5 mm² voor 24 V en M naar de M8-stekker, 0,25 mm² (4 kleuren) voor de signalen en de korte draden van de M8-bus naar -X12 | € 3,00 | € 3,00 |
-| Tussenstekker 4-polig, draad-draad (-X12) | 1 | Molex Micro-Fit 3.0: 43025-0400 + 43020-0400 + 4 x 43030-0007 + 4 x 43031-0007 (AWG 20 tot 24); de ventilator vervangen zonder solderen | € 2,50 | € 2,50 |
-| Kabelbinders 2,5 x 100 en 2 zelfklevende kabelclips | 1 | trekontlasting van de aders in de romp, lus van de M8-kabel onder het blad | € 3,00 | € 3,00 |
-| Siliconeslang 3 x 5 mm | 1 m | drukmeting: van de afzuiging naar de box, en 10 cm op de "+"-poort van de drukmeter | € 3,00 | € 3,00 |
-| Messingbuisje Ø3 x 0,5 mm | 40 mm | 2 stukjes van 12 mm: het meetpunt in de instroomplaat en de doorvoer in de box | € 3,00 | € 3,00 |
-| Interieurfilter (pollenfilter) 195 x 145 x 30 | 2 | MANN CU 20 013; gelijk: Bosch 1 987 435 066, Valeo 715828, Purflux AH495, Filtron K 1347A (vanaf ± € 6); een in gebruik, een in reserve | € 14,00 | € 28,00 |
-| Zachte zelfklevende foamband 6 x 4 mm (EPDM-cel, tochtband) | 1 rol van 5 m | 0,7 m op de steunrand: het filter rust erop (de afdichting is de lip) | € 6,00 | € 6,00 |
-| Zelfklevende celband 6 x 2 mm (EPDM of neopreen) | 1 rol | 0,6 m op de rand van de kuip (dicht af tegen de instroomplaat) | € 5,00 | € 5,00 |
-| Messing inzetmoer M3 x 5,7 (warm inpersen, bv. Ruthex RX-M3x5.7) | 4 | in de bussen van de romp, voor de M3 van de kuip (gat Ø4,0) | € 0,20 | € 0,80 |
-| Siliconenrubber 0,5 mm, Shore A 60, zelfklevend, 200 x 300 mm | 1 | de afdichtlip (150 x 200, uitsnijden met `schema/Snijmal-afdichtlip-1op1-A4.pdf`); bestand tegen aceton | € 12,00 | € 12,00 |
-| Neopreen (CR) Shore A 40, 3 mm dik | 1 strook van 50 x 50 mm | 4 kussentjes van 5,5 x 7 op de arm van de moduleklauwen en 2 van 6 x 6 op de knopklauwen (snijden met een mes) | € 4,00 | € 4,00 |
-| Secondelijm gel (cyanoacrylaat) | 1 | de rubberkussentjes op de klauwen (module en knop) | € 4,00 | € 4,00 |
-| Neodymiummagneet Ø8 x 1,5 mm, N42 | 4 | inlijmen in het bovenframe, vlak met de bovenkant (gat Ø8,2 x 1,6, bodem 0,9 mm) | € 0,50 | € 2,00 |
-| Constructielijm MMA (methacrylaat) voor PETG | 1 | de 4 latten van het bovenframe op de romp, de instroomplaat, de magneten en de messingbuisjes; epoxy hecht op PETG onzeker (Materiaalstaat, proef M3); het datablad moet PET/PETG noemen | € 15,00 | € 15,00 |
-| Neutrale siliconenkit, klein tubetje | 1 | de uitgang van de goot voor de aders in de kuip | € 5,00 | € 5,00 |
-| M4 x 16 verzonken (DIN 7991, A2) | 4 | de ventilator star op de bussen: van onderen door de bodem van de kuip en de bus, 4 mm in de motor | € 0,15 | € 0,60 |
-| M3 x 12 cilinderkop (DIN 912, A2) | 4 | de oren van de kuip in de inzetmoeren van de romp | € 0,10 | € 0,40 |
-| Geschaafde vurenhouten lat 28 x 44 mm | 1 m | 4 x 212 mm rond de uitsparing van de module (één op 38 mm breed voor de achterkant) | € 3,50 | € 3,50 |
-| Lat 10 x 30 mm (multiplex of beuken) | 0,5 m | 1 x 200 mm achter de uitsparing van de box | € 2,50 | € 2,50 |
-| PU-lijm D4 (of houtlijm D3) | 1 | de latten tussen de huiden van het blad | € 8,00 | € 8,00 |
-| Spaanplaatschroef 4 x 16 verzonken (bv. SPAX) | 4 | de rand van de voedingsbox, door de onderhuid in de latten (voorboren Ø2,5 x 14) | € 0,05 | € 0,20 |
-| Spaanplaatschroef 4 x 30 verzonken (bv. SPAX) | 4 | het blad op de ALEX-kasten: van onderen door de bovenplaat van de kast in de rand van het blad, 22 mm van de kopse rand (voorboren Ø2,5 x 14) | € 0,06 | € 0,24 |
-| M3 x 8 verzonken (DIN 7991, A2) | 4 | het deksel van de voedingsbox op de paaltjes | € 0,10 | € 0,40 |
-| M4 x 70 verzonken (DIN 7991, A2) | 4 | klauwen van de module | € 0,50 | € 2,00 |
-| M4 zeskantmoer (DIN 934, A2) | 4 | in de klauwen van de module | € 0,10 | € 0,40 |
+| Zekering traag 3,15 A, 72 V DC, TE5 (-F1) | 1 | Bel Fuse 0697W3150-01, op de print | € 0,70 | € 0,70 |
+| P-kanaal-MOSFET −100 V, −40 A, TO-220 (-Q2) | 1 | Infineon IRF5210PBF: schakelt de 48 V naar de ventilator | € 2,50 | € 2,50 |
+| NPN-transistor 65 V, TO-92 (-Q1, -Q3) | 2 | BC546B | € 0,20 | € 0,40 |
+| Viervoudige buffer 74AHCT125, DIP-14 (-K2) | 1 | TI SN74AHCT125N: leddata 3,3 V naar 5 V | € 0,80 | € 0,80 |
+| Schottky-diode 5 A, 100 V, DO-201AD (-R13) | 1 | SB5100: ompolingsbeveiliging | € 0,40 | € 0,40 |
+| Schottky-diode 1 A, 40 V (-R12) | 1 | 1N5819, in de 5 V naar de ESP32-C3 | € 0,20 | € 0,20 |
+| Schottky-diode BAT85, DO-35 (-R15, -R16) | 2 | tachoklem | € 0,15 | € 0,30 |
+| Zenerdiode 15 V, 0,5 W (-R17) | 1 | BZX79-C15: gatebescherming van -Q2 | € 0,10 | € 0,10 |
+| Weerstanden 0,25 W | 12 | 2 x 1 kΩ, 4 x 10 kΩ, 1 x 33 kΩ, 2 x 4,7 kΩ, 2 x 56 kΩ, 1 x 330 Ω | € 0,10 | € 1,20 |
+| Weerstand 4,7 kΩ 0,6 W metaalfilm (-R14) | 1 | tacho in serie | € 0,10 | € 0,10 |
+| Elco 47 µF / 100 V, Ø10 (-C2) | 1 | vlak bij VIN van -T3 en -T4 | € 0,40 | € 0,40 |
+| Keramische condensatoren 2,2 nF en 100 nF, 50 V (-C3, -C4) | 2 | RC-filter van de tacho, ontkoppeling van -K2 | € 0,10 | € 0,20 |
+| Gaatjesprint 50 x 70 mm (-U1) | 1 | op 50 x 60 gesneden, gaten 2 mm | € 1,00 | € 1,00 |
+| Printschroefklem 2-polig, steek 5 mm (-X1) | 1 | de DC-kabel van de adapter | € 0,50 | € 0,50 |
+| Tussenstekker 4-polig, draad-draad (-X12) | 1 | Molex Micro-Fit 3.0: 43025-0400 + 43020-0400 + 4 x 43030-0007 + 4 x 43031-0007; de ventilator vervangen zonder solderen | € 2,50 | € 2,50 |
+| Ledstrip adresseerbaar RGB, WS2811, 24 V, 10 mm, 60 leds/m (-E1) | 1 m | ca. 0,95 m rond de cassette, met stekker JST SM 3-polig (-X13) en 0,3 m kabel (-W4) | € 12,00 | € 12,00 |
+| Montagedraad 0,25 mm² en 0,5 mm² | 1 m | 0,5 mm² voor 48 V, 24 V en M, 0,25 mm² voor de signalen | € 3,00 | € 3,00 |
+| Kabelbinders 2,5 x 100 en 2 zelfklevende kabelclips | 1 | trekontlasting van de aders in het vak | € 3,00 | € 3,00 |
+| Siliconeslang 3 x 5 mm | 1 m | drukmeting: van het meetpunt in de instroomplaat naar de drukmeter | € 3,00 | € 3,00 |
+| Messingbuisje Ø3 x 0,5 mm | 40 mm | het meetpunt in de instroomplaat (12 mm) | € 3,00 | € 3,00 |
+| Nagelfilter 175 x 175 x 10 (vervangfilter van een nagelafzuiger, wit geplooid) | 2 | één in de cassette, één in reserve (vaak per 2 of 5 verkocht) | € 6,00 | € 12,00 |
+| Zachte zelfklevende foamband 6 x 4 mm (EPDM-cel, tochtband) | 1 rol van 5 m | 0,9 m op de steunrand: de cassette rust erop | € 6,00 | € 6,00 |
+| Siliconenrubber 0,5 mm, Shore A 60, zelfklevend, 200 x 300 mm | 1 | de afdichtlip rond de cassette (uitsnijden met de snijmal) | € 12,00 | € 12,00 |
+| Neopreen (CR) Shore A 40, 3 mm dik | 1 strook van 50 x 50 mm | 4 kussentjes van 5,5 x 7 op de moduleklauwen en 2 van 6 x 6 op de knopklauwen (snijden met een mes) | € 4,00 | € 4,00 |
+| Secondelijm gel (cyanoacrylaat) | 1 | de rubberkussentjes op de klauwen | € 4,00 | € 4,00 |
+| Neodymiummagneet Ø8 x 1,5 mm, N42 | 4 | ingeprint in het bovenframe (pauze op Z 2,0, de juiste pool naar boven) | € 0,50 | € 2,00 |
+| Neutrale siliconenkit, klein tubetje | 1 | de doorvoer van de ledkabel in de goot dichtmaken | € 5,00 | € 5,00 |
+| Constructielijm MMA (methacrylaat) voor PETG | 1 | het bovenframe op de romp, de instroomplaat, de tuit en het messingbuisje; het datablad moet PET/PETG noemen | € 15,00 | € 15,00 |
+| Messing inzetmoer M3 x 5,7 (warm inpersen, bv. Ruthex RX-M3x5.7) | 6 | in de bussen van de romp, voor de bodemplaat (gat Ø4,0) | € 0,20 | € 1,20 |
+| M3 x 8 verzonken (DIN 7991, A2) | 6 | de bodemplaat in de inzetmoeren | € 0,10 | € 0,60 |
+| M4 x 8 verzonken (DIN 7991, A2) | 4 | de ventilator op de bodemplaat, van onderen (5 mm in de motor) | € 0,15 | € 0,60 |
+| M4 x 70 verzonken (DIN 7991, A2) | 4 | klauwen van de module (verzonken in de torens, onder het klikkader) | € 0,50 | € 2,00 |
 | M4 x 65 verzonken (DIN 7991, A2) | 2 | klauwen van de knophouder (de koppen liggen onder de voet van de knop) | € 0,40 | € 0,80 |
-| M4 zeskantmoer (DIN 934, A2) | 2 | in de klauwen van de knophouder | € 0,10 | € 0,20 |
+| M4 zeskantmoer (DIN 934, A2) | 6 | in de klauwen van de module (4) en van de knophouder (2) | € 0,10 | € 0,60 |
 | M2,5 x 6 verzonken (DIN 7991) | 2 | knop in de houder, van onderen in de naaf | € 0,10 | € 0,20 |
 | M2,5 x 8 verzonken (DIN 7991) | 2 | deksel van de knophouder | € 0,10 | € 0,20 |
-| M3 x 10 verzonken (DIN 7991) | 2 | klemmen van de netadapter (PA12-CF) | € 0,10 | € 0,20 |
-| M2,5 x 6 zelftappend | 4 | print in de box (printplaat: gewone kop mag) | € 0,10 | € 0,40 |
-| M2 x 5 zelftappend | 2 | USB-C-bus in de box (printplaat) | € 0,10 | € 0,20 |
-| **Totaal kopen** | | | | **€ 535,14** |
+| M2 x 5 zelftappend | 2 | USB-C-bus in de wand van het vak | € 0,10 | € 0,20 |
+| Geschaafde vurenhouten lat 28 x 44 mm | 1,2 m | 4 x 290 mm rond de uitsparing van 286 x 286, tussen de huiden van het blad | € 4,20 | € 4,20 |
+| PU-lijm D4 (of houtlijm D3) | 1 | de latten tussen de huiden van het blad | € 8,00 | € 8,00 |
+| Spaanplaatschroef 4 x 30 verzonken (bv. SPAX) | 4 | het blad op de ALEX-kasten (voorboren Ø2,5 x 14) | € 0,06 | € 0,24 |
+| **Totaal kopen** | | | | **€ 783,44** |
 
 ### Laten lasersnijden
 
 | Bestand | Materiaal | Aantal | Prijs per stuk | Totaal |
 |---|---|---|--:|--:|
-| `laser/rooster.dxf` | RVS 430, 1,5 mm, geborsteld (magnetisch), 222 x 222 mm; alle randen braamvrij (ISO 13715), bovenzijde gebroken 0,2 tot 0,5 mm, braamzijde onder (in de bestelling vermelden) | 1 | € 45,00 | € 45,00 |
-| persbouten PEM FH4-M3-6 inpersen (in de 4 gaten Ø3,0 van het rooster) | RVS 400-reeks, voor RVS-plaat 1,0 tot 2,4 mm | 4 | € 1,50 | € 6,00 |
-| `laser/freesmal-mdf.dxf` | MDF 12 mm: freesmal module 400 x 400 en box 400 x 260 (snijden en hartlijnen graveren) | 1 | € 18,00 | € 18,00 |
+| `laser/rooster.dxf` | RVS 430, 1,5 mm, geborsteld (magnetisch), 296 x 296 mm, hoeken R8; alle randen braamvrij (ISO 13715), bovenzijde gebroken 0,2 tot 0,5 mm, braamzijde onder (in de bestelling vermelden); geen persbouten (de plaat ligt op de magneten) | 1 | € 75,00 | € 75,00 |
+| `laser/freesmal-mdf.dxf` | MDF 12 mm: alleen de freesmal van de module (400 x 400) snijden en de hartlijnen graveren; de mal van de box is niet meer nodig | 1 | € 14,00 | € 14,00 |
 | opstart en verzending | | 1 | € 10,00 | € 10,00 |
-| **Totaal lasersnijden** | | | | **€ 79,00** |
+| **Totaal lasersnijden** | | | | **€ 99,00** |
 
-RVS 430 geborsteld 1,5 mm met een zeer lange snijlijn en ingeperste bouten is voor € 51 optimistisch, en niet elke lasersnijder heeft 430: vraag een offerte (reken € 50 tot 90).
+RVS 430 geborsteld 1,5 mm met een zeer lange snijlijn (ongeveer de helft van de plaat is open): vraag een offerte, niet elke lasersnijder heeft 430 (reken € 60 tot 110).
 
 ### Vrijgave en gereedschap
 
@@ -205,9 +198,9 @@ een offerte; niet elke lasersnijder perst PEM-bouten in, en niet elke snijdt MDF
 
 Het rooster is één stuk, zonder losse eilanden, en geen steg of sleuf is smaller dan 1,6 mm. Recht boven het filter (145 x 195) is 151,0 cm² open, in totaal 221,5 cm² (laser-rapport; versie 7.1: 121,1 en 177,8). Rond elk persboutgat is 7,2 mm vlak staal (PEM: minstens 5,6 mm van het hart tot een rand).
 
-### Printen (Elegoo Centauri Carbon, PETG en PA12-CF, zonder support, printbed 230 x 230)
+### Printen (PETG, zonder support, printbed 300 x 300)
 
-De adapterklemmen in PA12-CF (zwart, geharde spuitmond: de adapter wordt aan het oppervlak 55 tot 70 °C). PETG is taaier dan PLA, kruipt minder onder de klemkracht van de schroeven en kan tot 68 °C (Prusament PETG, HDT). Het kan **niet** tegen aceton (nagellakremover, gelremover): het zwelt. Reinig en ontsmet met een middel op alcohol, nooit met aceton; een spat meteen droog deppen. Van bovenaf zie je alleen staal; ABS en ASA lossen nog sneller op in aceton. Materialen, lijm en reinigingsmiddel met hun grenzen: `docs/Materiaalstaat.md`. Met de geharde spuitmond van de Centauri Carbon kan ook PETG-CF: stijver en het kruipt nog minder, goed voor de romp en het bovenframe. De knophouder en het deksel in zwart, de rest in wit.
+PETG is taaier dan PLA, kruipt minder onder de klemkracht van de schroeven en kan tot 68 °C (Prusament PETG, HDT). Het kan **niet** tegen aceton (nagellakremover, gelremover): het zwelt. Reinig en ontsmet met een middel op alcohol, nooit met aceton; een spat meteen droog deppen. Van bovenaf zie je alleen staal; ABS en ASA lossen nog sneller op in aceton. Materialen, lijm en reinigingsmiddel met hun grenzen: `docs/Materiaalstaat.md`. Met de geharde spuitmond van de Centauri Carbon kan ook PETG-CF: stijver en het kruipt nog minder, goed voor de romp en het bovenframe. De knophouder en het deksel in zwart, de rest in wit.
 
 Instellingen voor een zo sterk mogelijk resultaat:
 
@@ -224,23 +217,7 @@ Instellingen voor een zo sterk mogelijk resultaat:
 
 Droog PETG vooraf (4 uur op 65 °C) als de rol open heeft gelegen: vocht maakt het bros en draderig.
 
-| Bestand | Stand op het bed | Maat (mm) |
-|---|---|---|
-| `print/Romp.stl` | rechtop | 210 x 210 x 70 |
-| `print/Bovenframe-zijlat.stl` (2 x) | plat, eventueel schuin op het bed | 222 x 20,5 x 5 (met de lippen) |
-| `print/Bovenframe-dwarslat.stl` (2 x) | plat | 201,2 x 10,6 x 2,5 |
-| `print/Instroomplaat.stl` | plat, de randen naar boven | 201,4 x 201,4 x 25,5 |
-| `print/Instroomtuit.stl` | rechtop, de keel op het bed (afronding en kraag van 45°: zonder support) | Ø142,4 x 23 |
-| `print/Ventilatorkuip.stl` | rechtop, de bodem op het bed (de bolle rand en de oren onder 45°) | Ø206 x 83,5 |
-| `print/Voedingsbox.stl` | rechtop, de bodem op het bed; de rand rust op een schuine kant van 45° | 220 x 124 x 50 |
-| `print/Deksel-voedingsbox.stl` | plat | 203,6 x 93,6 x 2 |
-| `print/Knophouder.stl` | ondersteboven, de plaat op het bed | Ø51,6 x 62 |
-| `print/Knopdeksel.stl` | plat | Ø43 x 4,9 (plaat 2 mm, met de pennetjes) |
-| `print/Klauw.stl` (4 x) | plat, het dak (de bovenkant) op het bed, 100 % vulling: de moerkamer opent naar boven, geen brug rond het gat | 24,5 x 13 x 6 |
-| `print/Knopklauw.stl` (2 x, zwart) | plat, het dak op het bed, 100 % vulling | 20,5 x 11 x 5 |
-| `print/Adapterklem.stl` (2 x, PA12-CF) | plat | 9 x 16,5 x 3 |
-
-Alles past op een bed van 230 x 230 mm met 5 mm marge rondom (test): de zijlat van het frame (222 x 20,5) schuin op het bed, de voedingsbox (220 breed) recht. Massief gerekend (PETG 1,27 g/cm³) wegen de romp 375 g, de kuip 205 g en de instroomplaat 246 g, samen 826 g; in versie 7.1 waren romp, bodemplaat en instroomplaat samen 920 g (94 g meer). Met 40 % vulling is het echte gewicht ongeveer twee derde daarvan. Reken met ongeveer 1 kg PETG voor alles: neem 1,5 kg wit en wat zwart.
+Welke bestanden, hoeveel, welke kleur en in welke stand: `print/PRINTLIJST.md` (14 STL's in printstand, elk dicht en manifold, getest). Het bovenframe krijgt een pauze op Z 2,0 voor de magneten; de 4 klikpennen worden plat geprint en onder het klikkader gelijmd. Massief gerekend ongeveer 2,3 kg PETG, met 40 % vulling ongeveer 1,6 kg.
 
 Overhangen: alleen korte bruggen (de vensters en de vloer van de zwaaikamers van de klauwen, de kom van de schakelaar, de vloer van de knophouder van 22 mm). De richels voor de instroomplaat en de bolle rand en de oren van de kuip zijn getrapt of schuin onder 45°. De instroomtuit is een los deel (de keel op het bed): zo print de plaat plat en de tuit zonder support. De lamellen van de kuip zijn banden onder 45°. Zet de brugkoeling op 100 %.
 
@@ -261,13 +238,13 @@ Prijzen per stuk incl. 21 % btw, zonder verzendkosten: een indicatie van novembe
 
 | Groep | Totaal |
 |---|--:|
-| Kopen (elektronica, ventilator, filter, schroeven en moeren) | € 535,14 |
-| Laten lasersnijden (rooster, persbouten en freesmallen) | € 79,00 |
+| Kopen (elektronica, ventilator, filter, schroeven en moeren) | € 783,44 |
+| Laten lasersnijden (rooster en freesmal) | € 99,00 |
 | Filament: 2 rollen PETG wit, 1 rol PETG zwart en 0,5 kg PA12-CF | € 95,00 |
 | Vrijgave en gereedschap (verzending, meetgerief, L4, frees) | € 1075,00 |
-| **Eindtotaal** | **€ 1784,14** |
+| **Eindtotaal** | **€ 2037,44** |
 
-**Bandbreedte:** reken het eindtotaal met ± 15 % (prijzen van november 2026, verzending en de meting van L4 schommelen het meest). Het duurste onderdeel is de ventilator (ca. € 180 tot 230), daarna het rooster (€ 45), de knop (€ 34), de netadapter (€ 33) en de drukmeter (€ 30). Een nieuw interieurfilter kost € 6 tot € 14 (MANN CU 20 013 of gelijk).
+**Bandbreedte:** reken het eindtotaal met ± 15 % (prijzen van december 2026; de ventilator, de verzending en de meting van L4 schommelen het meest). Het duurste onderdeel is de ventilator San Ace C225 (DigiKey Ierland € 363 excl. btw, ongeveer € 439 incl. btw; vraag ook bij RS en Farnell een prijs), daarna het rooster (€ 75), de netadapter (€ 46), de drukmeter (€ 43), de knop (€ 34) en de twee regelaars (€ 32 per stuk). Een nieuw nagelfilter 175 x 175 kost € 3 tot € 8.
 
 ## Maken en monteren
 
@@ -284,14 +261,14 @@ Prijzen per stuk incl. 21 % btw, zonder verzendkosten: een indicatie van novembe
 
    De papieren mallen in `schema/` (`Freesmal-afzuiging`, `-knop` en `-voedingsbox`, op 100 % afdrukken en de controlemaat van 100 mm nameten) zijn om af te tekenen en na te meten; frees langs de MDF-mal.
 2. **Latten tussen de huiden.** LAGKAPTEN is vanbinnen een honingraat van papier: snij die in de uitsparing van de module rondom 45 mm diep weg, lijm vier latten 28 x 44 x 212 (vuren; achteraan een van 28 x 38, tot de uitsparing van de box) met PU-lijm op beide huiden, de binnenkant gelijk met de rand, en klem ze een nacht. Achter de box: honingraat 32 mm diep weg en een lat 10 x 30 x 200 tegen de binnenkant van de onderhuid lijmen. Meet eerst de kern (28 mm bij huiden van 3 mm, een aanname). Frees daarna de sleuven. Tekening AFZ-21 en docs/Berekeningen.md 6d.
-3. **Bovenframe en magneten:** lijm de vier latten van het bovenframe (2 zijlatten met de lippen, 2 dwarslatten) en de vier magneten met MMA; de magneten in de zijlatten, vlak met de bovenkant en allemaal met dezelfde pool naar boven.
+3. **Bovenframe en magneten:** print het bovenframe met een pauze op Z 2,0 (de kamers zijn dan open); leg de vier magneten erin, allemaal met dezelfde pool naar boven (test met één magneet: ze moeten allemaal even sterk aantrekken), en laat de printer verder gaan: de laatste 0,5 mm sluit ze in. Lijm het frame met MMA op de romp.
 4. **Lijmen:** lijm de vier latten van het bovenframe op de bovenrand van de romp (MMA, rondom luchtdicht; de naden tegen elkaar). Druk met de soldeerbout de 4 messing inzetmoeren M3 in de bussen onderaan de romp, vlak met de onderkant. Laat de lijm een nacht uitharden.
 5. **Klauwen:** druk in elke klauw van onderen een M4-moer in de zeskantkamer (een tik met een hamer, of de moer even opwarmen). Lijm met secondelijm een rubberkussen van 5,5 x 7 x 3 mm op de bovenkant van de arm, aan het uiteinde (tussen 9,5 en 15 mm van het schroefgat). Doe hetzelfde op de twee knopklauwen (6 x 6 x 3 mm, tussen 7,5 en 13,5 mm). Schuif elke klauw liggend door het venster onderaan de zijwand, tot het gat onder de schroef zit. Draai de M4 x 70 van bovenaf door de lip van het bovenframe in en draai hem een paar slagen terug.
 6. **Ventilator in de kuip:** zet de ventilator op de 4 bussen van de naaf, de aders in de groef van de naaf naar achter (de goot), en schroef hem van onderen vast met 4 x M4 x 16 verzonken (4 mm in de motor: niet tot op de bodem, de fabrikant laat 4 tot 6 mm toe). Leid de vier aders door de opening onderaan de goot naar boven en bovenaan naar buiten; zet de uitgang dicht met siliconenkit en bind de aders met een kabelbinder vast aan het oor achteraan (trekontlasting). Krimp de stekker van de tussenstekker (Molex Micro-Fit 3.0, -X12) op de aders.
 7. **Instroomplaat en tuit:** lijm de instroomtuit (de kraag van 45°) met MMA in de verzonken zitting van de instroomplaat en een messingbuisje in de plaat (meetpunt). Soldeer vier korte draden (0,25 mm², 4 kleuren, ± 60 mm) op de M8-bus en krimp er de bus van de tussenstekker op; zet de M8-bus van boven in de console onderaan de romp (achter links) en draai de moer er van onder op. Leg de plaat op de getrapte richel (die loopt ook langs de torens) en lijm ze rondom. Schuif een siliconeslangetje op het buisje onder de plaat en leid het door het gat Ø6 in de achterwand naar buiten. Kleef de foamband op de steunrand (6 mm breed, binnen de geleiderand), de naad op een korte kant. Snij de afdichtlip uit met de snijmal (`schema/Snijmal-afdichtlip-1op1-A4.pdf`, één stuk) en kleef ze op de bovenkant van de geleiderand, de buitenrand gelijk met de buitenkant: 3,5 mm steekt naar binnen uit.
 8. **Kuip aan de romp:** kleef de celband 6 x 2 op de rand van de kuip. Steek de tussenstekker van de ventilator in die van de M8-bus (de draden naar de M8: rood 1, geel 2, zwart 3, bruin 4; eerst nameten met de datasheet). Duw de kuip tegen de onderkant van de instroomplaat, de oren onder de bussen, en schroef ze vast met 4 x M3 x 12 cilinderkop in de inzetmoeren. Meet met een voelermaat op vier plaatsen de speling tussen de waaier en de instroomplaat (poort M2: minstens 1,5 mm) en draai de waaier met de hand: hij moet vrij en stil lopen.
 9. **Inbouwen:** laat de module in de uitsparing zakken en draai de vier M4-schroeven (in de hoeken, verzonken in de torens) rechtsom aan. Elke klauw zwaait naar buiten en schuift omhoog tot het rubber de onderkant van het blad raakt (de schroef gaat dan zwaarder). Draai daarna **een halve slag** verder (de inbussleutel wijst de andere kant op) en stop: de klauw duwt dan met 9 tot 16 N, onder zijn grens van 24 N. Een hele slag is te veel. De klauwen houden de module alleen tegen optillen; het gewicht rust op het frame en via de lat op het blad (docs/Berekeningen.md, hoofdstuk 6).
-10. **Filter en plaat:** duw het interieurfilter recht naar onder door de lip tot op de foamband, de lange kant van voor naar achter en de pijl (luchtrichting) naar onder. Kijk rondom: de lip ligt overal naar onder gebogen tegen de zijkant. Druk het klikkader in de opening van het frame tot de 4 pennen klikken (de schroeven zijn dan bedekt; losmaken: een schroevendraaier onder de rand). Leg de RVS-plaat erop.
+10. **Kader, filter en plaat:** lijm de 4 klikpennen met MMA in de vakjes onder het klikkader (de spleet van voor naar achter) en laat de lijm uitharden. Druk het klikkader in de opening van het frame tot de 4 pennen in de torens klikken: de schroeven zijn dan bedekt (losmaken: een kunststof spatel onder de buitenrand). Leg het nagelfilter in de cassette en zet de cassette tussen de geleiderand op de foamband; de lip ligt rondom tegen de zijkant. Leg de RVS-plaat erop: de magneten houden ze op haar plaats.
 11. **Voedingsbox:** bouw de print volgens `schema/Aansluitschema-afzuiging.pdf` (opbouw op blad 11) en schroef ze op de bussen. Zet de netadapter op de bodem tegen de aanslagen en schroef de twee klemmen (PA12-CF) op de paaltjes (M3 x 10 verzonken). Kort de DC-kabel van de adapter in, **meet met de multimeter welke ader + is** en klem ze op -X1 (+ op 1; -R13 beschermt bij een vergissing: de adapter blijft dan in hiccup tot de stekker eruit gaat). Zet de schakelaar (achterwand), de M8-stekker (linkerwand), het messingbuisje (voorwand) en de USB-C-bus (rechterwand) in de wanden. Schuif een stukje slang van 10 cm op de "+"-poort van de drukmeter, met het open einde naar onder en een propje filtervlies erin (tegen stof uit de salon). Leid het slangetje door de ring tegen de voorwand. Schroef het deksel met 4 x M3 x 8 op de paaltjes. Duw de box van onderen in de uitsparing en zet de rand vast met 4 spaanplaatschroeven 4 x 16 verzonken: door de onderhuid in de latten, tot de kop vlak ligt.
 12. **Knop:** druk een M4-moer in elke knopklauw. Zet de houder in het gat van Ø44, schuif de klauwen van onderen in hun kanaal en draai de M4 x 65 van bovenaf in tot het rubber van de klauwen het blad raakt, dan een halve slag. Steek de FPC door de sleuf in de kom, zet de knop in de kom en schroef hem van onderen vast met 2 x M2,5 x 6 verzonken. Soldeer 4 draden (VBUS, GND, D+, D-) van de adapterprint naar het USB-C-printje. Steek de FPC in de adapterprint en schuif de print in de groeven. Leg het USB-C-printje (zonder gaten) tussen de 2 palen: de bus steekt opzij onderaan door de wand, naar de sleuf. Schroef het deksel vast: de 2 pennetjes van het deksel klemmen het printje (het deksel is dicht).
     De USB-C zit 52 tot 56 mm onder het **bovenvlak** van het blad (bij elk blad hetzelfde; bij 34 mm dus 18 tot 22 mm onder de onderkant): tot een blad van 48 mm past de stekker onder het blad.

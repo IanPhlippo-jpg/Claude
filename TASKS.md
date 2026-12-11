@@ -1876,7 +1876,7 @@ Ian: maten zelf ingeven, en eerst 5 types (TD-01 Strak, TD-02 Drie vakken, TD-03
 Ian: verder met de video's van de deuren; de tool mag uitgebreider met meer soorten. Geen vragen, gewoon beginnen.
 - [x] Export deurgeometrie (roeden, bogen) naar JSON uit deuren.mjs, zelfde roeden als de 3D-kiezer
 - [x] Blender-scène: roeden en bogen uit de JSON (platstaal 20x5 voor en achter op het glas), code per deur in de video's
-- [~] Previews TD-02..TD-05 bekijken, dan de eindrender in de achtergrond (web, reel, kleur), MP4's naar Ian
+- [~] Previews TD-02..TD-05 bekijken, dan de eindrender in de achtergrond (web, reel, kleur), MP4's naar Ian. ON HOLD (Ian, 2026-12-11): web TD-02..05 en reel TD-02 klaar; hervatten = render_deuren.sh opnieuw (slaat klare MP4's over)
 - [x] Keuzetool: van 5 naar 66 types (alle stijlen met één rechthoekige vleugel) (vakken, raster, Japandi, boog, zon, vrije verdeling), gegroepeerd, codes TD-01..TD-30
 - [x] Stalen paneel in 3D voor de paneeltypes
 - [x] Testen: 66 types x 3 maten zonder fout, gsm 375 zonder horizontaal scrollen, online op dezelfde link (2poP7wwYHGQiAuGw1J5yuW), foto's naar Ian
@@ -1911,3 +1911,12 @@ Ian: de rand van het rooster terug kleiner, een kader met afschuining dat na het
 - [x] Klikkader (PETG, 2,5 dik, 10 breed, afschuining 45° binnen) met 4 klikpennen in gaten met een kamer in de torens
 - [x] Samenstelling, genereren, testen, foto's naar Ian
 - [x] README/EISEN/revisie, commit en push
+
+## Afzuiging v8.1: schuine rand tot de ledstrip, magneten ingeprint (2026-12-11)
+Ian: vanaf de buitenrand van de ledstrip een afschuinende rand tot net onder de bovenplaat en de rand van de box, met
+een kliksysteem eronder (geen schroeven); de magneten in het frame inprinten. Blender-renders on hold; daarna Phlippo Studio.
+- [x] Klikkader wordt een schuine rand: van de buitenrand van de ledstrip (0,6 dik) oplopend tot net onder de RVS-plaat; klikpennen los (plat geprint, in een vakje gelijmd): het kader print zo zonder support
+- [x] Magneten ingeprint in het frame (gesloten kamer 0,4 tot 2,0, pauze op Z 2,0)
+- [~] Genereren, testen (body, B-rep, botsingen, STL op bed 300), foto's naar Ian
+- [x] Onderdelenlijst en prijzen naar v8 (C225, GST120A48, regelaars, nagelfilter, rooster 296): kopen € 783, eindtotaal € 2037
+- [ ] README/EISEN/revisie, commit en push

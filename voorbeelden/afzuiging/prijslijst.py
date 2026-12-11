@@ -1,5 +1,5 @@
 """Prijslijst (tekeningen/prijslijst.csv) uit de tabellen 'Kopen' en 'Laten lasersnijden' in README.md en het filament:
-python voorbeelden/afzuiging/prijslijst.py. Prijzen incl. 21 % btw, zonder verzending (indicatie november 2026)."""
+python voorbeelden/afzuiging/prijslijst.py. Prijzen incl. 21 % btw, zonder verzending (indicatie december 2026)."""
 import re
 from pathlib import Path
 
@@ -29,8 +29,8 @@ for groep, kop in [('Kopen', '### Kopen'), ('Lasersnijden', '### Laten lasersnij
         regels.append([groep, c[0].strip('`'), c[1], c[2], fmt(getal(c[3])), fmt(getal(c[4]))])
         totaal += getal(c[4])
         groepen[groep] = groepen.get(groep, 0.0) + getal(c[4])
-for naam, n, w, pr in [('PETG wit, rol 1 kg', 2, 'romp, frame (4 latten), kuip, instroomplaat en tuit, box, klauwen', 20), ('PETG zwart, rol 1 kg', 1, 'knophouder, deksel, knopklauwen: ca. 55 g', 20),
-                       ('PA12-CF, rol 0,5 kg', 1, 'adapterklemmen (7.4); proefstukjes voor M3', 35)]:
+for naam, n, w, pr in [('PETG wit, rol 1 kg', 2, 'romp (ca. 1,1 kg), frame, klikkader, cassette, goot, instroomplaat, tuit, bodemplaat, klauwen', 20), ('PETG zwart, rol 1 kg', 1, 'knophouder, deksel, knopklauwen: ca. 55 g', 20),
+                       ('PETG transparant of melkwit, rol 1 kg', 1, 'de ledkap (diffuser)', 20)]:
     regels.append(['Printen', naam, str(n), w, fmt(pr), fmt(pr * n)])
     totaal += pr * n
 regels.append(['Eindtotaal', '', '', '', '', fmt(totaal)])
